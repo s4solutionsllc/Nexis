@@ -81,6 +81,9 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           queries: security-and-quality
+          # SSO-28342: trap caches are ~775 MB per commit and blew the 10 GB
+          # repo cache limit; the extractor just re-derives them.
+          trap-caching: false
           # merge_group runs land this container job on an ephemeral
           # gh-readonly-queue ref; codeql-action's workspace auto-detection
           # loses track of the checkout root under that event + container
