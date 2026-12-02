@@ -9,9 +9,9 @@ Nexis is a Linux & macOS System Optimizer and Monitoring tool (C++17, Qt6). Orig
 Nexis is a **reference product**, not a revenue line. Hard rules — see [`docs/MAINTAINER_SOP.md`](docs/MAINTAINER_SOP.md) for the full SOP and rationale:
 
 - **Always free.** GPL-3.0-only, no monetization, ever. The release runbook ([`RELEASE.md`](RELEASE.md) §0) checks this on every release.
-- **Staffing:** NexisMaintainer is full-time on Nexis. Plan work in normal product-development terms; do not treat engineering hours as a constrained budget.
+- **Scope: maintenance only (SSO-28479).** Work user-filed GitHub bugs, dependency updates and security fixes. No feature work, feature discovery or competitor/OSS research unless it is tied to a user-filed GitHub bug.
 - **Maintainer of record:** EngineeringLead. **Escalation owner:** CEO (product-strategy, monetization, platform-expansion decisions, sponsorships, anything in `RELEASE.md` §0).
-- **Cadence:** continuous development, with release windows roughly every 4–6 weeks for user-visible features. CVE/security and critical bugs (data loss, app refuses to launch on a fresh install of a supported platform, system-level harm caused by a Nexis action) are still treated as interrupts and patched out within the SLA in `RELEASE.md`.
+- **Releases:** release-on-green for patches (BUILD, SSO-28178); CVE/security and critical bugs are interrupts within the SLA in `RELEASE.md`. No feature release windows.
 - **Community SLAs:** triage acknowledgment on new GitHub issues within 7 days; review of community PRs within 7 days.
 - **Releases:** see [`RELEASE.md`](RELEASE.md). Tag-driven (`vX.Y.Z`). Do not edit GitHub Release prose by hand — edit `CHANGELOG.md` and re-tag.
 - **CVE SLA:** patch out within **7 calendar days** of credible disclosure (`RELEASE.md` §6).
@@ -186,10 +186,11 @@ A session that cannot reach the Paperclip API (see **Work Item Tracking** above 
 does not exist; agent seats use the REST API, human-driven sessions may have neither) must say so
 explicitly and list the un-filed numbers. Silence reads as "nothing missing" and is what failed here.
 
-**Backstop.** Paperclip routine *"Nexis GitHub-issue intake sweep — daily"* runs the same
-reconciliation every day at 05:40 UTC under NexisMaintainer, so intake does not depend on a
+**Backstop.** Paperclip routine *"Nexis GitHub-issue intake sweep — weekly"* runs the same
+reconciliation every Monday at 05:40 UTC under NexisMaintainer, so intake does not depend on a
 session happening or on anyone remembering. The rules above are still the first line; the sweep
-is what makes a miss self-correcting rather than permanent.
+is what makes a miss self-correcting rather than permanent. Because the sweep is weekly, it posts the
+triage reply itself once the board issue exists, so the 7-day SLA holds.
 
 ## Feature / Bug Resolution Workflow (Project Override)
 
