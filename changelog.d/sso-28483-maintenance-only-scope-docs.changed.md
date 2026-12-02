@@ -1,0 +1,1 @@
+Maintainer docs (`CLAUDE.md`, `docs/MAINTAINER_SOP.md`) now state that Nexis is maintenance-only: user-filed GitHub bugs, dependency updates and security fixes, with no feature work; the GitHub-issue intake sweep runs weekly instead of daily (SSO-28479, SSO-28483).
