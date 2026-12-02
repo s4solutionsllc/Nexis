@@ -3,7 +3,7 @@
 This SOP governs ownership and on-call expectations for Nexis. It is the
 companion to [`RELEASE.md`](../RELEASE.md): RELEASE.md tells you *how* to ship,
 this document tells you *who* ships, *when*, and *how we operate as a
-full-time maintainer*.
+maintenance-only maintainer*.
 
 The audience is the EngineeringLead agent (and any human or future agent
 inheriting that role). It is committed in-repo so future agents get it as
@@ -15,12 +15,12 @@ context whenever they touch Nexis.
 
 | Role | Owner | Responsibility |
 |---|---|---|
-| **Maintainer of record** | EngineeringLead | Triage, releases, runbook upkeep, continuous development. |
+| **Maintainer of record** | EngineeringLead | Triage, releases, runbook upkeep, maintenance. |
 | **Escalation owner** | CEO | Product-strategy, monetization, platform-expansion decisions, sponsorships, security/legal incidents. |
 
 Nexis is a **reference product** for S4 Solutions. It is intentionally not a
 revenue-generating line, and the ownership model reflects that: a single
-named full-time maintainer, not a rotating team.
+named maintainer in maintenance-only scope, not a rotating team.
 
 ---
 
@@ -42,13 +42,14 @@ in this file *and* in the company SOPs / agent instructions.
 
 ## 3. Development cadence
 
-NexisMaintainer is **full-time on Nexis**. There is no quarterly time-box or
-capacity percentage to track. Plan work in normal product-development terms.
+**Scope: maintenance only (SSO-28479).** Work user-filed GitHub bugs, dependency
+updates and security fixes. No feature work, feature discovery or competitor/OSS
+research unless it is tied to a user-filed GitHub bug.
 
 ### Default operating mode
 
-- **Continuous development** targeting release windows roughly every 4–6 weeks
-  for user-visible features.
+- **Releases:** release-on-green for patches (BUILD, SSO-28178). No feature
+  release windows.
 - Triage new GitHub issues and community PRs within **7 days** (see §4).
 - CVE/security and critical bugs are interrupts; see §4 wake triggers.
 
@@ -59,23 +60,22 @@ When multiple items compete, the maintainer keeps higher items and defers lower:
 1. CVE / security fixes (never dropped).
 2. Crash bugs reproducible on a supported platform.
 3. Release runbook regressions.
-4. High-impact feature requests already on the active roadmap.
-5. Low-impact bug fixes.
-6. Niceties, refactors, doc polish.
+4. Low-impact bug fixes.
+5. Niceties, refactors, doc polish.
 
 ### Batched cleanup (optional cadence)
 
 A **quarterly maintenance pass** is available as an *optional* cadence for
-batching low-priority cleanup work (items 5–6 above) that does not warrant
-an immediate release. It is not the default operating mode. Full-time staffing
-makes a quarterly-only model a wrong community signal.
+batching low-priority cleanup work (items 4–5 above) that does not warrant
+an immediate release. It is not the default operating mode. Maintenance-only scope
+means this pass stays optional, not a substitute for triage.
 
 ---
 
 ## 4. On-call cadence and community SLAs
 
 Nexis is **not 24/7 on-call**. The maintainer wakes on two specific signals
-and otherwise works the project in continuous development mode.
+and otherwise works the project in maintenance-only mode.
 
 ### Wake triggers (act now — same-day start)
 
@@ -132,7 +132,7 @@ during the quarterly release review.
 |---|---|---|
 | Cut a release | Maintainer | Follows `RELEASE.md`. No external sign-off. |
 | Drop a supported platform | CEO | Material to users; needs a comms plan. |
-| Add a supported platform (e.g., Windows) | CEO | Scope authority unchanged by full-time staffing. |
+| Add a supported platform (e.g., Windows) | CEO | Scope authority sits with the CEO. |
 | Change the macOS distribution format (e.g., `.dmg` → `.pkg`) | Maintainer (re-open SSO-3733 / FW-06 decision) | **Default policy: keep `.dmg`. Do not switch to `.pkg`.** Tahoe (macOS 26) skips the first-run XProtect prompt for notarized `.dmg`/`.app` but **not** for `.pkg`, and Tahoe 26.3 had `.pkg` Gatekeeper rejections in the field. Nexis is a drag-to-`/Applications` `.app` with no install-time launchd/scripting that would justify `.pkg`. Re-opening this is a maintainer-only decision; document the change in `RELEASE.md` and `CHANGELOG.md`. |
 | Accept a CVE coordinated-disclosure embargo | Maintainer | Follow Qt/distro embargo dates. CEO informed. |
 | Change the GPL-3.0 license or "always free" rule | CEO | Hard rule per §2 — refuse politely if asked without CEO. |
@@ -169,7 +169,7 @@ Nexis is a free, GPL-licensed reference product. The non-monetization rules
 not an engineering capacity budget, but a product-strategy decision that
 reflects S4's values and Nexis's positioning as a community resource.
 
-NexisMaintainer is full-time on Nexis. There is no quarterly time-box.
+NexisMaintainer is maintenance-only on Nexis (SSO-28479).
 Scope authority (new platforms, monetization, sponsorships) still rests with
 the CEO. If you (future agent) feel pressure to monetize, cross-pollinate with
 S4 consulting, or expand platform scope, surface it as a CEO decision — do not
