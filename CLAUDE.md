@@ -32,8 +32,7 @@ cmake --build build -j$(nproc 2>/dev/null || sysctl -n hw.ncpu)
 ```
 
 RELEASE_POLICY:
-  track: train
-  cadence: on-threshold:3-feats
+  track: continuous
   artifacts: [deb, appimage, dmg]
   hotfixFromBranch: true     # patch off the last tag; don't drag unreleased feats into a hotfix
 
