@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.16.0] - 2026-12-10
+
+### Added
+- Mini Monitor now shows a GPU usage row (busiest GPU's utilization) alongside CPU/MEM/DSK; the row stays hidden when no GPU is present or the driver reports no reading (SSO-28888, SSO-28887).
+
+### Changed
+- French translation brought to near-complete coverage (1830 of 1906 strings, up from 113), contributed by @tycooon33 (GH#574). Marked `needs-native-qa` pending native-speaker review; the 76 newest strings remain untranslated.
+- `nexis --capture-docs` now substitutes the machine hostname with the placeholder `nexis-demo` at the source (`InfoManager::getHostname()`), so regenerated documentation screenshots no longer show the capture host's name on the Dashboard or Hardware Info; normal launches are unchanged, and `docs/SCREENSHOTS.md` lists the remaining accepted exposures (SSO-27842).
+- The README and the public `/stats` page now say Nexis is "built and operated by S4's agent workforce", linking to s4solutions.ai (SSO-28198).
+- Maintainer docs (`CLAUDE.md`, `docs/MAINTAINER_SOP.md`) now state that Nexis is maintenance-only: user-filed GitHub bugs, dependency updates and security fixes, with no feature work; the GitHub-issue intake sweep runs weekly instead of daily (SSO-28479, SSO-28483).
+
+### Fixed
+- macOS: temperature sensors were never detected on Apple Silicon because the AppleSMC request struct was 49 bytes instead of the 80 the kernel requires, and key size/type were read from a reply that leaves them zeroed; the layout is fixed and thermal discovery now walks the SMC key table for every `T*` temperature key instead of probing only `TC0P`/`TC0D`/`TG0P`, so the Dashboard temp tile and avg/max summary appear (SSO-27979).
+- macOS: fan RPM was never read on Apple Silicon because the fan code still sent the 49-byte AppleSMC request struct (the kernel requires 80), took key size/type from the zeroed ReadKey reply, and could not decode the little-endian `flt ` values Apple Silicon reports; fans now use the corrected layout and decode both `fpe2` and `flt ` (SSO-27981).
+
 ## [2.15.0] - 2026-11-20
 
 ### Added

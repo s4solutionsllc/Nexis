@@ -1,7 +1,7 @@
 # Nexis — Application Overview
 
 > A comprehensive reference for what Nexis does and how it is built.
-> Last updated: 2026-11-20 (SSO-23855, SSO-23896, SSO-23862, SSO-23856, SSO-23859, SSO-23860, SSO-23853, SSO-23854) | Version 2.15.0
+> Last updated: 2026-12-10 (SSO-23855, SSO-23896, SSO-23862, SSO-23856, SSO-23859, SSO-23860, SSO-23853, SSO-23854) | Version 2.16.0
 
 ---
 
@@ -58,12 +58,12 @@ conflict-prone region in the repo (SSO-23891, SSO-23951).
 
 | Metric | Value | Source of truth |
 |--------|-------|-----------------|
-| Version | 2.15.0 | `project(... VERSION ...)` in `CMakeLists.txt` |
-| Source LOC (C++) | ~95,500 | `shared/`, `linux/`, `macos/` (`*.cpp`/`*.h`/`*.mm`) |
-| Source files (C++) | 584 | same |
-| Test LOC | ~34,300 | `tests/` |
+| Version | 2.16.0 | `project(... VERSION ...)` in `CMakeLists.txt` |
+| Source LOC (C++) | ~95,700 | `shared/`, `linux/`, `macos/` (`*.cpp`/`*.h`/`*.mm`) |
+| Source files (C++) | 586 | same |
+| Test LOC | ~34,500 | `tests/` |
 | Test executables | 147 (145 unit + 2 screenshot; some platform-gated) | `add_nexis_test()` / `add_executable()` in `tests/CMakeLists.txt` |
-| Test methods | ~1462 | `private slots:` in `tests/*/test_*.cpp` |
+| Test methods | ~1476 | `private slots:` in `tests/*/test_*.cpp` |
 | Translations | 34 languages | `shared/translations/*.ts` |
 
 <!-- END NEXIS-STATS -->
