@@ -9,9 +9,11 @@
 class QLabel;
 struct MemorySnapshot;
 struct Disk;
+struct GpuDevice;
 
 // SSO-23855 (Glanceable Surfaces epic): a small, resizable, always-on-top
-// window showing the Dashboard health score plus CPU/MEM/DSK usage. This
+// window showing the Dashboard health score plus CPU/MEM/DSK usage (plus a GPU row
+// when a GPU reports utilization). This
 // lives entirely in shared/nexis — it is a QWidget, not a native NSPanel, so
 // the same implementation covers both macOS and Linux. Subscribes to
 // DataRefreshService only while shown (FR-103 subscriber counting), same
@@ -42,6 +44,7 @@ private slots:
     void onCpuUpdated(const QList<int> &percents, double clockGHz, const QList<double> &loadAvgs);
     void onMemoryUpdated(const MemorySnapshot &snap);
     void onDiskUsageUpdated(const QList<Disk> &disks);
+    void onGpuUpdated(const QList<GpuDevice> &devices);
     void refreshThemeColors();
 
 private:
@@ -59,13 +62,17 @@ private:
     QLabel *mLblCpu;
     QLabel *mLblMem;
     QLabel *mLblDisk;
+    QLabel *mLblGpu;
     QLabel *mDotCpu;
     QLabel *mDotMem;
     QLabel *mDotDisk;
+    QLabel *mDotGpu;
 
     int mLastCpuPercent = 0;
     int mLastMemPercent = 0;
     int mLastDiskPercent = 0;
+    // SSO-28888: -1 = no GPU / no reading; the row is hidden, never a fake 0%.
+    int mLastGpuPercent = -1;
 };
 
 #endif // MINI_MONITOR_WINDOW_H

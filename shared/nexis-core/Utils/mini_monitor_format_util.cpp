@@ -1,5 +1,6 @@
 #include "mini_monitor_format_util.h"
 #include "Info/disk_info.h"
+#include "Info/gpu_info.h"
 
 #include <algorithm>
 
@@ -22,6 +23,16 @@ int MiniMonitorFormatUtil::aggregateDiskUsedPercent(const QList<Disk> &disks)
     if (totalSize == 0)
         return 0;
     return std::clamp(static_cast<int>(qRound(weightedUsed / totalSize)), 0, 100);
+}
+
+int MiniMonitorFormatUtil::aggregateGpuUtilization(const QList<GpuDevice> &devices)
+{
+    int best = -1;
+    for (const GpuDevice &g : devices) {
+        if (g.utilization < 0) continue;
+        best = std::max(best, std::clamp(g.utilization, 0, 100));
+    }
+    return best;
 }
 
 QString MiniMonitorFormatUtil::scoreColorToken(int score)
