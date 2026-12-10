@@ -1,3 +1,11 @@
+nexis (2.16.0-1) unstable; urgency=medium
+
+  * Feature release: Mini Monitor GPU usage row, French translation, and
+    macOS Apple Silicon fan RPM and thermal sensor fixes. See CHANGELOG.md
+    for full details.
+
+ -- Luke Simpson <luke@s4solutions.ai>  Thu, 10 Dec 2026 00:00:00 +0000
+
 nexis (2.15.0-1) unstable; urgency=medium
 
   * Feature release: System Cleaner history with restore, cleaning-profile
