@@ -121,13 +121,14 @@ void MiniMonitorWindow::buildLayout()
         root->addLayout(row);
     };
 
+    // Row order: CPU, GPU, MEM, DSK (SSO-28905).
     addMetricRow(mDotCpu, mLblCpu);
-    addMetricRow(mDotMem, mLblMem);
-    addMetricRow(mDotDisk, mLblDisk);
     addMetricRow(mDotGpu, mLblGpu);
-    // Hidden until a GPU reports utilization (SSO-28888).
+    // GPU row hidden until a GPU reports utilization (SSO-28888).
     mDotGpu->setVisible(false);
     mLblGpu->setVisible(false);
+    addMetricRow(mDotMem, mLblMem);
+    addMetricRow(mDotDisk, mLblDisk);
 
     root->addStretch();
 }
