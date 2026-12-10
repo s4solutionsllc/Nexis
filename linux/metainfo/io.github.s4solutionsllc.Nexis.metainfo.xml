@@ -74,6 +74,11 @@
   </screenshots>
 
   <releases>
+    <release version="2.16.1" date="2026-12-10">
+      <description>
+        <p>Mini Monitor rows are now ordered CPU, GPU, MEM, DSK.</p>
+      </description>
+    </release>
     <release version="2.16.0" date="2026-12-10">
       <description>
         <p>Mini Monitor GPU usage row, French translation, and macOS Apple Silicon fan RPM and thermal sensor fixes.</p>
