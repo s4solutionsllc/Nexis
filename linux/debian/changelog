@@ -3,7 +3,7 @@ nexis (2.16.1-1) unstable; urgency=medium
   * Patch release: Mini Monitor rows are now ordered CPU, GPU, MEM, DSK. See
     CHANGELOG.md for full details.
 
- -- Luke Simpson <luke@s4solutions.ai>  Thu, 10 Dec 2026 00:00:00 +0000
+ -- Luke Simpson <luke@s4solutions.ai>  Thu, 10 Dec 2026 21:00:00 +0000
 
 nexis (2.16.0-1) unstable; urgency=medium
 
