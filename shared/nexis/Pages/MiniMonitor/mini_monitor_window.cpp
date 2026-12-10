@@ -7,6 +7,7 @@
 #include <Managers/setting_manager.h>
 #include <Info/memory_info.h>
 #include <Info/disk_info.h>
+#include <Info/gpu_info.h>
 #include <Utils/health_score_inputs.h>
 #include <Utils/mini_monitor_format_util.h>
 #include "signal_mapper.h"
@@ -47,7 +48,7 @@ MiniMonitorWindow::MiniMonitorWindow(QWidget *parent)
     // renders fine on Linux. See BUG-47 in CLAUDE.md.
     setAttribute(Qt::WA_StyledBackground, true);
     setWindowTitle(tr("Nexis Mini Monitor"));
-    setMinimumSize(200, 160);
+    setMinimumSize(200, 216);
     setMaximumSize(360, 320);
 
     buildLayout();
@@ -60,7 +61,7 @@ MiniMonitorWindow::MiniMonitorWindow(QWidget *parent)
     if (!savedGeometry.isEmpty()) {
         restoreGeometry(savedGeometry);
     } else {
-        resize(220, 200);
+        resize(220, 224);
         QScreen *screen = qApp->primaryScreen();
         if (screen) {
             setGeometry(QStyle::alignedRect(Qt::LeftToRight, Qt::AlignTop | Qt::AlignRight,
@@ -123,6 +124,10 @@ void MiniMonitorWindow::buildLayout()
     addMetricRow(mDotCpu, mLblCpu);
     addMetricRow(mDotMem, mLblMem);
     addMetricRow(mDotDisk, mLblDisk);
+    addMetricRow(mDotGpu, mLblGpu);
+    // Hidden until a GPU reports utilization (SSO-28888).
+    mDotGpu->setVisible(false);
+    mLblGpu->setVisible(false);
 
     root->addStretch();
 }
@@ -137,17 +142,21 @@ void MiniMonitorWindow::setSubscribed(bool subscribed)
         DataRefreshService::ins()->subscribe(DataRefreshService::Signal::Cpu);
         DataRefreshService::ins()->subscribe(DataRefreshService::Signal::Memory);
         DataRefreshService::ins()->subscribe(DataRefreshService::Signal::DiskUsage);
+        DataRefreshService::ins()->subscribe(DataRefreshService::Signal::Gpu);
         connect(DataRefreshService::ins(), &DataRefreshService::cpuUpdated,
                 this, &MiniMonitorWindow::onCpuUpdated);
         connect(DataRefreshService::ins(), &DataRefreshService::memoryUpdated,
                 this, &MiniMonitorWindow::onMemoryUpdated);
         connect(DataRefreshService::ins(), &DataRefreshService::diskUsageUpdated,
                 this, &MiniMonitorWindow::onDiskUsageUpdated);
+        connect(DataRefreshService::ins(), &DataRefreshService::gpuUpdated,
+                this, &MiniMonitorWindow::onGpuUpdated);
     } else {
         disconnect(DataRefreshService::ins(), nullptr, this, nullptr);
         DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Cpu);
         DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Memory);
         DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::DiskUsage);
+        DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Gpu);
     }
 }
 
@@ -187,11 +196,24 @@ void MiniMonitorWindow::onDiskUsageUpdated(const QList<Disk> &disks)
     updateMetricRows();
 }
 
+void MiniMonitorWindow::onGpuUpdated(const QList<GpuDevice> &devices)
+{
+    mLastGpuPercent = MiniMonitorFormatUtil::aggregateGpuUtilization(devices);
+    updateMetricRows();
+}
+
 void MiniMonitorWindow::updateMetricRows()
 {
     mLblCpu->setText(MiniMonitorFormatUtil::formatMetricRow(tr("CPU"), mLastCpuPercent));
     mLblMem->setText(MiniMonitorFormatUtil::formatMetricRow(tr("MEM"), mLastMemPercent));
     mLblDisk->setText(MiniMonitorFormatUtil::formatMetricRow(tr("DSK"), mLastDiskPercent));
+
+    // No GPU / unsupported driver / no reading: hide the row entirely.
+    const bool gpuVisible = mLastGpuPercent >= 0;
+    mDotGpu->setVisible(gpuVisible);
+    mLblGpu->setVisible(gpuVisible);
+    if (gpuVisible)
+        mLblGpu->setText(MiniMonitorFormatUtil::formatMetricRow(tr("GPU"), mLastGpuPercent));
 }
 
 void MiniMonitorWindow::updateScoreDisplay()
@@ -225,6 +247,7 @@ void MiniMonitorWindow::refreshThemeColors()
     mLblCpu->setStyleSheet(metricStyle);
     mLblMem->setStyleSheet(metricStyle);
     mLblDisk->setStyleSheet(metricStyle);
+    mLblGpu->setStyleSheet(metricStyle);
 
     auto dotStyle = [](const QString &color) {
         return QStringLiteral("background-color: %1; border-radius: %2px;")
@@ -233,6 +256,7 @@ void MiniMonitorWindow::refreshThemeColors()
     mDotCpu->setStyleSheet(dotStyle(sv->value("@cpuColor").toString()));
     mDotMem->setStyleSheet(dotStyle(sv->value("@memoryColor").toString()));
     mDotDisk->setStyleSheet(dotStyle(sv->value("@diskColor").toString()));
+    mDotGpu->setStyleSheet(dotStyle(sv->value("@gpuColor").toString()));
 
     updateScoreDisplay();
 }

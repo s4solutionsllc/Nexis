@@ -1,6 +1,7 @@
 #include <QTest>
 #include "mini_monitor_format_util.h"
 #include "Info/disk_info.h"
+#include "Info/gpu_info.h"
 
 class TestMiniMonitorFormatUtil : public QObject
 {
@@ -15,6 +16,13 @@ private slots:
     void aggregateDiskUsedPercent_singleDisk();
     void aggregateDiskUsedPercent_weightedByCapacity();
     void aggregateDiskUsedPercent_ignoresZeroSizeDisks();
+
+    void aggregateGpuUtilization_empty();
+    void aggregateGpuUtilization_noReading();
+    void aggregateGpuUtilization_singleDevice();
+    void aggregateGpuUtilization_takesBusiest();
+    void aggregateGpuUtilization_ignoresUnavailable();
+    void aggregateGpuUtilization_clamps();
 
     void scoreColorToken_success();
     void scoreColorToken_successBoundary();
@@ -73,6 +81,46 @@ void TestMiniMonitorFormatUtil::aggregateDiskUsedPercent_ignoresZeroSizeDisks()
     zeroSize.size = 0;
     zeroSize.used = 0;
     QCOMPARE(MiniMonitorFormatUtil::aggregateDiskUsedPercent({valid, zeroSize}), 50);
+}
+
+static GpuDevice gpuWith(int utilization)
+{
+    GpuDevice g;
+    g.utilization = utilization;
+    g.deviceIndex = 0;
+    return g;
+}
+
+void TestMiniMonitorFormatUtil::aggregateGpuUtilization_empty()
+{
+    QCOMPARE(MiniMonitorFormatUtil::aggregateGpuUtilization({}), -1);
+}
+
+void TestMiniMonitorFormatUtil::aggregateGpuUtilization_noReading()
+{
+    QCOMPARE(MiniMonitorFormatUtil::aggregateGpuUtilization({gpuWith(-1), gpuWith(-1)}), -1);
+}
+
+void TestMiniMonitorFormatUtil::aggregateGpuUtilization_singleDevice()
+{
+    QCOMPARE(MiniMonitorFormatUtil::aggregateGpuUtilization({gpuWith(37)}), 37);
+    // A genuine 0% reading is distinct from "no data".
+    QCOMPARE(MiniMonitorFormatUtil::aggregateGpuUtilization({gpuWith(0)}), 0);
+}
+
+void TestMiniMonitorFormatUtil::aggregateGpuUtilization_takesBusiest()
+{
+    QCOMPARE(MiniMonitorFormatUtil::aggregateGpuUtilization({gpuWith(10), gpuWith(80), gpuWith(45)}), 80);
+}
+
+void TestMiniMonitorFormatUtil::aggregateGpuUtilization_ignoresUnavailable()
+{
+    QCOMPARE(MiniMonitorFormatUtil::aggregateGpuUtilization({gpuWith(-1), gpuWith(12)}), 12);
+}
+
+void TestMiniMonitorFormatUtil::aggregateGpuUtilization_clamps()
+{
+    QCOMPARE(MiniMonitorFormatUtil::aggregateGpuUtilization({gpuWith(250)}), 100);
 }
 
 void TestMiniMonitorFormatUtil::scoreColorToken_success()

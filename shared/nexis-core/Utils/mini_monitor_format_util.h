@@ -7,6 +7,7 @@
 #include <QString>
 
 struct Disk;
+struct GpuDevice;
 
 // SSO-23855: view-model helpers for the compact mini-monitor window. Kept
 // separate from MiniMonitorWindow (shared/nexis/Pages/MiniMonitor) so the
@@ -22,6 +23,12 @@ public:
     // TrayHealthMonitor::onDiskUsageUpdated) but returning used% directly
     // rather than an inverted health score.
     static int aggregateDiskUsedPercent(const QList<Disk> &disks);
+
+    // SSO-28888: busiest-GPU utilization (0-100) across `devices`, ignoring
+    // devices that report no data (utilization < 0). Returns -1 when no
+    // device has a reading so the caller can hide the row rather than show
+    // a fake 0%.
+    static int aggregateGpuUtilization(const QList<GpuDevice> &devices);
 
     // Theme color token ("@successColor"/"@warningColor"/"@destructiveColor")
     // for a 0-100 health score, matching HealthScoreTile::recalculate()'s
