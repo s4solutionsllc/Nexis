@@ -48,7 +48,7 @@ MiniMonitorWindow::MiniMonitorWindow(QWidget *parent)
     // renders fine on Linux. See BUG-47 in CLAUDE.md.
     setAttribute(Qt::WA_StyledBackground, true);
     setWindowTitle(tr("Nexis Mini Monitor"));
-    setMinimumSize(200, 184);
+    setMinimumSize(200, 216);
     setMaximumSize(360, 320);
 
     buildLayout();
