@@ -15,6 +15,10 @@
 #include "Managers/tool_manager.h"
 #include "signal_mapper.h"
 #include "health_score_calculator.h"
+#include <Info/battery_info.h>
+#include <Info/disk_health_info.h>
+#include <Info/disk_info.h>
+#include <Info/memory_info.h>
 #include "Utils/format_util.h"
 #include "Common/trust_safety_preview_dialog.h"
 #include "Common/trust_safety_types.h"
@@ -272,47 +276,37 @@ void MaintenanceWizardDialog::runChecks()
     // tick (FR-101) and macOS SMC reads serialize on a single connection;
     // calling those getters from a worker raced with the UI-thread writes.
     // Capturing by value keeps the worker's calc pure and lock-free.
+    // SSO-29038: the checkup scores the same inputs as the tray, Mini Monitor
+    // and Dashboard tile — including memory, battery and SMART, which used to
+    // stay at their default of 100.
+    infoMgr->updateMemoryInfo();   // the cache is stale when no page subscribes to Memory
     const int coreCount        = infoMgr->getCpuCoreCount();
     const QList<double> loadAvgs = infoMgr->getCpuLoadAvgs();
     const QList<Disk> disksSnap  = infoMgr->getDisks();
     const bool hasTemp         = infoMgr->hasThermalSensors();
     const bool hasBattery      = infoMgr->hasBattery();
-    const bool hasSmart        = infoMgr->hasDiskHealth();
     const double tempCSnap     = hasTemp ? infoMgr->getThermalTemperature(0) : 0.0;
+    const BatteryData batSnap  = hasBattery ? infoMgr->getBatteryData() : BatteryData();
+    const QList<DriveHealth> drivesSnap = infoMgr->getDriveHealth();
+    MemorySnapshot memSnap;
+    memSnap.used  = infoMgr->getMemUsed();
+    memSnap.total = infoMgr->getMemTotal();
 
-    mHealthFuture = QtConcurrent::run([self, coreCount, loadAvgs, disksSnap,
-                                       hasTemp, hasBattery, hasSmart, tempCSnap]() {
+    mHealthFuture = QtConcurrent::run([self, coreCount, loadAvgs, disksSnap, hasTemp, hasBattery,
+                                       tempCSnap, batSnap, drivesSnap, memSnap]() {
         HealthScoreCalculator calc;
 
-        if (coreCount > 0 && !loadAvgs.isEmpty()) {
-            double ratio = loadAvgs.first() / coreCount;
-            calc.setCpuScore(qBound(0, qRound(100.0 * (1.0 - ratio)), 100));
-        }
-
-        if (!disksSnap.isEmpty()) {
-            qint64 totalSize = 0;
-            double weightedScore = 0;
-            for (const Disk &d : disksSnap) {
-                if (d.size == 0) continue;
-                int usedPct = (int)(100.0 * d.used / d.size);
-                int dScore = qBound(0, 100 - usedPct, 100);
-                weightedScore += (double)dScore * d.size;
-                totalSize += d.size;
-            }
-            if (totalSize > 0)
-                calc.setDiskScore(qBound(0, (int)qRound(weightedScore / totalSize), 100));
-        }
+        calc.applyCpu(coreCount, loadAvgs.isEmpty() ? 0.0 : loadAvgs.first());
+        calc.applyMemory(memSnap);
+        calc.applyDisks(disksSnap);
 
         calc.setComponentAvailable("temp", hasTemp);
         calc.setComponentAvailable("battery", hasBattery);
-        calc.setComponentAvailable("smart", hasSmart);
-
-        if (hasTemp) {
-            int tScore = 100;
-            if (tempCSnap >= 100.0) tScore = 0;
-            else if (tempCSnap > 60.0) tScore = qRound(100.0 * (100.0 - tempCSnap) / 40.0);
-            calc.setTempScore(tScore);
-        }
+        if (hasTemp)
+            calc.applyTemp(tempCSnap);
+        if (hasBattery)
+            calc.applyBattery(batSnap);
+        calc.applyDrives(drivesSnap);   // SMART available only when drives are present
 
         int score = calc.compositeScore();
         QString label = calc.scoreLabel();

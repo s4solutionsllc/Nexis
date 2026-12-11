@@ -5,10 +5,7 @@
 #include <QList>
 #include <QFuture>
 
-#include "health_score_calculator.h"
-
-struct MemorySnapshot;
-struct Disk;
+#include "health_score_feed.h"
 
 // SSO-23854, unified cross-platform in SSO-26762: the QSystemTrayIcon health
 // score + Clean Now surface for both Linux and macOS — the macOS-only
@@ -45,18 +42,14 @@ signals:
 public slots:
     void startClean();
 
-private slots:
-    void onCpuUpdated(const QList<int> &percents, double clockGHz, const QList<double> &loadAvgs);
-    void onMemoryUpdated(const MemorySnapshot &snap);
-    void onDiskUsageUpdated(const QList<Disk> &disks);
-
 private:
     void updateScoreText();
     void onCleanFinished(quint64 bytesFreed, int filesRemoved);
 
     bool mEnabled = false;
     bool mCleaning = false;
-    HealthScoreCalculator mHealthCalculator;
+    // SSO-29038: shared feed — same inputs as the Dashboard tile.
+    HealthScoreFeed mHealthFeed;
     QFuture<void> mCleanFuture;
 };
 

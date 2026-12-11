@@ -1,5 +1,11 @@
 #include "health_score_calculator.h"
 
+#include <Info/battery_info.h>
+#include <Info/disk_health_info.h>
+#include <Info/disk_info.h>
+#include <Info/memory_info.h>
+#include <Utils/health_score_inputs.h>
+
 #include <QCoreApplication>
 #include <QtGlobal>
 
@@ -62,6 +68,37 @@ void HealthScoreCalculator::setComponentAvailable(const QString &id, bool availa
     int idx = indexOfComponent(id);
     if (idx >= 0)
         mComponents[idx].available = available;
+}
+
+void HealthScoreCalculator::applyCpu(int coreCount, double load1MinAvg)
+{
+    setCpuScore(HealthScoreInputs::cpuScore(coreCount, load1MinAvg));
+}
+
+void HealthScoreCalculator::applyMemory(const MemorySnapshot &snap)
+{
+    setMemoryScore(HealthScoreInputs::memoryScore(snap));
+}
+
+void HealthScoreCalculator::applyDisks(const QList<Disk> &disks)
+{
+    setDiskScore(HealthScoreInputs::diskScore(disks));
+}
+
+void HealthScoreCalculator::applyTemp(double tempC)
+{
+    setTempScore(HealthScoreInputs::tempScore(tempC));
+}
+
+void HealthScoreCalculator::applyBattery(const BatteryData &bat)
+{
+    setBatteryScore(HealthScoreInputs::batteryScore(bat.healthPercent));
+}
+
+void HealthScoreCalculator::applyDrives(const QList<DriveHealth> &drives)
+{
+    setComponentAvailable("smart", !drives.isEmpty());
+    setSmartScore(HealthScoreInputs::smartScore(drives));
 }
 
 int HealthScoreCalculator::compositeScore() const
