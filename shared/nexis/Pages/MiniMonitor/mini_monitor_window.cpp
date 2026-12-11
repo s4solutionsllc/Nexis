@@ -8,7 +8,6 @@
 #include <Info/memory_info.h>
 #include <Info/disk_info.h>
 #include <Info/gpu_info.h>
-#include <Utils/health_score_inputs.h>
 #include <Utils/mini_monitor_format_util.h>
 #include "signal_mapper.h"
 
@@ -56,6 +55,8 @@ MiniMonitorWindow::MiniMonitorWindow(QWidget *parent)
 
     connect(SignalMapper::ins(), &SignalMapper::sigChangedAppTheme,
             this, &MiniMonitorWindow::refreshThemeColors);
+    connect(&mHealthFeed, &HealthScoreFeed::changed,
+            this, &MiniMonitorWindow::updateScoreDisplay);
 
     const QByteArray savedGeometry = SettingManager::ins()->getMiniMonitorGeometry();
     if (!savedGeometry.isEmpty()) {
@@ -138,6 +139,7 @@ void MiniMonitorWindow::setSubscribed(bool subscribed)
     if (mSubscribed == subscribed)
         return;
     mSubscribed = subscribed;
+    mHealthFeed.setEnabled(subscribed);
 
     if (mSubscribed) {
         DataRefreshService::ins()->subscribe(DataRefreshService::Signal::Cpu);
@@ -170,10 +172,6 @@ void MiniMonitorWindow::onCpuUpdated(const QList<int> &percents, double clockGHz
         return;
     mLastCpuPercent = percents.at(0);
 
-    const int coreCount = InfoManager::ins()->getCpuCoreCount();
-    const double load1m = loadAvgs.isEmpty() ? 0.0 : loadAvgs.first();
-    mHealthCalculator.setCpuScore(HealthScoreInputs::cpuScore(coreCount, load1m));
-    updateScoreDisplay();
     updateMetricRows();
 }
 
@@ -183,8 +181,6 @@ void MiniMonitorWindow::onMemoryUpdated(const MemorySnapshot &snap)
         ? qBound(0, static_cast<int>(100.0 * snap.used / snap.total), 100)
         : 0;
 
-    mHealthCalculator.setMemoryScore(HealthScoreInputs::memoryScore(snap));
-    updateScoreDisplay();
     updateMetricRows();
 }
 
@@ -192,8 +188,6 @@ void MiniMonitorWindow::onDiskUsageUpdated(const QList<Disk> &disks)
 {
     mLastDiskPercent = MiniMonitorFormatUtil::aggregateDiskUsedPercent(disks);
 
-    mHealthCalculator.setDiskScore(HealthScoreInputs::diskScore(disks));
-    updateScoreDisplay();
     updateMetricRows();
 }
 
@@ -219,9 +213,10 @@ void MiniMonitorWindow::updateMetricRows()
 
 void MiniMonitorWindow::updateScoreDisplay()
 {
-    const int score = mHealthCalculator.compositeScore();
+    const HealthScoreCalculator &calc = mHealthFeed.calculator();
+    const int score = calc.compositeScore();
     mLblScore->setText(QString::number(score));
-    mLblScoreLabel->setText(mHealthCalculator.scoreLabel());
+    mLblScoreLabel->setText(calc.scoreLabel());
 
     QSettings *sv = AppManager::ins()->getStyleValues();
     if (!sv)

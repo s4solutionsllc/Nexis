@@ -780,6 +780,17 @@ add_nexis_test(NAME ProcessesPageTreeTests
     nexis-gui Qt6::Widgets
 )
 
+# SSO-29038: every health-score surface feeds HealthScoreCalculator through
+# apply*(); replay one snapshot in each surface's update order and compare.
+add_nexis_test(NAME HealthScoreParityTests
+  SOURCES
+    managers/test_health_score_parity.cpp
+    "${GUI_SHARED_DIR}/Pages/Dashboard/health_score_calculator.cpp"
+  INCLUDES
+    "${GUI_SHARED_DIR}"
+    "${GUI_SHARED_DIR}/Pages/Dashboard"
+)
+
 # GH#493 (SSO-25711): HealthScoreTile is the only MetricTileBase subclass
 # with setQuickAction() implemented in C++ rather than exercised by a
 # screenshot test. Links against nexis-gui for AppManager/SignalMapper

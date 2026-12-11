@@ -2191,41 +2191,24 @@ void DashboardPage::onHealthCpuUpdated(const QList<int> &percents, double clockG
     if (!mActive) return;
     Q_UNUSED(percents)
     Q_UNUSED(clockGHz)
-    int coreCount = im->getCpuCoreCount();
-    double load1m = loadAvgs.isEmpty() ? 0.0 : loadAvgs.first();
-    int score = 100;
-    if (coreCount > 0 && load1m > 0) {
-        double ratio = load1m / coreCount;
-        score = qBound(0, qRound(100.0 * (1.0 - ratio)), 100);
-    }
-    mHealthTile->calculator()->setCpuScore(score);
+    // SSO-29038: formulas live in HealthScoreInputs (via HealthScoreCalculator::apply*)
+    // so every surface scores the same data identically.
+    mHealthTile->calculator()->applyCpu(im->getCpuCoreCount(),
+                                        loadAvgs.isEmpty() ? 0.0 : loadAvgs.first());
     mHealthTile->recalculate();
 }
 
 void DashboardPage::onHealthMemoryUpdated(const MemorySnapshot &snap)
 {
     if (!mActive) return;
-    int score = 100;
-    if (snap.total > 0)
-        score = qBound(0, 100 - (int)(100.0 * snap.used / snap.total), 100);
-    mHealthTile->calculator()->setMemoryScore(score);
+    mHealthTile->calculator()->applyMemory(snap);
     mHealthTile->recalculate();
 }
 
 void DashboardPage::onHealthDiskUpdated(const QList<Disk> &disks)
 {
     if (!mActive) return;
-    qint64 totalSize = 0;
-    double weightedScore = 0.0;
-    for (const Disk &d : disks) {
-        if (d.size == 0) continue;
-        int usedPercent = (int)(100.0 * d.used / d.size);
-        int diskScore = qBound(0, 100 - usedPercent, 100);
-        weightedScore += (double)diskScore * d.size;
-        totalSize += d.size;
-    }
-    int score = (totalSize > 0) ? qBound(0, (int)qRound(weightedScore / totalSize), 100) : 100;
-    mHealthTile->calculator()->setDiskScore(score);
+    mHealthTile->calculator()->applyDisks(disks);
     mHealthTile->recalculate();
 }
 
@@ -2245,37 +2228,30 @@ void DashboardPage::onHealthTempUpdated()
         for (int i = 0; i < sensors.size(); ++i)
             if (sensors.at(i).id == key && !sensors.at(i).excludedFromCalc) { sensorIdx = i; break; }
     }
+    // The summary tile, an unbound tile, or a bound sensor that is hidden/excluded
+    // falls back to the hottest included sensor (SSO-29041).
     double tempC = sensorIdx >= 0 ? im->getThermalTemperature(sensorIdx)
                                   : im->getThermalSummary().max;
-    int score = 100;
-    if (tempC >= 100.0) score = 0;
-    else if (tempC > 60.0) score = qRound(100.0 * (100.0 - tempC) / 40.0);
-    mHealthTile->calculator()->setTempScore(score);
+    mHealthTile->calculator()->applyTemp(tempC);
     mHealthTile->recalculate();
 }
 
 void DashboardPage::onHealthBatteryUpdated(const BatteryData &bat)
 {
     if (!mActive) return;
-    mHealthTile->calculator()->setBatteryScore(qBound(0, bat.healthPercent, 100));
+    mHealthTile->calculator()->applyBattery(bat);
     mHealthTile->recalculate();
 }
 
 void DashboardPage::onHealthDiskHealthUpdated(const QList<DriveHealth> &drives)
 {
     // FR-96: disk discovery is now async, so hasDiskHealth() is false at
-    // construction and smart-component availability was wrong. Re-set here
-    // on first data arrival — idempotent on subsequent ticks.
-    mHealthTile->calculator()->setComponentAvailable("smart", !drives.isEmpty());
+    // construction and smart-component availability was wrong. applyDrives()
+    // re-sets availability on first data arrival — idempotent on later ticks —
+    // so it runs even while the page is inactive.
+    mHealthTile->calculator()->applyDrives(drives);
 
     if (!mActive) return;
-    int worstScore = 100;
-    for (const DriveHealth &d : drives) {
-        if (!d.smartPassed) worstScore = qMin(worstScore, 0);
-        else if (d.healthPercent >= 0 && d.healthPercent < 50) worstScore = qMin(worstScore, 50);
-        else if (d.healthPercent >= 0) worstScore = qMin(worstScore, d.healthPercent);
-    }
-    mHealthTile->calculator()->setSmartScore(worstScore);
     mHealthTile->recalculate();
 }
 
