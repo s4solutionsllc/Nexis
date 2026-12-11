@@ -68,7 +68,7 @@ struct DriveHealth {
     // health-log field). An unreadable drive must not be reported as healthy.
     bool hasSmartData() const
     {
-        return smartStatusKnown || !smartPassed || !allAttributes.isEmpty() ||
+        return smartStatusKnown || !smartPassed || healthPercent >= 0 || !allAttributes.isEmpty() ||
                percentageUsed >= 0 || availableSpare >= 0 || criticalWarning >= 0 ||
                mediaErrors >= 0 || wearLevelingCount >= 0 || reallocatedSectors >= 0 ||
                pendingSectors >= 0 || uncorrectableSectors >= 0 || powerOnHours >= 0;

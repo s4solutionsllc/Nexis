@@ -2,6 +2,7 @@
 
 #include <Info/memory_info.h>
 #include <Info/disk_info.h>
+#include <Info/disk_health_info.h>
 
 #include <QtGlobal>
 
@@ -34,4 +35,36 @@ int HealthScoreInputs::diskScore(const QList<Disk> &disks)
     if (totalSize <= 0)
         return 100;
     return qBound(0, (int)qRound(weightedScore / totalSize), 100);
+}
+
+int HealthScoreInputs::tempScore(double tempC)
+{
+    if (tempC >= 100.0)
+        return 0;
+    if (tempC > 60.0)
+        return qBound(0, qRound(100.0 * (100.0 - tempC) / 40.0), 100);
+    return 100;
+}
+
+int HealthScoreInputs::batteryScore(int healthPercent)
+{
+    return qBound(0, healthPercent, 100);
+}
+
+int HealthScoreInputs::smartScore(const QList<DriveHealth> &drives)
+{
+    int worst = 100;
+    for (const DriveHealth &d : drives) {
+        // SSO-29040: a drive whose SMART data couldn't be read is Unknown and
+        // doesn't contribute — it must not score as healthy.
+        if (!d.hasSmartData())
+            continue;
+        if (!d.smartPassed)
+            worst = 0;
+        else if (d.healthPercent >= 0 && d.healthPercent < 50)
+            worst = qMin(worst, 50);
+        else if (d.healthPercent >= 0)
+            worst = qMin(worst, d.healthPercent);
+    }
+    return worst;
 }

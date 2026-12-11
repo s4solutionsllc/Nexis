@@ -1,11 +1,6 @@
 #include "tray_health_monitor.h"
 
-#include <Managers/data_refresh_service.h>
-#include <Managers/info_manager.h>
 #include <Managers/cleaner_service.h>
-#include <Info/memory_info.h>
-#include <Info/disk_info.h>
-#include <Utils/health_score_inputs.h>
 #include <Utils/menu_bar_format_util.h>
 #include <Utils/format_util.h>
 
@@ -14,6 +9,10 @@
 
 TrayHealthMonitor::TrayHealthMonitor(QObject *parent) : QObject(parent)
 {
+    connect(&mHealthFeed, &HealthScoreFeed::changed, this, [this]() {
+        if (mEnabled)
+            updateScoreText();
+    });
 }
 
 TrayHealthMonitor::~TrayHealthMonitor()
@@ -30,58 +29,19 @@ void TrayHealthMonitor::setEnabled(bool enabled)
     if (mEnabled == enabled)
         return;
     mEnabled = enabled;
-
-    if (mEnabled) {
-        DataRefreshService::ins()->subscribe(DataRefreshService::Signal::Cpu);
-        DataRefreshService::ins()->subscribe(DataRefreshService::Signal::Memory);
-        DataRefreshService::ins()->subscribe(DataRefreshService::Signal::DiskUsage);
-        connect(DataRefreshService::ins(), &DataRefreshService::cpuUpdated,
-                this, &TrayHealthMonitor::onCpuUpdated);
-        connect(DataRefreshService::ins(), &DataRefreshService::memoryUpdated,
-                this, &TrayHealthMonitor::onMemoryUpdated);
-        connect(DataRefreshService::ins(), &DataRefreshService::diskUsageUpdated,
-                this, &TrayHealthMonitor::onDiskUsageUpdated);
-
+    mHealthFeed.setEnabled(enabled);
+    if (mEnabled)
         updateScoreText();
-    } else {
-        disconnect(DataRefreshService::ins(), nullptr, this, nullptr);
-        DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Cpu);
-        DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Memory);
-        DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::DiskUsage);
-    }
-}
-
-void TrayHealthMonitor::onCpuUpdated(const QList<int> &percents, double clockGHz,
-                                      const QList<double> &loadAvgs)
-{
-    Q_UNUSED(percents)
-    Q_UNUSED(clockGHz)
-
-    const int coreCount = InfoManager::ins()->getCpuCoreCount();
-    const double load1m = loadAvgs.isEmpty() ? 0.0 : loadAvgs.first();
-    mHealthCalculator.setCpuScore(HealthScoreInputs::cpuScore(coreCount, load1m));
-    updateScoreText();
-}
-
-void TrayHealthMonitor::onMemoryUpdated(const MemorySnapshot &snap)
-{
-    mHealthCalculator.setMemoryScore(HealthScoreInputs::memoryScore(snap));
-    updateScoreText();
-}
-
-void TrayHealthMonitor::onDiskUsageUpdated(const QList<Disk> &disks)
-{
-    mHealthCalculator.setDiskScore(HealthScoreInputs::diskScore(disks));
-    updateScoreText();
 }
 
 void TrayHealthMonitor::updateScoreText()
 {
     // SSO-23854: same composite/label + format string as the Dashboard tile
-    // (MenuBarFormatUtil::formatHealthTitle) — temp/battery/SMART stay
-    // unavailable to keep this always-on background monitor cheap.
-    const int score = mHealthCalculator.compositeScore();
-    const QString label = mHealthCalculator.scoreLabel();
+    // (MenuBarFormatUtil::formatHealthTitle). SSO-29038: and the same inputs —
+    // temp/battery/SMART are fed too when present.
+    const HealthScoreCalculator &calc = mHealthFeed.calculator();
+    const int score = calc.compositeScore();
+    const QString label = calc.scoreLabel();
     emit scoreTextChanged(MenuBarFormatUtil::formatHealthTitle(score, label));
 }
 

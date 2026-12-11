@@ -4,7 +4,7 @@
 #include <QWidget>
 #include <QList>
 
-#include "health_score_calculator.h"
+#include "health_score_feed.h"
 
 class QLabel;
 struct MemorySnapshot;
@@ -54,7 +54,8 @@ private:
     void persistGeometry();
     void setSubscribed(bool subscribed);
 
-    HealthScoreCalculator mHealthCalculator;
+    // SSO-29038: shared feed — same inputs as the Dashboard tile.
+    HealthScoreFeed mHealthFeed;
     bool mSubscribed = false;
 
     QLabel *mLblScore;
