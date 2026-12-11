@@ -471,6 +471,12 @@ void DashboardPage::buildSystemSummary()
 
     refreshSummaryColors();
 
+    // SSO-29041: a sensor was renamed/hidden/excluded — rebuild the per-tile
+    // sensor pickers so they reflect it without a restart.
+    connect(mSignalMapper, &SignalMapper::sigChangedSensorPrefs, this, [this]() {
+        for (DashboardTileWrapper *w : wrappersOfType("temp"))
+            setupTileGearMenu(w);
+    });
     connect(mSignalMapper, &SignalMapper::sigChangedAppTheme, this, &DashboardPage::refreshSummaryColors);
     connect(mSignalMapper, &SignalMapper::sigChangedAppTheme, this, &DashboardPage::refreshHeaderIcons);
 }
@@ -1229,8 +1235,16 @@ void DashboardPage::deserializeLayout(const QString &json)
                 w->setGridPosition(row, col, rowSpan, colSpan);
                 if (!style.isEmpty())
                     w->setCurrentStyle(style);
-                if (!input.isEmpty())
-                    w->setInputKey(input);
+                if (!input.isEmpty()) {
+                    // SSO-29041: pre-unique-id "<chip>/temp<N>" bindings migrate to the
+                    // first matching device's new id; unresolvable keys are kept as-is.
+                    QString bound = input;
+                    if (type == "temp" && input != ThermalInfo::summaryInputKey()) {
+                        const QString resolved = im->resolveThermalSensorId(input);
+                        if (!resolved.isEmpty()) bound = resolved;
+                    }
+                    w->setInputKey(bound);
+                }
                 if (color.startsWith("range::"))
                     w->setCurrentRange(color.mid(7));
                 else
@@ -1820,8 +1834,13 @@ void DashboardPage::migrateLegacyBindings()
         for (DashboardTileWrapper *w : wrappersOfType(type)) {
             if (!w->inputKey().isEmpty()) continue;
             QStringList ids = allIds();
-            QString chosen = (!savedId.isEmpty() && ids.contains(savedId))
-                                ? savedId
+            QString saved = savedId;
+            if (type == "temp") {   // SSO-29041: legacy "<chip>/temp<N>" setting
+                const QString resolved = im->resolveThermalSensorId(savedId);
+                if (!resolved.isEmpty()) saved = resolved;
+            }
+            QString chosen = (!saved.isEmpty() && ids.contains(saved))
+                                ? saved
                                 : (ids.isEmpty() ? QString() : ids.first());
             w->setInputKey(chosen);
         }
@@ -2215,17 +2234,19 @@ void DashboardPage::onHealthTempUpdated()
     if (!mActive) return;
     // GH#191: the health score tracks the first temp tile's bound sensor (or the
     // first detected sensor when unbound).
-    int sensorIdx = 0;
+    // SSO-29041: a bound sensor that is hidden or excluded from calculations
+    // (user choice or junk heuristics), an unbound tile, or the summary tile
+    // all fall back to the hottest *included* sensor, never a floating input.
+    int sensorIdx = -1;
     QList<DashboardTileWrapper*> tempWrappers = wrappersOfType("temp");
     if (!tempWrappers.isEmpty()) {
         QList<ThermalSensor> sensors = im->getThermalSensors();
         const QString key = tempWrappers.first()->inputKey();
         for (int i = 0; i < sensors.size(); ++i)
-            if (sensors.at(i).id == key) { sensorIdx = i; break; }
+            if (sensors.at(i).id == key && !sensors.at(i).excludedFromCalc) { sensorIdx = i; break; }
     }
-    double tempC = im->getThermalTemperature(sensorIdx);
-    if (!tempWrappers.isEmpty() && tempWrappers.first()->inputKey() == ThermalInfo::summaryInputKey())
-        tempC = im->getThermalSummary().max;
+    double tempC = sensorIdx >= 0 ? im->getThermalTemperature(sensorIdx)
+                                  : im->getThermalSummary().max;
     int score = 100;
     if (tempC >= 100.0) score = 0;
     else if (tempC > 60.0) score = qRound(100.0 * (100.0 - tempC) / 40.0);

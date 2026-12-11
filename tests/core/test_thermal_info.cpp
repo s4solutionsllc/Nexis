@@ -53,6 +53,12 @@ private slots:
     void smc_plausibility();
     void smc_labels();
 
+    // SSO-29041: stable ids when several devices share a hwmon chip name
+    void enumerate_duplicateNvmeGetDistinctStableIds();
+    void enumerate_idsSurviveHwmonRenumbering();
+    void enumerate_chipWithoutDeviceLinkKeepsLegacyId();
+    void enumerate_identicalDevicesStillUnique();
+
     // parseSysfsTemperature
     void temp_normalValue();
     void temp_zero();
@@ -481,6 +487,92 @@ void TestThermalInfo::smc_labels()
     QCOMPARE(ThermalInfo::smcSensorLabel("Te05"), QString("CPU Efficiency (Te05)"));
     QCOMPARE(ThermalInfo::smcSensorLabel("Tg0D"), QString("GPU (Tg0D)"));
     QCOMPARE(ThermalInfo::smcSensorLabel("TZ9Z"), QString("SMC TZ9Z"));
+}
+
+namespace {
+// Fake the sysfs shape: <root>/devices/pci0000:00/<bridge>/<pci>/nvme/nvmeN with
+// a "model" file, and <root>/hwmon/<slot>/device -> that directory.
+void makeNvme(const QString &root, const QString &slot, const QString &pci,
+                 const QString &nvmeName, const QString &model, const QString &tempMilliC)
+{
+    const QString dev = root + "/devices/pci0000:00/0000:00:01.2/" + pci + "/nvme/" + nvmeName;
+    QVERIFY2(QDir().mkpath(dev), "mkpath device");
+    if (!model.isEmpty())
+        writeHwmonFile(dev + "/model", model);
+    const QString hw = root + "/hwmon/" + slot;
+    QVERIFY2(QDir().mkpath(hw), "mkpath hwmon");
+    writeHwmonFile(hw + "/name", "nvme");
+    writeHwmonFile(hw + "/temp1_input", tempMilliC);
+    writeHwmonFile(hw + "/temp1_label", "Composite");
+    QVERIFY2(QFile::link(dev, hw + "/device"), "symlink");
+}
+}  // namespace
+
+void TestThermalInfo::enumerate_duplicateNvmeGetDistinctStableIds()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    makeNvme(tmp.path(), "hwmon1", "0000:01:00.0", "nvme0", "Samsung SSD 9100 PRO", "41000");
+    makeNvme(tmp.path(), "hwmon2", "0000:02:00.0", "nvme1", "WD_BLACK SN850X", "38000");
+
+    const auto sensors = ThermalInfo::enumerateHwmonSensors(tmp.filePath("hwmon"));
+    QCOMPARE(sensors.size(), 2);
+    QVERIFY(sensors.at(0).id != sensors.at(1).id);
+    QCOMPARE(sensors.at(0).id, QStringLiteral("nvme@0000:01:00.0/temp1"));
+    QCOMPARE(sensors.at(1).id, QStringLiteral("nvme@0000:02:00.0/temp1"));
+    // The old, ambiguous id is kept for migrating existing bindings.
+    QCOMPARE(sensors.at(0).legacyId, QStringLiteral("nvme/temp1"));
+    QCOMPARE(sensors.at(1).legacyId, QStringLiteral("nvme/temp1"));
+    QCOMPARE(sensors.at(0).deviceModel, QStringLiteral("Samsung SSD 9100 PRO"));
+    QCOMPARE(sensors.at(0).label, QStringLiteral("NVMe (Samsung SSD 9100 PRO) \u2013 Composite"));
+    QCOMPARE(sensors.at(1).label, QStringLiteral("NVMe (WD_BLACK SN850X) \u2013 Composite"));
+    QCOMPARE(sensors.at(0).rawLabel, QStringLiteral("Composite"));
+}
+
+void TestThermalInfo::enumerate_idsSurviveHwmonRenumbering()
+{
+    QTemporaryDir a, b;
+    QVERIFY(a.isValid() && b.isValid());
+    // Boot 1: drive A is hwmon1/nvme0. Boot 2: the kernel swaps the numbering.
+    makeNvme(a.path(), "hwmon1", "0000:01:00.0", "nvme0", "Drive A", "40000");
+    makeNvme(a.path(), "hwmon2", "0000:02:00.0", "nvme1", "Drive B", "41000");
+    makeNvme(b.path(), "hwmon1", "0000:02:00.0", "nvme0", "Drive B", "41000");
+    makeNvme(b.path(), "hwmon2", "0000:01:00.0", "nvme1", "Drive A", "40000");
+
+    QSet<QString> idsA, idsB;
+    for (const auto &s : ThermalInfo::enumerateHwmonSensors(a.filePath("hwmon"))) idsA.insert(s.id);
+    for (const auto &s : ThermalInfo::enumerateHwmonSensors(b.filePath("hwmon"))) idsB.insert(s.id);
+    QCOMPARE(idsA, idsB);
+    QCOMPARE(idsA.size(), 2);
+}
+
+void TestThermalInfo::enumerate_chipWithoutDeviceLinkKeepsLegacyId()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    makeHwmonDevice(tmp.path(), "hwmon0", "acpitz", "45000");
+    const auto sensors = ThermalInfo::enumerateHwmonSensors(tmp.path());
+    QCOMPARE(sensors.size(), 1);
+    QCOMPARE(sensors.at(0).id, QStringLiteral("acpitz/temp1"));   // unchanged for existing bindings
+    QVERIFY(sensors.at(0).legacyId.isEmpty());
+}
+
+void TestThermalInfo::enumerate_identicalDevicesStillUnique()
+{
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    // Two identical drives (same model) and two nodes with no device link at all.
+    makeNvme(tmp.path(), "hwmon1", "0000:01:00.0", "nvme0", "Same Model", "40000");
+    makeNvme(tmp.path(), "hwmon2", "0000:02:00.0", "nvme1", "Same Model", "41000");
+    makeHwmonDevice(tmp.filePath("hwmon"), "hwmon8", "dup", "30000");
+    makeHwmonDevice(tmp.filePath("hwmon"), "hwmon9", "dup", "31000");
+
+    const auto sensors = ThermalInfo::enumerateHwmonSensors(tmp.filePath("hwmon"));
+    QCOMPARE(sensors.size(), 4);
+    QSet<QString> ids, labels;
+    for (const auto &s : sensors) { ids.insert(s.id); labels.insert(s.label); }
+    QCOMPARE(ids.size(), 4);
+    QCOMPARE(labels.size(), 4);   // the two same-model drives are told apart by PCI address
 }
 
 QTEST_MAIN(TestThermalInfo)

@@ -31,6 +31,8 @@ signals:
     void sigResourceHistoryToggled(bool enabled);
     // SSO-27148: a CPU/memory/temperature alert threshold or duration changed.
     void sigResourceAlertsChanged();
+    // SSO-29041: a sensor was renamed, hidden/shown or (de)selected for calculations.
+    void sigChangedSensorPrefs();
 
 private:
     static SignalMapper *instance;

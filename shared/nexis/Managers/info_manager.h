@@ -1,6 +1,7 @@
 #ifndef INFO_MANAGER_H
 #define INFO_MANAGER_H
 
+#include <QMutex>
 #include <QObject>
 #include <memory>
 
@@ -11,6 +12,7 @@
 #include <Info/system_info.h>
 #include <Info/process_info.h>
 #include <Info/thermal_info.h>
+#include <Info/sensor_policy.h>
 #include <Info/fan_info.h>
 #include <Info/gpu_info.h>
 #include <Info/battery_info.h>
@@ -115,10 +117,28 @@ public:
     QList<QString> getDevices();
     QList<QString> getFileSystemTypes();
 
+    // SSO-29041: these honour the user's sensor preferences. getThermalSensors()
+    // lists only sensors the user has not hidden (labels carry the user's
+    // friendly names, excludedFromCalc/suspectedJunk are filled in) and
+    // getThermalTemperature(index) indexes that same list. getThermalSummary()
+    // averages/maxes only sensors that are included in calculations; its
+    // maxIndex indexes getThermalSensors().
     QList<ThermalSensor> getThermalSensors() const;
     double getThermalTemperature(int index) const;
     ThermalSummary getThermalSummary() const;
     bool hasThermalSensors() const;
+    // True if any temperature sensor exists, hidden or not (keeps "Manage sensors" reachable).
+    bool hasAnyThermalSensors() const;
+
+    // Every discovered sensor (hidden ones too) with live value, session
+    // min/max, junk verdict and the user's choices, for the management dialog.
+    QList<ThermalSensorStatus> getThermalSensorStatuses() const;
+    void setSensorPref(const QString &sensorId, const SensorPref &pref);
+    void resetSensorPrefs();
+    // Maps a saved sensor id (including pre-SSO-29041 "<chip>/temp<N>" ids) to
+    // a current sensor id; empty when nothing matches. Legacy ids that were
+    // ambiguous resolve to the first matching device.
+    QString resolveThermalSensorId(const QString &savedId) const;
 
     QList<FanSensor> getFanSensors() const;
     int getFanSpeed(int index) const;
@@ -195,6 +215,12 @@ private:
     std::unique_ptr<SystemInfo> si;
     std::unique_ptr<ProcessInfo> pi;
     std::unique_ptr<ThermalInfo> ti;
+    mutable QMutex mThermalMutex;
+    mutable QHash<QString, SensorStats> mThermalStats;
+    mutable SensorPrefs mSensorPrefs;
+    mutable QString mSensorPrefsJson;
+    mutable bool mSensorPrefsLoaded = false;
+    QList<ThermalSensorStatus> thermalStatusesLocked(bool sampleAll) const;
     std::unique_ptr<FanInfo> fi;
     std::unique_ptr<GpuInfo> gi;
     std::unique_ptr<BatteryInfo> bi;

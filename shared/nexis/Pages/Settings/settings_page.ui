@@ -413,6 +413,13 @@
             <property name="maximumSize"><size><width>120</width><height>16777215</height></size></property>
            </widget>
           </item>
+          <item row="3" column="3">
+           <widget class="QPushButton" name="btnManageSensors">
+            <property name="focusPolicy"><enum>Qt::ClickFocus</enum></property>
+            <property name="toolTip"><string>Rename, hide, or exclude temperature sensors from the summary, health score and alerts.</string></property>
+            <property name="text"><string>Manage sensors…</string></property>
+           </widget>
+          </item>
 
           <item row="4" column="0">
            <widget class="QLabel" name="lblDiskPercent">

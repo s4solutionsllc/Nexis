@@ -309,6 +309,7 @@ signals:
 - Settings page changes theme → emits `sigChangedAppTheme()`
 - Every page listens → reloads theme-dependent icons, GIF loaders, and colors
 - Dashboard kiosk button → emits `sigKioskToggleRequested()` → App toggles kiosk mode → emits `sigKioskModeChanged(bool)` → Dashboard button swaps icon, tray action syncs checkmark
+- Manage Sensors dialog (SSO-29041) renames/hides/excludes a sensor → `InfoManager` persists it (`SettingKeys::SensorPreferences`) and the dialog emits `sigChangedSensorPrefs()` → Dashboard rebuilds its temperature pickers, Hardware Info repopulates Fans & Sensors. Calculations (summary, health score, alerts) need no signal: they call `InfoManager::getThermalSummary()`, which re-reads the preferences on every call, so a settings-bundle import also applies live. The pure rules live in `shared/nexis-core/Info/sensor_policy.{h,cpp}`
 - App minimized/restored → emits `sigAppVisibilityChanged(bool)` → DataRefreshService pauses/resumes polling
 - No page needs a pointer to any other page — complete decoupling
 

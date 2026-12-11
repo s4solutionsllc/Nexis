@@ -278,7 +278,9 @@ void MaintenanceWizardDialog::runChecks()
     const bool hasTemp         = infoMgr->hasThermalSensors();
     const bool hasBattery      = infoMgr->hasBattery();
     const bool hasSmart        = infoMgr->hasDiskHealth();
-    const double tempCSnap     = hasTemp ? infoMgr->getThermalTemperature(0) : 0.0;
+    // SSO-29041: hottest included sensor, not "sensor 0" (which may be hidden or junk).
+    const ThermalSummary tempSummary = hasTemp ? infoMgr->getThermalSummary() : ThermalSummary();
+    const double tempCSnap     = tempSummary.isValid() ? tempSummary.max : 0.0;
 
     mHealthFuture = QtConcurrent::run([self, coreCount, loadAvgs, disksSnap,
                                        hasTemp, hasBattery, hasSmart, tempCSnap]() {

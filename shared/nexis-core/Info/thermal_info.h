@@ -8,12 +8,26 @@
 #include "nexis-core_global.h"
 
 struct ThermalSensor {
-    QString id;          // unique key, e.g. "k10temp/temp1"
+    // Stable, unique key. Linux: "<hwmon name>@<device key>/temp<N>" (device key
+    // = PCI address or platform/i2c device name, never the hwmonN number), e.g.
+    // "nvme@0000:01:00.0/temp1". Falls back to "<hwmon name>/temp<N>" when the
+    // chip has no device link. macOS: "smc/<KEY>".
+    QString id;
+    QString legacyId;    // pre-SSO-29041 id "<hwmon name>/temp<N>" (not unique); "" when same as id
     QString deviceName;  // hwmon name, e.g. "k10temp"
-    QString label;       // temp*_label or synthesized "DeviceName temp N"
+    QString label;       // user-facing name; disambiguated when the chip name repeats
+    QString rawLabel;    // temp*_label verbatim ("" when the chip has none)
+    QString deviceKey;   // stable device discriminator ("" when unknown)
+    QString deviceModel; // device model string (e.g. NVMe model) when sysfs exposes one
     QString inputPath;   // full sysfs path to temp*_input
-    double maxTemp;      // from temp*_max, or -1.0 if unavailable/bogus
-    double critTemp;     // from temp*_crit, or -1.0 if unavailable/bogus
+    double maxTemp = -1.0;   // from temp*_max, or -1.0 if unavailable/bogus
+    double critTemp = -1.0;  // from temp*_crit, or -1.0 if unavailable/bogus
+
+    // Filled in by InfoManager from the user's sensor preferences and the junk
+    // heuristics (SSO-29041). Raw enumeration leaves them at their defaults.
+    bool excludedFromCalc = false;  // keep out of summary / health score / alerts
+    bool suspectedJunk = false;     // heuristics flagged it as unconnected/implausible
+    QString junkReason;             // human-readable reason when suspectedJunk
 };
 
 // Aggregate over the valid readings of a sensor set. Averages hide a single hot
@@ -67,6 +81,10 @@ public:
     // and return the discovered sensors. Linux passes /sys/class/hwmon; tests
     // pass a QTemporaryDir.
     static QList<ThermalSensor> enumerateHwmonSensors(const QString &hwmonRoot);
+
+    // Make labels and ids unique when several devices share a chip name
+    // (SSO-29041). Exposed for tests.
+    static void disambiguate(QList<ThermalSensor> &sensors);
 
 protected:
     virtual void discoverSensors() = 0;
