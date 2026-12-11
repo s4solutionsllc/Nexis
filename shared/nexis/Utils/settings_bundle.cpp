@@ -11,6 +11,7 @@
 #include <QSet>
 #include <QVariant>
 
+#include <Info/sensor_policy.h>
 #include "Managers/cleaning_profiles_service.h"
 #include "Managers/setting_manager.h"
 
@@ -61,6 +62,7 @@ const QList<Spec> &specs()
         {PreCleanSnapshotEnabled, Kind::Bool}, {CleanerAggressiveProfilesEnabled, Kind::Bool},
         // Processes / history
         {ProcessPinnedNames, Kind::Json}, {ProcessThresholds, Kind::Json},
+        {SensorPreferences, Kind::Json},
         {ResourceHistoryEnabled, Kind::Bool}, {ResourceHistoryRetentionDays, Kind::Int, 1, 365},
     };
     return kSpecs;
@@ -184,6 +186,9 @@ bool checkValue(const Spec &spec, const QJsonValue &v, QVariant *out, QString *w
             && (!v.isArray() || !validExclusions(v.toArray(), why)))
             return false;
         const QString text = QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
+        if (spec.key == SettingKeys::SensorPreferences
+            && (!v.isObject() || !SensorPrefs::validateJson(text, why)))
+            return false;
         if (text.size() > kMaxJsonLen) { *why = QStringLiteral("value too large"); return false; }
         *out = text;
         return true;

@@ -26,6 +26,8 @@ namespace SettingKeys {
     const QString DiskAnalyzerCustomPath("DiskAnalyzerCustomPath");
     const QString KioskMode("KioskMode");
     const QString TempSensorId("TempSensorId");
+    // SSO-29041: per-sensor rename / hide / exclude-from-calculations, keyed by stable sensor id (JSON object).
+    const QString SensorPreferences("SensorPreferences");
     const QString FanSensorId("FanSensorId");
     const QString GpuDeviceId("GpuDeviceId");
     const QString BatteryAlertPercent("BatteryAlertPercent");
@@ -189,6 +191,8 @@ public:
     // GH#191: superseded by per-tile layout binding. Setters are no longer
     // called; getters are retained only to migrate legacy global selections
     // into a tile's binding on first load.
+    void setSensorPreferences(const QString &json);
+    QString getSensorPreferences() const;
     void setTempSensorId(const QString &value);
     QString getTempSensorId() const;
 

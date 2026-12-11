@@ -3,6 +3,8 @@
 #include "thermal_info.h"
 
 #include <QDir>
+#include <QFileInfo>
+#include <QSet>
 #include <QHash>
 #include <QRegularExpression>
 #include <cmath>
@@ -141,6 +143,56 @@ QString ThermalInfo::friendlyDeviceName(const QString &driverName)
     return friendly;
 }
 
+namespace {
+
+// Components under a hwmon "device" path that are kernel-assigned class names or
+// counters (nvme0, hwmon3, card1, ...). They renumber between boots, so they
+// must not become part of a stable key.
+bool isVolatilePathComponent(const QString &c)
+{
+    static const QRegularExpression re(
+        QStringLiteral("^(nvme\\d*|hwmon\\d+|card\\d+|drm|net|ieee80211|phy\\d+|wlan\\d+|[a-z]+\\d+)$"));
+    return re.match(c).hasMatch();
+}
+
+// Stable discriminator for the device behind a hwmon node: the nearest PCI
+// address in the canonical device path, plus any stable (non-class) components
+// below it; otherwise the device directory name (platform/i2c device).
+QString deviceKeyForHwmon(const QString &hwmonPath)
+{
+    const QString canon = QFileInfo(hwmonPath + "/device").canonicalFilePath();
+    if (canon.isEmpty())
+        return QString();
+
+    static const QRegularExpression pciRe(
+        QStringLiteral("^[0-9a-fA-F]{4}:[0-9a-fA-F]{2}:[0-9a-fA-F]{2}\\.[0-7]$"));
+    const QStringList parts = canon.split('/', Qt::SkipEmptyParts);
+    int pci = -1;
+    for (int i = parts.size() - 1; i >= 0; --i) {
+        if (pciRe.match(parts.at(i)).hasMatch()) { pci = i; break; }
+    }
+    if (pci < 0)
+        return parts.isEmpty() ? QString() : parts.last();
+
+    QString key = parts.at(pci).toLower();
+    for (int i = pci + 1; i < parts.size(); ++i)
+        if (!isVolatilePathComponent(parts.at(i)))
+            key += ':' + parts.at(i);
+    return key;
+}
+
+QString deviceModelForHwmon(const QString &hwmonPath)
+{
+    for (const char *rel : {"/device/model", "/device/product", "/device/device/model"}) {
+        const QString m = FileUtil::readStringFromFile(hwmonPath + rel).trimmed();
+        if (!m.isEmpty())
+            return m;
+    }
+    return QString();
+}
+
+} // namespace
+
 QList<ThermalSensor> ThermalInfo::enumerateHwmonSensors(const QString &hwmonRoot)
 {
     QList<ThermalSensor> sensors;
@@ -157,6 +209,9 @@ QList<ThermalSensor> ThermalInfo::enumerateHwmonSensors(const QString &hwmonRoot
 
         if (deviceName.isEmpty())
             continue;
+
+        const QString deviceKey = deviceKeyForHwmon(hwmonPath);
+        const QString deviceModel = deviceModelForHwmon(hwmonPath);
 
         QDir devDir(hwmonPath);
         const QStringList tempInputs = devDir.entryList({"temp*_input"}, QDir::Files, QDir::Name);
@@ -188,9 +243,17 @@ QList<ThermalSensor> ThermalInfo::enumerateHwmonSensors(const QString &hwmonRoot
                 MAX_SANE_TEMP);
 
             ThermalSensor sensor;
-            sensor.id = QString("%1/temp%2").arg(deviceName, idx);
+            sensor.legacyId = QString("%1/temp%2").arg(deviceName, idx);
+            sensor.id = deviceKey.isEmpty()
+                ? sensor.legacyId
+                : QString("%1@%2/temp%3").arg(deviceName, deviceKey, idx);
+            if (sensor.legacyId == sensor.id)
+                sensor.legacyId.clear();
             sensor.deviceName = deviceName;
             sensor.label = label;
+            sensor.rawLabel = rawLabel;
+            sensor.deviceKey = deviceKey;
+            sensor.deviceModel = deviceModel;
             sensor.inputPath = inputPath;
             sensor.maxTemp = maxTemp;
             sensor.critTemp = critTemp;
@@ -199,5 +262,53 @@ QList<ThermalSensor> ThermalInfo::enumerateHwmonSensors(const QString &hwmonRoot
         }
     }
 
+    disambiguate(sensors);
     return sensors;
+}
+
+void ThermalInfo::disambiguate(QList<ThermalSensor> &sensors)
+{
+    // 1. Same chip name on more than one device (two NVMe drives, two DIMM
+    //    sensors): put the model, or the device key, in the visible label.
+    QHash<QString, QSet<QString>> devicesByChip;
+    for (const ThermalSensor &s : sensors)
+        devicesByChip[s.deviceName].insert(s.deviceKey);
+
+    QHash<QString, QHash<QString, int>> modelCount;   // chip -> model -> distinct devices
+    {
+        QHash<QString, QSet<QString>> seen;           // chip+model -> device keys
+        for (const ThermalSensor &s : sensors)
+            seen[s.deviceName + '\x1f' + s.deviceModel].insert(s.deviceKey);
+        for (const ThermalSensor &s : sensors)
+            modelCount[s.deviceName][s.deviceModel] = seen[s.deviceName + '\x1f' + s.deviceModel].size();
+    }
+
+    for (ThermalSensor &s : sensors) {
+        if (devicesByChip.value(s.deviceName).size() < 2)
+            continue;
+        QString who = s.deviceModel;
+        if (who.isEmpty())
+            who = s.deviceKey;
+        else if (modelCount.value(s.deviceName).value(s.deviceModel) > 1 && !s.deviceKey.isEmpty())
+            who += QStringLiteral(", ") + s.deviceKey;
+        if (who.isEmpty())
+            continue;
+        const QString friendly = friendlyDeviceName(s.deviceName);
+        const QString tail = s.rawLabel.isEmpty() ? QStringLiteral("Sensor") : s.rawLabel;
+        // Preserve the "Sensor N" index form when the chip has no label.
+        QString rest = s.label.mid(s.label.indexOf(QChar(0x2013)) + 1).trimmed();
+        if (rest.isEmpty()) rest = tail;
+        s.label = QStringLiteral("%1 (%2) \u2013 %3").arg(friendly, who, rest);
+    }
+
+    // 2. Anything still colliding (no device link, identical names): suffix the
+    //    id with the enumeration ordinal so ids stay unique within a session.
+    QHash<QString, int> idCount;
+    for (ThermalSensor &s : sensors) {
+        const int n = ++idCount[s.id];
+        if (n > 1) {
+            s.id += QStringLiteral("~%1").arg(n);
+            s.label += QStringLiteral(" #%1").arg(n);
+        }
+    }
 }

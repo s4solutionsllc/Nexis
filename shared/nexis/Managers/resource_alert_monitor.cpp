@@ -74,12 +74,12 @@ void ResourceAlertMonitor::onMemoryUpdated(const MemorySnapshot &snap)
 
 void ResourceAlertMonitor::onTempUpdated()
 {
-    double hottest = 0.0;
-    const int count = im->getThermalSensors().size();
-    for (int i = 0; i < count; ++i)
-        hottest = qMax(hottest, im->getThermalTemperature(i));
-    if (hottest > 0.0)
-        evaluate(Temp, hottest);
+    // SSO-29041: hottest of the sensors the user has not hidden or excluded
+    // (and that the junk heuristics did not flag), so a floating input can't
+    // trip the alert.
+    const ThermalSummary summary = im->getThermalSummary();
+    if (summary.isValid())
+        evaluate(Temp, summary.max);
 }
 
 void ResourceAlertMonitor::evaluate(Metric metric, double value)

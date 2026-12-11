@@ -29,6 +29,7 @@
 #include "dpi.h"
 #include "Managers/app_manager.h"
 #include "signal_mapper.h"
+#include "Pages/Settings/sensor_manager_dialog.h"
 #include "utilities.h"
 
 #ifdef Q_OS_LINUX
@@ -109,6 +110,21 @@ HardwareInfoPage::HardwareInfoPage(QWidget *parent, InfoManager *infoManager) :
     ui->sectionHeaderAccent->setProperty("compact", true);
 
     connect(SignalMapper::ins(), &SignalMapper::sigChangedAppTheme, this, &HardwareInfoPage::refreshThemeColors);
+
+    // SSO-29041: identify / rename / hide / exclude sensors. Lives in the
+    // Fans & Sensors card; a change repopulates the card without a restart.
+    mBtnManageSensors = new QPushButton(tr("Manage sensors\u2026"), this);
+    mBtnManageSensors->setCursor(Qt::PointingHandCursor);
+    mBtnManageSensors->setToolTip(tr("Rename, hide, or exclude temperature sensors from the summary, health score and alerts"));
+    ui->grpFansLayout->addWidget(mBtnManageSensors, 0, Qt::AlignRight);
+    connect(mBtnManageSensors, &QPushButton::clicked, this, [this]() {
+        SensorManagerDialog dlg(this);
+        dlg.exec();
+    });
+    connect(SignalMapper::ins(), &SignalMapper::sigChangedSensorPrefs, this, [this]() {
+        if (mPopulated)
+            populateFans();
+    });
     // FR-98: defer populate*() work to first showEvent so sysctl, SMART,
     // battery, and fan I/O only run when the user actually visits this page.
 }
@@ -485,6 +501,7 @@ void HardwareInfoPage::populateBattery()
 void HardwareInfoPage::populateFans()
 {
     QTableWidget *t = ui->tblFans;
+    t->setRowCount(0);   // SSO-29041: repopulated when sensor preferences change
     t->horizontalHeader()->setVisible(false);
     t->verticalHeader()->setVisible(false);
     t->horizontalHeader()->setStretchLastSection(true);
@@ -495,7 +512,7 @@ void HardwareInfoPage::populateFans()
     // versa) still gets a populated card. Only hide the whole section when
     // both are empty — never render a zero/error row for a sensor class
     // the platform doesn't expose.
-    if (!im->hasFanSensors() && !im->hasThermalSensors()) {
+    if (!im->hasFanSensors() && !im->hasAnyThermalSensors()) {
         ui->sectionHeaderRowFans->hide();
         ui->grpFans->hide();
         return;

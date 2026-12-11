@@ -67,6 +67,7 @@ private:
     // FR-98: populate work (SMART / sysctl / battery / fan I/O) runs on
     // first showEvent rather than at construction time.
     bool mPopulated = false;
+    QPushButton *mBtnManageSensors = nullptr;
 };
 
 #endif // HARDWARE_INFO_PAGE_H

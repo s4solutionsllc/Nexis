@@ -1,6 +1,7 @@
 #include "settings_page.h"
 #include "ui_settings_page.h"
 #include "stacer_import_dialog.h"
+#include "sensor_manager_dialog.h"
 #include "Utils/stacer_importer.h"
 #include "Utils/settings_bundle.h"
 #include "Managers/cleaning_profiles_service.h"
@@ -245,6 +246,8 @@ void SettingsPage::init()
         ui->spinTempCelsius->hide();
         ui->spinTempSeconds->hide();
     }
+    // SSO-29041: stays reachable while every sensor is hidden, so the user can bring one back.
+    ui->btnManageSensors->setVisible(mInfoManager->hasAnyThermalSensors());
 
     // battery health alert (hide row if no battery)
     ui->spinBatteryHealthPercent->setValue(mSettingManager->getBatteryAlertPercent());
@@ -459,6 +462,17 @@ void SettingsPage::on_checkDashboardFooter_clicked(bool checked)
 {
     mSettingManager->setDashboardFooterVisible(checked);
     emit SignalMapper::ins()->sigDashboardFooterChanged(checked);
+}
+
+void SettingsPage::on_btnManageSensors_clicked()
+{
+    SensorManagerDialog dlg(this);
+    dlg.exec();
+    // The alert-threshold row follows whether any sensor is still visible.
+    const bool any = mInfoManager->hasThermalSensors();
+    ui->lblTempCelsius->setVisible(any);
+    ui->spinTempCelsius->setVisible(any);
+    ui->spinTempSeconds->setVisible(any);
 }
 
 void SettingsPage::on_checkTrayHealthScore_clicked(bool checked)

@@ -47,6 +47,7 @@ private slots:
     void on_checkStartMinimizedToTray_clicked(bool checked);
     void on_checkDashboardFooter_clicked(bool checked);
     void on_checkTrayHealthScore_clicked(bool checked);
+    void on_btnManageSensors_clicked();
     void on_checkMiniMonitor_clicked(bool checked);
     void on_checkLaunchInKioskMode_clicked(bool checked);
     void cmbKioskMonitorChanged(int index);

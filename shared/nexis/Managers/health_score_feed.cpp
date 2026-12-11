@@ -7,6 +7,16 @@
 #include <Info/disk_info.h>
 #include <Info/memory_info.h>
 
+namespace {
+// SSO-29041: the hottest *included* sensor, never "sensor 0" (which may be a
+// hidden or junk input). Matches the Dashboard tile and the checkup.
+double hottestIncludedTempC(InfoManager *im)
+{
+    const ThermalSummary s = im->getThermalSummary();
+    return s.isValid() ? s.max : 0.0;
+}
+}
+
 HealthScoreFeed::HealthScoreFeed(QObject *parent) : QObject(parent)
 {
 }
@@ -50,7 +60,7 @@ void HealthScoreFeed::setEnabled(bool enabled)
     // Seed the components whose signals tick slowly so the first number
     // shown is not computed from defaults of 100.
     if (mHasTemp)
-        mCalculator.applyTemp(im->getThermalTemperature(0));
+        mCalculator.applyTemp(hottestIncludedTempC(im));
     if (mHasBattery)
         mCalculator.applyBattery(im->getBatteryData());
     mCalculator.applyDrives(im->getDriveHealth());
@@ -99,7 +109,7 @@ void HealthScoreFeed::onDiskUsageUpdated(const QList<Disk> &disks)
 
 void HealthScoreFeed::onTempUpdated()
 {
-    mCalculator.applyTemp(InfoManager::ins()->getThermalTemperature(0));
+    mCalculator.applyTemp(hottestIncludedTempC(InfoManager::ins()));
     emit changed();
 }
 

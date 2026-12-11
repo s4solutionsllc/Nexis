@@ -273,6 +273,16 @@ bool SettingManager::getKioskMode() const
     return mSettings->value(SettingKeys::KioskMode, false).toBool();
 }
 
+void SettingManager::setSensorPreferences(const QString &json)
+{
+    mSettings->setValue(SettingKeys::SensorPreferences, json);
+}
+
+QString SettingManager::getSensorPreferences() const
+{
+    return mSettings->value(SettingKeys::SensorPreferences, "{}").toString();
+}
+
 void SettingManager::setTempSensorId(const QString &value)
 {
     mSettings->setValue(SettingKeys::TempSensorId, value);

@@ -50,6 +50,8 @@ private slots:
     void import_exclusionsAndCookieDomainsMergeNeverShrink();
     void import_dryRunWritesNothing();
     void import_refusesNewerVersion();
+    void roundTrip_sensorPreferences();
+    void import_rejectsMalformedSensorPreferences();
     void import_refusesMalformedBundles();
     void import_rejectsBadProfilesWithoutTouchingDisk();
     void import_profileIdCannotEscapeProfilesDir();
@@ -218,6 +220,37 @@ void TestSettingsBundle::import_refusesNewerVersion()
     QVERIFY(!r.ok);
     QVERIFY(r.error.contains("version"));
     QCOMPARE(sm->getCpuAlertPercent(), 12);
+}
+
+void TestSettingsBundle::roundTrip_sensorPreferences()
+{
+    SettingManager *sm = SettingManager::ins();
+    const QString prefs = R"({"nvme@0000:01:00.0/temp1":{"label":"Boot drive"},"nct6798@nct6775.656/temp9":{"hidden":true,"calc":"exclude"}})";
+    sm->setSensorPreferences(prefs);
+
+    const QByteArray bundle = SettingsBundle::exportBundle(sm, profilesDir(), "1");
+    const QJsonObject exported = QJsonDocument::fromJson(bundle).object()["settings"].toObject();
+    QVERIFY(SettingsBundle::exportableKeys().contains(SettingKeys::SensorPreferences));
+    QVERIFY(exported["SensorPreferences"].isObject());   // real JSON, not an escaped string
+
+    sm->setSensorPreferences("{}");
+    const SettingsBundleReport r = SettingsBundle::importBundle(bundle, sm, profilesDir(), false);
+    QVERIFY2(r.ok && r.invalidKeys.isEmpty(), qPrintable(r.invalidKeys.join(";")));
+    QCOMPARE(QJsonDocument::fromJson(sm->getSensorPreferences().toUtf8()),
+             QJsonDocument::fromJson(prefs.toUtf8()));
+}
+
+void TestSettingsBundle::import_rejectsMalformedSensorPreferences()
+{
+    SettingManager *sm = SettingManager::ins();
+    sm->setSensorPreferences("{}");
+    const SettingsBundleReport r = SettingsBundle::importBundle(
+        bundleWith({{"SensorPreferences", QJsonObject{{"a", QJsonObject{{"calc", "maybe"}}}}}}),
+        sm, profilesDir(), false);
+    QVERIFY(r.ok);
+    QCOMPARE(r.invalidKeys.size(), 1);
+    QVERIFY(r.applied.isEmpty());
+    QCOMPARE(sm->getSensorPreferences(), QStringLiteral("{}"));
 }
 
 void TestSettingsBundle::import_refusesMalformedBundles()

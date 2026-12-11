@@ -1,6 +1,8 @@
 #include "info_manager.h"
 #include "Common/doc_capture_mode.h"
+#include <QDateTime>
 #include <QStandardPaths>
+#include "Managers/setting_manager.h"
 #include <QNetworkInterface>
 #include <QHostAddress>
 
@@ -429,28 +431,148 @@ ProcessInfo::NetIoAvailability InfoManager::processNetIoAvailability() const
 /********************
  * Thermal Provider
  *******************/
+QList<ThermalSensorStatus> InfoManager::thermalStatusesLocked(bool sampleAll) const
+{
+    const QString json = SettingManager::ins()->getSensorPreferences();
+    if (!mSensorPrefsLoaded || json != mSensorPrefsJson) {
+        mSensorPrefs = SensorPrefs::fromJson(json);
+        mSensorPrefsJson = json;
+        mSensorPrefsLoaded = true;
+    }
+
+    const QList<ThermalSensor> raw = ti->getSensors();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    QList<ThermalSensorStatus> out;
+    out.reserve(raw.size());
+    for (int i = 0; i < raw.size(); ++i) {
+        ThermalSensorStatus st;
+        st.sensor = raw.at(i);
+        SensorStats &stats = mThermalStats[st.sensor.id];
+        // Prime unseen sensors once so the junk heuristics have a reading
+        // even when a caller only wants the list.
+        if (sampleAll || stats.samples == 0) {
+            st.current = ti->getTemperature(i);
+            stats.observe(st.current, now);
+        } else {
+            st.current = stats.last;
+        }
+        st.stats = stats;
+        st.pref = mSensorPrefs.get(st.sensor.id);
+        st.eval = SensorPolicy::evaluate(st.sensor, stats, st.pref);
+        st.displayName = st.pref.label.isEmpty() ? st.sensor.label : st.pref.label;
+        out.append(st);
+    }
+    return out;
+}
+
 QList<ThermalSensor> InfoManager::getThermalSensors() const
 {
-    return ti->getSensors();
+    QMutexLocker lock(&mThermalMutex);
+    QList<ThermalSensor> out;
+    for (const ThermalSensorStatus &st : thermalStatusesLocked(false)) {
+        if (st.eval.hidden)
+            continue;
+        ThermalSensor s = st.sensor;
+        s.label = st.displayName;
+        s.excludedFromCalc = !st.eval.included;
+        s.suspectedJunk = st.eval.junk.junk;
+        s.junkReason = st.eval.junk.reason;
+        out.append(s);
+    }
+    return out;
 }
 
 double InfoManager::getThermalTemperature(int index) const
 {
-    return ti->getTemperature(index);
+    if (index < 0)
+        return 0.0;
+    QMutexLocker lock(&mThermalMutex);
+    int visible = 0;
+    const QList<ThermalSensorStatus> all = thermalStatusesLocked(false);
+    for (int raw = 0; raw < all.size(); ++raw) {
+        if (all.at(raw).eval.hidden)
+            continue;
+        if (visible++ != index)
+            continue;
+        const double t = ti->getTemperature(raw);
+        mThermalStats[all.at(raw).sensor.id].observe(t, QDateTime::currentMSecsSinceEpoch());
+        return t;
+    }
+    return 0.0;
 }
 
 ThermalSummary InfoManager::getThermalSummary() const
 {
+    QMutexLocker lock(&mThermalMutex);
+    const QList<ThermalSensorStatus> all = thermalStatusesLocked(true);
     QList<double> readings;
-    const int count = ti->getSensors().size();
-    for (int i = 0; i < count; ++i)
-        readings.append(ti->getTemperature(i));
-    return ThermalInfo::summarize(readings);
+    QList<SensorEvaluation> evals;
+    for (const ThermalSensorStatus &st : all) {
+        readings.append(st.current);
+        evals.append(st.eval);
+    }
+    ThermalSummary sum = SensorPolicy::summarize(readings, evals);
+    if (sum.maxIndex >= 0) {
+        // Re-express the index in the hidden-filtered list getThermalSensors() returns.
+        int visibleIdx = 0;
+        for (int i = 0; i < sum.maxIndex; ++i)
+            if (!all.at(i).eval.hidden)
+                ++visibleIdx;
+        sum.maxIndex = visibleIdx;
+    }
+    return sum;
 }
 
 bool InfoManager::hasThermalSensors() const
 {
+    QMutexLocker lock(&mThermalMutex);
+    for (const ThermalSensorStatus &st : thermalStatusesLocked(false))
+        if (!st.eval.hidden)
+            return true;
+    return false;
+}
+
+bool InfoManager::hasAnyThermalSensors() const
+{
     return ti->hasSensors();
+}
+
+QList<ThermalSensorStatus> InfoManager::getThermalSensorStatuses() const
+{
+    QMutexLocker lock(&mThermalMutex);
+    return thermalStatusesLocked(true);
+}
+
+void InfoManager::setSensorPref(const QString &sensorId, const SensorPref &pref)
+{
+    QMutexLocker lock(&mThermalMutex);
+    thermalStatusesLocked(false);   // loads the current prefs
+    mSensorPrefs.set(sensorId, pref);
+    mSensorPrefsJson = mSensorPrefs.toJson();
+    SettingManager::ins()->setSensorPreferences(mSensorPrefsJson);
+}
+
+void InfoManager::resetSensorPrefs()
+{
+    QMutexLocker lock(&mThermalMutex);
+    mSensorPrefs.clear();
+    mSensorPrefsJson = mSensorPrefs.toJson();
+    mSensorPrefsLoaded = true;
+    SettingManager::ins()->setSensorPreferences(mSensorPrefsJson);
+}
+
+QString InfoManager::resolveThermalSensorId(const QString &savedId) const
+{
+    if (savedId.isEmpty())
+        return QString();
+    const QList<ThermalSensor> raw = ti->getSensors();
+    for (const ThermalSensor &s : raw)
+        if (s.id == savedId)
+            return s.id;
+    for (const ThermalSensor &s : raw)
+        if (!s.legacyId.isEmpty() && s.legacyId == savedId)
+            return s.id;
+    return QString();
 }
 
 /********************

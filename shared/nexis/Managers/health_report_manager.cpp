@@ -187,12 +187,19 @@ QString HealthReportManager::buildThermalSection() const
     QList<ThermalSensor> sensors = im->getThermalSensors();
     s << "| Sensor | Temperature |\n";
     s << "|--------|-------------|\n";
+    bool anyExcluded = false;
     for (int i = 0; i < sensors.size(); ++i) {
         double temp = im->getThermalTemperature(i);
-        s << "| " << sensors[i].label
+        // SSO-29041: sensors the user (or the junk heuristics) kept out of
+        // calculations are still listed, marked so nobody trusts the number.
+        const QString mark = sensors[i].excludedFromCalc ? QStringLiteral(" \u2020") : QString();
+        anyExcluded = anyExcluded || sensors[i].excludedFromCalc;
+        s << "| " << sensors[i].label << mark
           << " | " << QString::number(temp, 'f', 1) << " °C |\n";
     }
     s << "\n";
+    if (anyExcluded)
+        s << "\u2020 Excluded from summaries, health score and alerts (suspected unconnected sensor or hidden by choice).\n\n";
     return out;
 }
 

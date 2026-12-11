@@ -80,6 +80,7 @@ add_nexis_test(NAME RepoHealthCheckerTests SOURCES core/test_repo_health_checker
 add_nexis_test(NAME RepoRepairEngineTests SOURCES core/test_repo_repair_engine.cpp LIBS Qt6::Network)
 add_nexis_test(NAME FanInfoTests      SOURCES core/test_fan_info.cpp)
 add_nexis_test(NAME ThermalInfoTests  SOURCES core/test_thermal_info.cpp)
+add_nexis_test(NAME SensorPolicyTests  SOURCES core/test_sensor_policy.cpp)
 add_nexis_test(NAME BatteryInfoTests  SOURCES core/test_battery_info.cpp)
 add_nexis_test(NAME DiskInfoTests     SOURCES core/test_disk_info.cpp)
 # SSO-26717 (B1): shared guard used by Resources' disk-I/O and network rate
@@ -1289,6 +1290,17 @@ add_nexis_test(NAME SystemCleanerProviderTests
 add_nexis_test(NAME AgentWorktreesDialogTests
   SOURCES
     managers/test_agent_worktrees_dialog.cpp
+  INCLUDES
+    "${GUI_SHARED_DIR}"
+  LIBS
+    Qt6::Concurrent
+    nexis-gui Qt6::Widgets
+)
+
+# SSO-29041: Manage Sensors dialog <-> InfoManager preferences, against host hwmon.
+add_nexis_test(NAME SensorManagerDialogTests
+  SOURCES
+    managers/test_sensor_manager_dialog.cpp
   INCLUDES
     "${GUI_SHARED_DIR}"
   LIBS
