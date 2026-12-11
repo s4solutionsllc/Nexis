@@ -917,7 +917,9 @@ void DashboardPage::updateDiskHealthBadge()
             matched = &mCachedDriveHealth.first();
 
         if (matched) {
-            bool good = (matched->healthVerdict == "Good" || matched->smartPassed);
+            // SSO-29040: "Unknown" (no readable SMART data) is neither good nor bad.
+            bool good = (matched->healthVerdict == "Good" ||
+                         (matched->hasSmartData() && matched->smartPassed));
             tile->setDriveHealthSegment(matched->healthVerdict, good);
             // Req 4: identify the drive by the friendly input name; SMART model → tooltip.
             const QString friendly = w->inputKey().isEmpty() ? selectedDisk->name : w->inputKey();
@@ -2245,11 +2247,18 @@ void DashboardPage::onHealthDiskHealthUpdated(const QList<DriveHealth> &drives)
     // FR-96: disk discovery is now async, so hasDiskHealth() is false at
     // construction and smart-component availability was wrong. Re-set here
     // on first data arrival — idempotent on subsequent ticks.
-    mHealthTile->calculator()->setComponentAvailable("smart", !drives.isEmpty());
+    // SSO-29040: drives with no readable SMART data don't count — the
+    // component is unavailable unless at least one drive has real data.
+    bool anySmartData = false;
+    for (const DriveHealth &d : drives) {
+        if (d.hasSmartData()) { anySmartData = true; break; }
+    }
+    mHealthTile->calculator()->setComponentAvailable("smart", anySmartData);
 
     if (!mActive) return;
     int worstScore = 100;
     for (const DriveHealth &d : drives) {
+        if (!d.hasSmartData()) continue;
         if (!d.smartPassed) worstScore = qMin(worstScore, 0);
         else if (d.healthPercent >= 0 && d.healthPercent < 50) worstScore = qMin(worstScore, 50);
         else if (d.healthPercent >= 0) worstScore = qMin(worstScore, d.healthPercent);

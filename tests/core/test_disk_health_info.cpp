@@ -125,6 +125,10 @@ private:
 private slots:
     // ── deriveHealthVerdict tests ────────────────────────────────────────────
     void verdict_nvmeGood();
+    void verdict_noSmartDataIsUnknown();
+    void parseJson_nvmeNoSmartStatusIsUnknown();
+    void parseJson_sataNoAttributeTableIsUnknown();
+    void parseJson_nvmeHealthLogPercentages();
     void verdict_nvmeCaution_lowSpare();
     void verdict_nvmeCaution_highUsage();
     void verdict_nvmeCritical_mediaErrors();
@@ -252,8 +256,23 @@ void TestDiskHealthInfo::verdict_unknownPassed()
     DriveHealth d;
     d.driveType = DriveHealth::Unknown;
     d.smartPassed = true;
+    d.smartStatusKnown = true;
     DiskHealthInfo::deriveHealthVerdict(d);
     QCOMPARE(d.healthVerdict, QString("Good"));
+}
+
+void TestDiskHealthInfo::verdict_noSmartDataIsUnknown()
+{
+    // SSO-29040: nothing readable must never default to Good, for any type.
+    for (DriveHealth::DriveType t : {DriveHealth::Unknown, DriveHealth::NVMe,
+                                     DriveHealth::SATA_SSD, DriveHealth::SATA_HDD}) {
+        DriveHealth d;
+        d.driveType = t;
+        QVERIFY(!d.hasSmartData());
+        DiskHealthInfo::deriveHealthVerdict(d);
+        QCOMPARE(d.healthVerdict, QString("Unknown"));
+        QCOMPARE(d.healthPercent, -1);
+    }
 }
 
 void TestDiskHealthInfo::verdict_unknownFailed()
@@ -392,6 +411,59 @@ void TestDiskHealthInfo::parseJson_invalidJson()
     DiskHealthInfo::parseSmartctlJsonInto(QByteArray("not json at all"), d);
     QCOMPARE(d.driveType, DriveHealth::Unknown);
     QVERIFY(d.model.isEmpty());
+}
+
+void TestDiskHealthInfo::parseJson_nvmeNoSmartStatusIsUnknown()
+{
+    // What smartctl returns for NVMe without sufficient privileges (SSO-29040).
+    QByteArray json = R"({
+        "model_name": "Samsung SSD 9100 PRO 2TB",
+        "device": { "type": "nvme" }
+    })";
+    DriveHealth d;
+    DiskHealthInfo::parseSmartctlJsonInto(json, d);
+    QCOMPARE(d.driveType, DriveHealth::NVMe);
+    QVERIFY(!d.smartStatusKnown);
+    QVERIFY(!d.hasSmartData());
+    DiskHealthInfo::deriveHealthVerdict(d);
+    QCOMPARE(d.healthVerdict, QString("Unknown"));
+}
+
+void TestDiskHealthInfo::parseJson_sataNoAttributeTableIsUnknown()
+{
+    QByteArray json = R"({
+        "model_name": "KINGSTON SA400S37",
+        "device": { "type": "sat" },
+        "rotation_rate": 0
+    })";
+    DriveHealth d;
+    DiskHealthInfo::parseSmartctlJsonInto(json, d);
+    QCOMPARE(d.driveType, DriveHealth::SATA_SSD);
+    DiskHealthInfo::deriveHealthVerdict(d);
+    QCOMPARE(d.healthVerdict, QString("Unknown"));
+}
+
+void TestDiskHealthInfo::parseJson_nvmeHealthLogPercentages()
+{
+    QByteArray json = R"({
+        "device": { "type": "nvme" },
+        "smart_status": { "passed": true },
+        "nvme_smart_health_information_log": {
+            "critical_warning": 0,
+            "available_spare": 100,
+            "available_spare_threshold": 10,
+            "percentage_used": 7,
+            "media_errors": 0
+        }
+    })";
+    DriveHealth d;
+    DiskHealthInfo::parseSmartctlJsonInto(json, d);
+    QVERIFY(d.smartStatusKnown);
+    QVERIFY(d.hasSmartData());
+    DiskHealthInfo::deriveHealthVerdict(d);
+    QCOMPARE(d.healthVerdict, QString("Good"));
+    QCOMPARE(d.healthPercent, 93);
+    QCOMPARE(d.availableSpare, 100);
 }
 
 void TestDiskHealthInfo::parseJson_smartFailed()

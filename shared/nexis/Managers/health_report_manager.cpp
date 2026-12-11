@@ -165,7 +165,10 @@ QString HealthReportManager::buildDriveHealthSection() const
             s << "- **Power-on hours:** " << d.powerOnHours << " h\n";
         if (d.powerCycles >= 0)
             s << "- **Power cycles:** " << d.powerCycles << "\n";
-        s << "- **SMART passed:** " << (d.smartPassed ? "Yes" : "No") << "\n";
+        if (!d.hasSmartData())
+            s << "- **SMART passed:** Unavailable (SMART data could not be read)\n";
+        else
+            s << "- **SMART passed:** " << (d.smartPassed ? "Yes" : "No") << "\n";
         s << "\n";
     }
     return out;
