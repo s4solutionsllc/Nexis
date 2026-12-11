@@ -65,6 +65,10 @@ int HealthScoreInputs::smartScore(const QList<DriveHealth> &drives)
 {
     int worst = 100;
     for (const DriveHealth &d : drives) {
+        // SSO-29040: a drive whose SMART data couldn't be read is Unknown and
+        // doesn't contribute — it must not score as healthy.
+        if (!d.hasSmartData())
+            continue;
         if (!d.smartPassed)
             worst = 0;
         else if (d.healthPercent >= 0 && d.healthPercent < 50)

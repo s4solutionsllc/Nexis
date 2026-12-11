@@ -623,6 +623,8 @@ void HardwareInfoPage::populateStorage()
                 healthStr = QString("%1% (%2)").arg(d.healthPercent).arg(d.healthVerdict);
             else
                 healthStr = d.healthVerdict;
+            if (d.healthVerdict == "Unknown")
+                healthStr = tr("Unknown \u2014 SMART data unavailable");
 
             int row = t->rowCount();
             t->insertRow(row);
@@ -696,8 +698,15 @@ void HardwareInfoPage::populateStorage()
         if (d.powerCycles >= 0)
             addDriveDetailRow(t, tr("  Power Cycles"), QString::number(d.powerCycles));
 
-        if (!d.smartPassed)
+        if (d.hasSmartData() && !d.smartPassed)
             addDriveDetailRow(t, tr("  SMART Status"), tr("FAILING"));
+
+        // SSO-29040: explain why there is no data when nothing could be read
+        // and no elevated retry is on offer.
+        if (!d.needsElevation && !d.hasSmartData()) {
+            addDriveDetailRow(t, tr("  Note"),
+                              tr("SMART data unavailable \u2014 this drive did not report health data"));
+        }
 
         if (d.needsElevation) {
             int row = t->rowCount();
@@ -713,7 +722,9 @@ void HardwareInfoPage::populateStorage()
             noteLayout->setContentsMargins(0, 0, 0, 0);
             noteLayout->setSpacing(6);
 
-            QLabel *noteText = new QLabel(tr("Limited data \u2014 smartctl requires elevated permissions"));
+            QLabel *noteText = new QLabel(d.hasSmartData()
+                ? tr("Limited data \u2014 smartctl requires elevated permissions")
+                : tr("SMART data unavailable \u2014 NVMe SMART needs elevated access"));
             noteText->setWordWrap(false);
             noteLayout->addWidget(noteText);
 

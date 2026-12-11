@@ -1,0 +1,1 @@
+Drives whose SMART data can't be read (notably NVMe on Linux without elevated access, or SATA SSDs with no attribute table) now show "Unknown — SMART data unavailable" instead of "Good", and are left out of the Health score's SMART component (SSO-29040).

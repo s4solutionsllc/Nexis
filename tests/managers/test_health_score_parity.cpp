@@ -122,6 +122,10 @@ void TestHealthScoreParity::smartUnavailableWithoutDrives()
     c.applyDrives(QList<DriveHealth>());
     for (const HealthComponent &comp : c.components())
         QVERIFY(comp.id != QLatin1String("smart"));
+    // SSO-29040: an unreadable (Unknown) drive doesn't make SMART available.
+    c.applyDrives({DriveHealth()});
+    for (const HealthComponent &comp : c.components())
+        QVERIFY(comp.id != QLatin1String("smart"));
     DriveHealth dh;
     dh.healthPercent = 60;
     c.applyDrives({dh});

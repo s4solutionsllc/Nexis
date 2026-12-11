@@ -97,7 +97,13 @@ void HealthScoreCalculator::applyBattery(const BatteryData &bat)
 
 void HealthScoreCalculator::applyDrives(const QList<DriveHealth> &drives)
 {
-    setComponentAvailable("smart", !drives.isEmpty());
+    // SSO-29040: the SMART component is available only when at least one drive
+    // returned real SMART data; unreadable (Unknown) drives don't count.
+    bool anySmartData = false;
+    for (const DriveHealth &d : drives) {
+        if (d.hasSmartData()) { anySmartData = true; break; }
+    }
+    setComponentAvailable("smart", anySmartData);
     setSmartScore(HealthScoreInputs::smartScore(drives));
 }
 

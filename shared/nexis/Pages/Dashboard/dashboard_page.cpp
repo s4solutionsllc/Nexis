@@ -923,7 +923,9 @@ void DashboardPage::updateDiskHealthBadge()
             matched = &mCachedDriveHealth.first();
 
         if (matched) {
-            bool good = (matched->healthVerdict == "Good" || matched->smartPassed);
+            // SSO-29040: "Unknown" (no readable SMART data) is neither good nor bad.
+            bool good = (matched->healthVerdict == "Good" ||
+                         (matched->hasSmartData() && matched->smartPassed));
             tile->setDriveHealthSegment(matched->healthVerdict, good);
             // Req 4: identify the drive by the friendly input name; SMART model → tooltip.
             const QString friendly = w->inputKey().isEmpty() ? selectedDisk->name : w->inputKey();

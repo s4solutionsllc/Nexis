@@ -107,6 +107,7 @@ QList<DriveHealth> DiskHealthInfoMacOS::collectDriveHealth()
         QString smartStatus = info.value("SMARTStatus").toString();
         if (!smartStatus.isEmpty()) {
             drive.smartPassed = (smartStatus == "Verified");
+            drive.smartStatusKnown = true;
         }
 
         // Parse NVMe SMART data from diskutil plist

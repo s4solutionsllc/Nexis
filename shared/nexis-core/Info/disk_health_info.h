@@ -34,7 +34,8 @@ struct DriveHealth {
     // Health summary
     int     healthPercent  = -1; // 0-100, derived from SMART data (-1 = unavailable)
     QString healthVerdict;       // "Good", "Caution", "Critical", "Unknown"
-    bool    smartPassed    = true;
+    bool    smartPassed    = true;   // only meaningful when smartStatusKnown (or other SMART data present)
+    bool    smartStatusKnown = false; // true once an overall pass/fail result was actually read
     bool    needsElevation = false;
 
     // Common metrics
@@ -61,6 +62,17 @@ struct DriveHealth {
 
     // Full attribute table (for future detailed view)
     QList<SmartAttribute> allAttributes;
+
+    // SSO-29040: true only when real health-bearing SMART data was read
+    // (an overall pass/fail, a failing flag, an attribute table or an NVMe
+    // health-log field). An unreadable drive must not be reported as healthy.
+    bool hasSmartData() const
+    {
+        return smartStatusKnown || !smartPassed || healthPercent >= 0 || !allAttributes.isEmpty() ||
+               percentageUsed >= 0 || availableSpare >= 0 || criticalWarning >= 0 ||
+               mediaErrors >= 0 || wearLevelingCount >= 0 || reallocatedSectors >= 0 ||
+               pendingSectors >= 0 || uncorrectableSectors >= 0 || powerOnHours >= 0;
+    }
 };
 
 class NEXISCORESHARED_EXPORT DiskHealthInfo

@@ -38,6 +38,7 @@ private slots:
     void smartScore_failedWins();
     void smartScore_worstDriveWins();
     void smartScore_unknownPercentIgnored();
+    void smartScore_unreadableDriveSkipped();
 };
 
 void TestHealthScoreInputs::cpuScore_noLoad()
@@ -222,6 +223,15 @@ void TestHealthScoreInputs::smartScore_unknownPercentIgnored()
 {
     DriveHealth unknown;   // healthPercent -1, smartPassed true
     QCOMPARE(HealthScoreInputs::smartScore({unknown}), 100);
+}
+
+void TestHealthScoreInputs::smartScore_unreadableDriveSkipped()
+{
+    // SSO-29040: a drive with no readable SMART data must not drag or lift the score.
+    DriveHealth unreadable;   // no data at all
+    DriveHealth weak;
+    weak.healthPercent = 70;
+    QCOMPARE(HealthScoreInputs::smartScore({unreadable, weak}), 70);
 }
 
 QTEST_MAIN(TestHealthScoreInputs)

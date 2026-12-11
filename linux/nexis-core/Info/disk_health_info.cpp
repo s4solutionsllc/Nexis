@@ -107,6 +107,13 @@ QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
             }
         }
 
+        // SSO-29040: smartctl can run yet return nothing usable (NVMe admin
+        // passthrough needs more than cap_sys_rawio/cap_dac_override, and some
+        // SATA SSDs expose no attribute table). Offer the existing elevated
+        // read, and let deriveHealthVerdict() report Unknown rather than Good.
+        if (mHasSmartctl && !drive.hasSmartData() && drive.driveType == DriveHealth::NVMe)
+            drive.needsElevation = true;
+
         deriveHealthVerdict(drive);
         drives.append(drive);
     }

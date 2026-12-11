@@ -22,8 +22,10 @@ void DiskHealthInfo::parseSmartctlJsonInto(const QByteArray &json, DriveHealth &
 
     // Overall SMART status
     QJsonObject smartStatus = root["smart_status"].toObject();
-    if (smartStatus.contains("passed"))
+    if (smartStatus.contains("passed")) {
         drive.smartPassed = smartStatus["passed"].toBool(true);
+        drive.smartStatusKnown = true;
+    }
 
     // Detect drive type from smartctl
     QString devType = root["device"].toObject()["type"].toString();
@@ -147,12 +149,11 @@ bool DiskHealthInfo::hasSmartctl() const
 
 void DiskHealthInfo::deriveHealthVerdict(DriveHealth &drive)
 {
-    // No SMART data was read — don't fabricate a verdict
-    if (drive.needsElevation &&
-        drive.powerOnHours < 0 &&
-        drive.temperatureCelsius < 0 &&
-        drive.allAttributes.isEmpty()) {
+    // SSO-29040: no SMART data was read — don't fabricate a verdict (an
+    // unreadable drive used to default to "passed"/Good).
+    if (!drive.hasSmartData()) {
         drive.healthVerdict = QStringLiteral("Unknown");
+        drive.healthPercent = -1;
         return;
     }
 
