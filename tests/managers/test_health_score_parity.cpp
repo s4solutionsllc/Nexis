@@ -27,7 +27,7 @@ struct Snapshot {
         mem.used = 750;
         Disk d;
         d.size = 1000;
-        d.used = 500;
+        d.used = 890;                // 89% used -> curve score 50 (SSO-29039)
         disks = {d};
         battery.hasBattery = true;
         battery.healthPercent = 80;

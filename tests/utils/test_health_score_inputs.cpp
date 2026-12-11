@@ -22,7 +22,11 @@ private slots:
 
     void diskScore_empty();
     void diskScore_skipsZeroSizeDisks();
-    void diskScore_capacityWeighted();
+    void filesystemScore_edges();
+    void filesystemScore_midCurve();
+    void diskScore_normalFullnessIsHealthy();
+    void diskScore_worstOfNotCapacityWeighted();
+    void diskScore_nearlyFullRootBeatsRoomyData();
 
     void tempScore_coolIsFull();
     void tempScore_ramp();
@@ -106,20 +110,60 @@ void TestHealthScoreInputs::diskScore_skipsZeroSizeDisks()
     zero.used = 0;
     Disk half;
     half.size = 1000;
-    half.used = 500;
+    half.used = 890;   // 89% used -> 50 on the SSO-29039 curve
+    QCOMPARE(HealthScoreInputs::diskScore({zero, half}), 50);
+    zero.used = 5;     // a zero-size entry must never count as "full"
     QCOMPARE(HealthScoreInputs::diskScore({zero, half}), 50);
 }
 
-void TestHealthScoreInputs::diskScore_capacityWeighted()
+static Disk makeDisk(quint64 size, quint64 used)
 {
-    // A full 1000-byte disk and an empty 3000-byte disk: (0*1000 + 100*3000)/4000 = 75.
-    Disk full;
-    full.size = 1000;
-    full.used = 1000;
-    Disk empty;
-    empty.size = 3000;
-    empty.used = 0;
-    QCOMPARE(HealthScoreInputs::diskScore({full, empty}), 75);
+    Disk d;
+    d.size = size;
+    d.used = used;
+    return d;
+}
+
+void TestHealthScoreInputs::filesystemScore_edges()
+{
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 0), 100);
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 500), 100);   // 50% full
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 800), 100);   // 80%: last full-score point
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 981), 0);     // just past 98%
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 980), 0);     // 98%: floor
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 1000), 0);
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 2000), 0);    // used > size clamps
+    QCOMPARE(HealthScoreInputs::filesystemScore(0, 0), 100);
+    QVERIFY(HealthScoreInputs::filesystemScore(1000, 801) < 100);   // falls immediately past 80%
+}
+
+void TestHealthScoreInputs::filesystemScore_midCurve()
+{
+    // Linear from 100 at 80% to 0 at 98%: 89% is the midpoint.
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 890), 50);
+    QCOMPARE(HealthScoreInputs::filesystemScore(1000, 950), 17);
+}
+
+void TestHealthScoreInputs::diskScore_normalFullnessIsHealthy()
+{
+    // The Coruscant data arrays (39-76% used) must not drag the score down.
+    QCOMPARE(HealthScoreInputs::diskScore({makeDisk(1000, 700), makeDisk(1000, 390), makeDisk(1000, 760)}), 100);
+}
+
+void TestHealthScoreInputs::diskScore_worstOfNotCapacityWeighted()
+{
+    // A full 1000-byte disk and an empty 3000-byte disk: worst filesystem wins (0),
+    // not the capacity-weighted 75.
+    QCOMPARE(HealthScoreInputs::diskScore({makeDisk(1000, 1000), makeDisk(3000, 0)}), 0);
+}
+
+void TestHealthScoreInputs::diskScore_nearlyFullRootBeatsRoomyData()
+{
+    // 100 GB root at 94% used alongside 16 TB at 10% used.
+    const quint64 gb = 1000ull * 1000 * 1000;
+    const int score = HealthScoreInputs::diskScore({makeDisk(16000 * gb, 1600 * gb), makeDisk(100 * gb, 94 * gb)});
+    QCOMPARE(score, HealthScoreInputs::filesystemScore(100 * gb, 94 * gb));
+    QVERIFY(score < 40);
 }
 
 void TestHealthScoreInputs::tempScore_coolIsFull()

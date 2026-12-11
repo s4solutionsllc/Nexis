@@ -21,20 +21,30 @@ int HealthScoreInputs::memoryScore(const MemorySnapshot &snap)
     return qBound(0, 100 - (int)(100.0 * snap.used / snap.total), 100);
 }
 
+int HealthScoreInputs::filesystemScore(quint64 size, quint64 used)
+{
+    if (size == 0)
+        return 100;
+    const double usedPercent = 100.0 * static_cast<double>(used) / static_cast<double>(size);
+    if (usedPercent <= kDiskFullnessOkPercent)
+        return 100;
+    if (usedPercent >= kDiskFullnessCriticalPercent)
+        return 0;
+    const double span = kDiskFullnessCriticalPercent - kDiskFullnessOkPercent;
+    return qBound(0, qRound(100.0 * (kDiskFullnessCriticalPercent - usedPercent) / span), 100);
+}
+
 int HealthScoreInputs::diskScore(const QList<Disk> &disks)
 {
-    qint64 totalSize = 0;
-    double weightedScore = 0.0;
+    // GH/SSO-29039: a filesystem's fullness only matters as it nears full, and
+    // the worst filesystem decides the score (a nearly full root must not be
+    // averaged away by large, roomy data volumes).
+    int worst = 100;
     for (const Disk &d : disks) {
         if (d.size == 0) continue;
-        int usedPercent = (int)(100.0 * d.used / d.size);
-        int score = qBound(0, 100 - usedPercent, 100);
-        weightedScore += (double)score * d.size;
-        totalSize += d.size;
+        worst = qMin(worst, filesystemScore(d.size, d.used));
     }
-    if (totalSize <= 0)
-        return 100;
-    return qBound(0, (int)qRound(weightedScore / totalSize), 100);
+    return worst;
 }
 
 int HealthScoreInputs::tempScore(double tempC)
