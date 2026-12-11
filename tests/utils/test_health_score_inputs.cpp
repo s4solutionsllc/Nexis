@@ -2,6 +2,7 @@
 #include "health_score_inputs.h"
 #include <Info/memory_info.h>
 #include <Info/disk_info.h>
+#include <Info/disk_health_info.h>
 
 class TestHealthScoreInputs : public QObject
 {
@@ -26,6 +27,17 @@ private slots:
     void diskScore_normalFullnessIsHealthy();
     void diskScore_worstOfNotCapacityWeighted();
     void diskScore_nearlyFullRootBeatsRoomyData();
+
+    void tempScore_coolIsFull();
+    void tempScore_ramp();
+    void tempScore_atOrAboveLimit();
+
+    void batteryScore_clamps();
+
+    void smartScore_noDrives();
+    void smartScore_failedWins();
+    void smartScore_worstDriveWins();
+    void smartScore_unknownPercentIgnored();
 };
 
 void TestHealthScoreInputs::cpuScore_noLoad()
@@ -152,6 +164,64 @@ void TestHealthScoreInputs::diskScore_nearlyFullRootBeatsRoomyData()
     const int score = HealthScoreInputs::diskScore({makeDisk(16000 * gb, 1600 * gb), makeDisk(100 * gb, 94 * gb)});
     QCOMPARE(score, HealthScoreInputs::filesystemScore(100 * gb, 94 * gb));
     QVERIFY(score < 40);
+}
+
+void TestHealthScoreInputs::tempScore_coolIsFull()
+{
+    QCOMPARE(HealthScoreInputs::tempScore(45.0), 100);
+    QCOMPARE(HealthScoreInputs::tempScore(60.0), 100);
+}
+
+void TestHealthScoreInputs::tempScore_ramp()
+{
+    // 60C -> 100, 100C -> 0, linear between: 80C -> 50.
+    QCOMPARE(HealthScoreInputs::tempScore(80.0), 50);
+}
+
+void TestHealthScoreInputs::tempScore_atOrAboveLimit()
+{
+    QCOMPARE(HealthScoreInputs::tempScore(100.0), 0);
+    QCOMPARE(HealthScoreInputs::tempScore(120.0), 0);
+}
+
+void TestHealthScoreInputs::batteryScore_clamps()
+{
+    QCOMPARE(HealthScoreInputs::batteryScore(87), 87);
+    QCOMPARE(HealthScoreInputs::batteryScore(130), 100);
+    QCOMPARE(HealthScoreInputs::batteryScore(-1), 0);
+}
+
+void TestHealthScoreInputs::smartScore_noDrives()
+{
+    QCOMPARE(HealthScoreInputs::smartScore(QList<DriveHealth>()), 100);
+}
+
+void TestHealthScoreInputs::smartScore_failedWins()
+{
+    DriveHealth ok;
+    ok.healthPercent = 90;
+    DriveHealth bad;
+    bad.smartPassed = false;
+    bad.healthPercent = 95;
+    QCOMPARE(HealthScoreInputs::smartScore({ok, bad}), 0);
+}
+
+void TestHealthScoreInputs::smartScore_worstDriveWins()
+{
+    DriveHealth a;
+    a.healthPercent = 90;
+    DriveHealth b;
+    b.healthPercent = 70;
+    DriveHealth weak;
+    weak.healthPercent = 30;   // < 50 reports as 50
+    QCOMPARE(HealthScoreInputs::smartScore({a, b}), 70);
+    QCOMPARE(HealthScoreInputs::smartScore({a, weak}), 50);
+}
+
+void TestHealthScoreInputs::smartScore_unknownPercentIgnored()
+{
+    DriveHealth unknown;   // healthPercent -1, smartPassed true
+    QCOMPARE(HealthScoreInputs::smartScore({unknown}), 100);
 }
 
 QTEST_MAIN(TestHealthScoreInputs)
