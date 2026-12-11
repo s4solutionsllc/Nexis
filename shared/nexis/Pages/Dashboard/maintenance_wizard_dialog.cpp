@@ -15,6 +15,7 @@
 #include "Managers/tool_manager.h"
 #include "signal_mapper.h"
 #include "health_score_calculator.h"
+#include <Utils/health_score_inputs.h>
 #include "Utils/format_util.h"
 #include "Common/trust_safety_preview_dialog.h"
 #include "Common/trust_safety_types.h"
@@ -289,19 +290,8 @@ void MaintenanceWizardDialog::runChecks()
             calc.setCpuScore(qBound(0, qRound(100.0 * (1.0 - ratio)), 100));
         }
 
-        if (!disksSnap.isEmpty()) {
-            qint64 totalSize = 0;
-            double weightedScore = 0;
-            for (const Disk &d : disksSnap) {
-                if (d.size == 0) continue;
-                int usedPct = (int)(100.0 * d.used / d.size);
-                int dScore = qBound(0, 100 - usedPct, 100);
-                weightedScore += (double)dScore * d.size;
-                totalSize += d.size;
-            }
-            if (totalSize > 0)
-                calc.setDiskScore(qBound(0, (int)qRound(weightedScore / totalSize), 100));
-        }
+        if (!disksSnap.isEmpty())
+            calc.setDiskScore(HealthScoreInputs::diskScore(disksSnap));
 
         calc.setComponentAvailable("temp", hasTemp);
         calc.setComponentAvailable("battery", hasBattery);

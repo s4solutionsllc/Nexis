@@ -18,6 +18,15 @@ class NEXISCORESHARED_EXPORT HealthScoreInputs
 public:
     static int cpuScore(int coreCount, double load1MinAvg);
     static int memoryScore(const MemorySnapshot &snap);
+
+    // SSO-29039: per-filesystem disk curve. Full score up to kDiskFullnessOkPercent
+    // used, falling linearly to 0 at kDiskFullnessCriticalPercent.
+    static constexpr double kDiskFullnessOkPercent = 80.0;
+    static constexpr double kDiskFullnessCriticalPercent = 98.0;
+    static int filesystemScore(quint64 size, quint64 used);
+
+    // Worst-of aggregation across mounted filesystems (zero-size entries skipped;
+    // 100 when there are none).
     static int diskScore(const QList<Disk> &disks);
 };
 

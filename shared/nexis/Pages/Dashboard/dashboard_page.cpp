@@ -9,6 +9,7 @@
 #include "Managers/tool_manager.h"
 #include "Managers/data_refresh_service.h"
 #include "signal_mapper.h"
+#include <Utils/health_score_inputs.h>
 
 #include <QDateTime>
 #include <QHostAddress>
@@ -2196,16 +2197,7 @@ void DashboardPage::onHealthMemoryUpdated(const MemorySnapshot &snap)
 void DashboardPage::onHealthDiskUpdated(const QList<Disk> &disks)
 {
     if (!mActive) return;
-    qint64 totalSize = 0;
-    double weightedScore = 0.0;
-    for (const Disk &d : disks) {
-        if (d.size == 0) continue;
-        int usedPercent = (int)(100.0 * d.used / d.size);
-        int diskScore = qBound(0, 100 - usedPercent, 100);
-        weightedScore += (double)diskScore * d.size;
-        totalSize += d.size;
-    }
-    int score = (totalSize > 0) ? qBound(0, (int)qRound(weightedScore / totalSize), 100) : 100;
+    const int score = HealthScoreInputs::diskScore(disks);
     mHealthTile->calculator()->setDiskScore(score);
     mHealthTile->recalculate();
 }
