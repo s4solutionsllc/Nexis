@@ -137,9 +137,9 @@ After changing a QSS dynamic property on a parent, child widgets need explicit `
 
 ## Work Item Tracking
 
-**Paperclip is the system of record** for all issues, features, and tracking. The issue-ID prefix is `NEX` — reference issues as `NEX-<number>` in commit messages and PRs.
+**Paperclip is the system of record** for all issues, features, and tracking. The issue-ID prefix is `SSO` — reference issues as `SSO-<number>` in commit messages and PRs.
 
-There is **no Paperclip MCP server** — it is human-driven. Reference issues by their `NEX-<number>` ID; when you need an issue's scope or details, ask the user rather than looking it up programmatically.
+**The Paperclip MCP server works** — tools are `mcp__paperclip-s4__*`. Call `paperclip_connection` first to get the `companyId`, search (`paperclip_search_tasks`) before creating to avoid duplicates, and file Nexis work on the Nexis project (`5dbcfb44-ff0f-4a8d-b11d-c97877a2eec9`), assigned to NexisMaintainer (`738686bf-3780-4d9e-a14b-efb0a3df8d82`) unless told otherwise. Use it to read an issue's scope instead of asking the user.
 
 **The old self-hosted Plane instance has been decommissioned.** Do **not** call any `mcp__plane__*` tools — the `plane` MCP server is gone and those calls will fail.
 
@@ -182,8 +182,8 @@ met on GitHub while the work was invisible to Paperclip. Two rules close that:
 Rule 1 is the load-bearing control and rule 2 is a cheap assist: an issue nobody replies to is
 just as invisible, and only rule 1 catches it.
 
-A session that cannot reach the Paperclip API (see **Work Item Tracking** above — the MCP server
-does not exist; agent seats use the REST API, human-driven sessions may have neither) must say so
+A session that cannot reach the Paperclip API (see **Work Item Tracking** above — sessions use the
+`paperclip-s4` MCP server, agent seats use the REST API; either can be unavailable) must say so
 explicitly and list the un-filed numbers. Silence reads as "nothing missing" and is what failed here.
 
 **Backstop.** Paperclip routine *"Nexis GitHub-issue intake sweep — weekly"* runs the same
