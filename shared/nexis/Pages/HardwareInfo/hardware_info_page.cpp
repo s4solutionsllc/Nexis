@@ -219,10 +219,20 @@ void HardwareInfoPage::fitTableHeight(QTableWidget *table)
     const int rowHeight = Dpi::scale(30);
     const int headerHeight = table->horizontalHeader()->isVisible() ? Dpi::scale(36) : 0;
 
-    for (int i = 0; i < table->rowCount(); ++i)
-        table->setRowHeight(i, rowHeight);
-
-    int height = headerHeight + table->rowCount() * rowHeight;
+    // SSO-29057: a row holding a widget (the per-drive Unlock note) must fit
+    // it, or the button's label is clipped.
+    int height = headerHeight;
+    for (int i = 0; i < table->rowCount(); ++i) {
+        int h = rowHeight;
+        for (int c = 0; c < table->columnCount(); ++c) {
+            if (QWidget *w = table->cellWidget(i, c)) {
+                w->ensurePolished();
+                h = qMax(h, w->sizeHint().height() + Dpi::scale(12));
+            }
+        }
+        table->setRowHeight(i, h);
+        height += h;
+    }
     table->setFixedHeight(height);
     table->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
 
@@ -730,6 +740,10 @@ void HardwareInfoPage::populateStorage()
 
             QPushButton *btnUnlock = new QPushButton;
             btnUnlock->setText(tr("Unlock"));
+            // SSO-29057: the theme's QPushButton padding makes it taller than
+            // a table row, which clipped the label away; keep it row-sized.
+            btnUnlock->setStyleSheet(QStringLiteral("QPushButton{padding:%1px %2px;min-height:0;}")
+                                         .arg(Dpi::scale(2)).arg(Dpi::scale(12)));
             btnUnlock->setCursor(Qt::PointingHandCursor);
             btnUnlock->setToolTip(tr("Re-read SMART data with elevated permissions (pkexec)"));
             noteLayout->addWidget(btnUnlock);
