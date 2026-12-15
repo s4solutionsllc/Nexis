@@ -139,6 +139,13 @@ QString CommandUtil::buildMacOsSudoShellCommand(const QString &cmd,
     return shellCmd;
 }
 
+QString CommandUtil::shellQuoteSingle(const QString &value)
+{
+    QString escaped = value;
+    escaped.replace("'", "'\\''");
+    return "'" + escaped + "'";
+}
+
 bool CommandUtil::isExecutable(const QString &cmd)
 {
     // FR-109: cache the PATH walk. update_info.cpp and package_tool.cpp call

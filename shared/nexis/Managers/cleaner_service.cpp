@@ -399,6 +399,12 @@ CleanerService::CleanResult CleanerService::cleanImpl(const QList<CleanCategory>
     // SSO-27097: every category of this clean lands in one audit-log run.
     AuditRun run = newAuditRun(runSource);
 
+    // SSO-29426: root-owned paths and stale snap revisions from every
+    // category are collected here and removed with ONE elevated call after
+    // the loop, instead of one pkexec / osascript prompt per category.
+    QStringList deferredRootPaths;
+    QList<StaleSnapRevision> deferredSnaps;
+
     for (CleanCategory cat : categories) {
         quint64 catBytes = 0;
         run.category = categoryName(cat);
@@ -410,7 +416,7 @@ CleanerService::CleanResult CleanerService::cleanImpl(const QList<CleanCategory>
             // Special-case: use package manager commands, not file deletion
             for (const QFileInfo &fi : scanResult.categoryFiles[cat])
                 catBytes += FileUtil::getFileSize(fi.absoluteFilePath());
-            tmr->removeStaleSnapRevisions(tmr->getStaleSnapRevisions());
+            deferredSnaps.append(tmr->getStaleSnapRevisions());
             tmr->removeUnusedFlatpakRuntimes();
         } else {
             QStringList paths;
@@ -421,7 +427,8 @@ CleanerService::CleanResult CleanerService::cleanImpl(const QList<CleanCategory>
             // so the user can recover them if they were wrong about the age
             // threshold.
             const bool moveToTrashInstead = (cat == DOWNLOADS_AGED);
-            catBytes = cleanFilesImpl(paths, minFileAgeSecs, moveToTrashInstead, run);
+            catBytes = cleanFilesImpl(paths, minFileAgeSecs, moveToTrashInstead, run,
+                                     &deferredRootPaths);
             // SSO-3732 / FW-05: roll up the per-call policy-denial count so a
             // scheduled clean's CleanResult exposes it for the cleaning log
             // and any downstream reporting. The signal is already emitted
@@ -433,6 +440,8 @@ CleanerService::CleanResult CleanerService::cleanImpl(const QList<CleanCategory>
         result.categoryBreakdown[cat] = catBytes;
         result.totalBytesFreed += catBytes;
     }
+
+    runElevatedBatch(deferredRootPaths, deferredSnaps);
 
     LifecycleAuditLog::prune();
     return result;
@@ -576,8 +585,22 @@ quint64 CleanerService::cleanFiles(const QStringList &paths, int minFileAgeSecs,
     return freed;
 }
 
+quint64 CleanerService::cleanBatch(const QStringList &paths,
+                                   const QList<StaleSnapRevision> &snapRevisions,
+                                   int minFileAgeSecs)
+{
+    const AuditRun run = newAuditRun(defaultRunSource());
+    QStringList deferredRootPaths;
+    const quint64 freed = cleanFilesImpl(paths, minFileAgeSecs, /*moveToTrashInstead=*/false,
+                                         run, &deferredRootPaths);
+    runElevatedBatch(deferredRootPaths, snapRevisions);
+    LifecycleAuditLog::prune();
+    return freed;
+}
+
 quint64 CleanerService::cleanFilesImpl(const QStringList &paths, int minFileAgeSecs,
-                                       bool moveToTrashInstead, const AuditRun &run)
+                                       bool moveToTrashInstead, const AuditRun &run,
+                                       QStringList *deferredRootPaths)
 {
     quint64 totalFreed = 0;
     QDateTime cutoff;
@@ -709,7 +732,10 @@ quint64 CleanerService::cleanFilesImpl(const QStringList &paths, int minFileAgeS
             // The elevated branch runs `rm -rf --` as root and bypasses TCC,
             // so we credit those bytes here. removeElevated() itself doesn't
             // return per-path status; pre-credit the queued size as before.
-            removeElevated(rootPaths);
+            if (deferredRootPaths)
+                deferredRootPaths->append(rootPaths);   // SSO-29426: elevated once by the caller
+            else
+                removeElevated(rootPaths);
             for (const QString &p : std::as_const(rootPaths)) {
                 totalFreed += queuedSize.value(p, 0);
                 freedByPath.insert(p, queuedSize.value(p, 0));
@@ -926,6 +952,46 @@ void CleanerService::removeElevated(const QStringList &paths)
     const ExecResult result = CommandUtil::sudoExecWithStatus("rm", args);
     if (!result.ok())
         qWarning() << "CleanerService: elevated rm -rf failed:" << result.error;
+}
+
+QStringList CleanerService::buildElevatedBatchArgs(const QStringList &rmPaths,
+                                                   const QList<StaleSnapRevision> &snapRevisions)
+{
+    QStringList script;
+    script << QStringLiteral("rc=0");
+    if (!rmPaths.isEmpty()) {
+        // Paths ride as positional parameters ($@), never inside the script
+        // text, so nothing a file name contains can reach the shell parser.
+        script << QStringLiteral("rm -rf -- \"$@\" || rc=1");
+    }
+    for (const StaleSnapRevision &rev : snapRevisions) {
+        if (rev.name.isEmpty() || rev.revision.isEmpty() || rev.name.startsWith(QLatin1Char('-')))
+            continue;
+        script << QStringLiteral("snap remove %1 --revision=%2 || rc=1")
+                      .arg(CommandUtil::shellQuoteSingle(rev.name),
+                           CommandUtil::shellQuoteSingle(rev.revision));
+    }
+    script << QStringLiteral("exit $rc");
+
+    QStringList args;
+    args << QStringLiteral("-c") << script.join(QStringLiteral(" ; ")) << QStringLiteral("sh");
+    args.append(rmPaths);
+    return args;
+}
+
+void CleanerService::runElevatedBatch(const QStringList &rmPaths,
+                                      const QList<StaleSnapRevision> &snapRevisions)
+{
+    if (rmPaths.isEmpty() && snapRevisions.isEmpty())
+        return;
+    if (snapRevisions.isEmpty()) {
+        removeElevated(rmPaths);
+        return;
+    }
+    const ExecResult result = CommandUtil::sudoExecWithStatus(
+        "sh", buildElevatedBatchArgs(rmPaths, snapRevisions));
+    if (!result.ok())
+        qWarning() << "CleanerService: elevated batch clean failed:" << result.error;
 }
 
 void CleanerService::maybeTakeSnapshot(const QList<CleanCategory> &categories)

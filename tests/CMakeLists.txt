@@ -1231,19 +1231,20 @@ add_nexis_test(NAME TrustSafetyRunnerTests
     Qt6::Concurrent
 )
 
-# SSO-15481: Maintenance Wizard's Trust & Safety adoption — scan→item mapping
-# and performItem dry-run parity, exercised in isolation (see file header).
-# Separate executable from TrustSafetyRunnerTests: QTEST_MAIN() generates
-# main(), and each test file needs its own per the convention above.
-add_nexis_test(NAME MaintenanceWizardTrustSafetyTests
+# SSO-29426: System Checkup elevation batching — drives the real
+# MaintenanceWizardCleanProvider / SystemCleanerProvider / CleanerService and
+# counts runElevatedBatch() calls (one call == one admin-password prompt).
+# Links nexis-gui for the same reason as SystemCleanerProviderTests.
+add_nexis_test(NAME MaintenanceWizardCleanProviderTests
   SOURCES
-    managers/test_maintenance_wizard_trust_safety.cpp
-    "${GUI_SHARED_DIR}/Common/trust_safety_runner.cpp"
+    managers/test_maintenance_wizard_clean_provider.cpp
   INCLUDES
     "${GUI_SHARED_DIR}"
     "${GUI_SHARED_DIR}/Common"
+    "${GUI_SHARED_DIR}/Pages/SystemCleaner"
   LIBS
     Qt6::Concurrent
+    nexis-gui Qt6::Widgets
 )
 
 # SSO-15480: SystemCleanerProvider — per-item selection and dry-run parity.

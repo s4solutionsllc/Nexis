@@ -444,13 +444,9 @@ namespace {
 // `snap remove` only accepts one name/revision pair, so batching N revisions
 // into a single pkexec prompt means running N `snap remove` invocations
 // inside one `sh -c` script rather than one pkexec call per revision.
-// Single-quote each value to neutralise shell metacharacters (mirrors
-// CommandUtil::buildMacOsSudoShellCommand's escaping idiom).
 QString shellQuoteSingle(const QString &value)
 {
-    QString escaped = value;
-    escaped.replace("'", "'\\''");
-    return "'" + escaped + "'";
+    return CommandUtil::shellQuoteSingle(value);
 }
 } // namespace
 

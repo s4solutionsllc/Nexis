@@ -67,6 +67,11 @@ public:
     // embed in the AppleScript string literal. Exposed for fixture tests.
     static QString buildMacOsSudoShellCommand(const QString &cmd,
                                               const QStringList &args);
+
+    // SSO-29426: POSIX single-quote `value` so it is one inert shell word
+    // (embedded `'` becomes `'\''`). Use for any value that must be spliced
+    // into an `sh -c` script; prefer passing data as positional arguments.
+    static QString shellQuoteSingle(const QString &value);
 };
 
 #endif // COMMAND_UTIL_H
