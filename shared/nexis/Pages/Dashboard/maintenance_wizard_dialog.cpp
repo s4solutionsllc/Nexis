@@ -1,5 +1,6 @@
 #include "maintenance_wizard_dialog.h"
 #include "Common/dialog_buttons.h"
+#include "maintenance_wizard_clean_provider.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -22,77 +23,6 @@
 #include "Utils/format_util.h"
 #include "Common/trust_safety_preview_dialog.h"
 #include "Common/trust_safety_types.h"
-
-// SSO-15481: bridges CleanerService::ScanResult into the Trust & Safety
-// preview / confirm / cancel / dry-run framework.
-//
-// scan() replays the already-collected mScanResult as TrustSafetyActionItems
-// rather than re-hitting the filesystem — the wizard already owns a fresh
-// scan from runChecks(), so a second scan would be redundant and racy.
-//
-// performItem() delegates individual file removal to CleanerService::cleanFiles()
-// so the file-level side-effects (exclusions, access-denied tracking, etc.)
-// are handled by the shared service, not re-implemented here.
-class MaintenanceWizardCleanProvider : public TrustSafetyActionProvider
-{
-public:
-    explicit MaintenanceWizardCleanProvider(const CleanerService::ScanResult &scanResult,
-                                             const QList<CleanerService::CleanCategory> &safeCategories)
-        : mScanResult(scanResult), mSafeCategories(safeCategories)
-    {}
-
-    void scan(QAtomicInt *cancelled,
-              const std::function<void(const TrustSafetyActionItem &)> &itemFound) override
-    {
-        int idCounter = 0;
-        for (CleanerService::CleanCategory cat : mSafeCategories) {
-            const QFileInfoList &files = mScanResult.categoryFiles.value(cat);
-            if (files.isEmpty())
-                continue;
-
-            const QString catId    = QString::number(static_cast<int>(cat));
-            const QString catLabel = CleanerService::categoryName(cat);
-
-            for (const QFileInfo &fi : files) {
-                if (cancelled && cancelled->loadRelaxed())
-                    return;
-
-                TrustSafetyActionItem item;
-                item.id              = QStringLiteral("%1-%2").arg(catId).arg(idCounter++);
-                item.label           = fi.fileName();
-                item.description     = QObject::tr("Safe to remove: %1 in %2").arg(fi.fileName(), catLabel);
-                item.command         = fi.absoluteFilePath();
-                item.categoryId      = catId;
-                item.categoryLabel   = catLabel;
-                item.riskTier        = TrustSafetyActionItem::RiskTier::Standard;
-                item.estimatedSizeBytes = fi.isDir() ? 0 : fi.size();
-                itemFound(item);
-            }
-        }
-    }
-
-    TrustSafetyActionResult performItem(const TrustSafetyActionItem &item, bool dryRun) override
-    {
-        TrustSafetyActionResult result;
-        result.itemId = item.id;
-
-        if (dryRun) {
-            QFileInfo fi(item.command);
-            result.succeeded    = fi.exists();
-            result.bytesFreed   = fi.isDir() ? 0 : fi.size();
-            return result;
-        }
-
-        quint64 freed = CleanerService::ins()->cleanFiles({item.command});
-        result.succeeded  = true;
-        result.bytesFreed = static_cast<qint64>(freed);
-        return result;
-    }
-
-private:
-    CleanerService::ScanResult mScanResult;
-    QList<CleanerService::CleanCategory> mSafeCategories;
-};
 
 MaintenanceWizardDialog::MaintenanceWizardDialog(QWidget *parent,
                                                    AppManager *appManager,
@@ -430,7 +360,10 @@ void MaintenanceWizardDialog::onCleanSafeItems()
     // is wired in the shared dialog but unused here by design.
     // SSO-23853: category set now lives in CleanerService::safeCategories()
     // so the menu-bar "Clean Now" one-click action shares it verbatim.
-    MaintenanceWizardCleanProvider provider(mScanResult, CleanerService::safeCategories());
+    // SSO-29426: the provider batches the whole selection into one elevated
+    // call (one admin prompt per run) via CleanerService::cleanBatch().
+    MaintenanceWizardCleanProvider provider(mScanResult, CleanerService::safeCategories(),
+                                            CleanerService::ins(), mToolManager);
 
     TrustSafetyPreviewDialog::Config cfg;
     cfg.windowTitle          = tr("Review Items to Clean");

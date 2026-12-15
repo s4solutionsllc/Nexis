@@ -6,6 +6,8 @@
 #include <QFileInfoList>
 #include <QDateTime>
 #include <QString>
+#include <QStringList>
+#include <Tools/package_tool_shared.h>   // StaleSnapRevision
 #include <memory>
 
 class AppInUseGate;
@@ -103,6 +105,28 @@ public:
     quint64 cleanFiles(const QStringList &paths, int minFileAgeSecs = 0,
                        bool moveToTrashInstead = false);
 
+    // SSO-29426: one user-initiated clean run over `paths` plus stale snap
+    // revisions, with AT MOST ONE elevated invocation (one pkexec / osascript
+    // password prompt) for the whole run. Root-owned paths are classified
+    // exactly as cleanFiles() does (user-owned paths stay unprivileged) but
+    // are collected instead of removed per call, then removed together with
+    // `snapRevisions` by runElevatedBatch(). Both the System Cleaner and the
+    // System Checkup providers batch through this. Returns bytes freed for
+    // `paths`; skipped paths are reported via lastSkipped() as for cleanFiles().
+    quint64 cleanBatch(const QStringList &paths,
+                       const QList<StaleSnapRevision> &snapRevisions = {},
+                       int minFileAgeSecs = 0);
+
+    // SSO-29426: argv for the single elevated `sh` invocation that removes
+    // `rmPaths` and `snapRevisions`. Paths are NOT spliced into the script:
+    // they travel as positional parameters (`rm -rf -- "$@"`), so a hostile
+    // file name is never parsed by the shell and the `--` end-of-options
+    // guard is kept. Snap names/revisions, which must be spliced, go through
+    // CommandUtil::shellQuoteSingle(). Revisions with an empty or
+    // option-looking (leading `-`) name are dropped. Public for fixture tests.
+    static QStringList buildElevatedBatchArgs(const QStringList &rmPaths,
+                                              const QList<StaleSnapRevision> &snapRevisions);
+
     // SSO-3732 / FW-05: number of deletions refused by a sandbox policy in the
     // most recent cleanFiles() call. Reset on entry to cleanFiles(). Read by
     // clean() to populate CleanResult::accessDeniedPaths and by tests via the
@@ -174,6 +198,15 @@ protected:
     // beginning with `-` from being interpreted as an rm option.
     virtual void removeElevated(const QStringList &paths);
 
+    // SSO-29426: the single elevation point for a whole clean run. Called at
+    // most once per cleanBatch()/clean()/cleanSchedule() with every root-owned
+    // path (and snap revision) collected during the run. With no snap
+    // revisions it delegates to removeElevated() so that seam keeps its shape;
+    // with snap revisions it runs ONE `sh -c` script (buildElevatedBatchArgs)
+    // through sudoExecWithStatus. Tests override this to count prompts.
+    virtual void runElevatedBatch(const QStringList &rmPaths,
+                                  const QList<StaleSnapRevision> &snapRevisions);
+
     // WI-08 / GH#182: test seam for cleanTrash() and scan(). Production
     // returns all trash directories the current user has items in: the home
     // trash plus, on Linux, any per-volume .Trash-$UID and .Trash/$UID
@@ -226,8 +259,12 @@ private:
         QString category;   // display name; empty when the caller has no category
     };
     AuditRun newAuditRun(const QString &runSource) const;
+    // `deferredRootPaths`, when non-null, receives the root-owned paths that
+    // would otherwise be removed via removeElevated() here, so the caller can
+    // elevate once for a whole run (SSO-29426). Bytes are credited either way.
     quint64 cleanFilesImpl(const QStringList &paths, int minFileAgeSecs,
-                           bool moveToTrashInstead, const AuditRun &run);
+                           bool moveToTrashInstead, const AuditRun &run,
+                           QStringList *deferredRootPaths = nullptr);
     quint64 cleanTrashImpl(const AuditRun &run);
     CleanResult cleanImpl(const QList<CleanCategory> &categories, int minFileAgeSecs,
                           const QString &runSource);

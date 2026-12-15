@@ -161,16 +161,14 @@ void SystemCleanerProvider::beginExecution(const QList<TrustSafetyActionItem> &i
     mBatchSkippedPaths.clear();
     mBatchRemovedSnapRevisions.clear();
 
-    // GH#441: selecting several package-cache (or other root-owned) items and
-    // running Clean Selected used to call CleanerService::cleanFiles() once
-    // per item from performItem() below, so each root-owned file triggered
-    // its own removeElevated() call and its own pkexec/polkit prompt.
-    // CleanerService::cleanFiles() already splits user-owned vs. root-owned
-    // paths internally and issues a single elevated removal for all
-    // root-owned paths in one call — so batch the whole selection through
-    // one cleanFiles() call here, before the per-item loop, and have
-    // performItem() just report on paths this call already handled.
-    if (dryRun || !mCleanerService)
+    // GH#441 / SSO-26715 / SSO-29426: the whole selection — plain paths AND
+    // stale snap revisions — is removed through ONE CleanerService::cleanBatch()
+    // call, which elevates at most once (one pkexec / osascript prompt)
+    // however many root-owned items are selected and whether or not snap
+    // revisions are mixed in. performItem() then only reports on what this
+    // call already handled. cleanBatch() keeps cleanFiles()' user-vs-root
+    // split, so user-owned paths stay unprivileged.
+    if (dryRun)
         return;
 
     QStringList paths;
@@ -183,25 +181,6 @@ void SystemCleanerProvider::beginExecution(const QList<TrustSafetyActionItem> &i
             continue;
         paths << item.id;
     }
-    if (!paths.isEmpty()) {
-        mCleanerService->cleanFiles(paths);
-        for (const CleanerService::SkippedPath &skip : mCleanerService->lastSkipped())
-            mBatchSkippedPaths.insert(skip.path, CleanerService::skipReasonText(skip));
-        for (const QString &path : std::as_const(paths))
-            mBatchRemovedPaths.insert(path);
-    }
-
-    // SSO-26715: same issue as GH#441 above, but for stale snap revisions —
-    // selecting several of them used to call
-    // ToolManager::removeStaleSnapRevisions() once per item from
-    // performItem() below, and that call elevates via pkexec on Linux, so
-    // each selected revision prompted for the password separately.
-    // removeStaleSnapRevisions() already accepts a full list and removes it
-    // with a single elevated call, so batch the whole selection through one
-    // call here too. Independent of the file-path batching above so a
-    // selection of only snap revisions (no plain files) still batches.
-    if (!mToolManager)
-        return;
 
     QList<StaleSnapRevision> revisions;
     for (const TrustSafetyActionItem &item : items) {
@@ -215,9 +194,22 @@ void SystemCleanerProvider::beginExecution(const QList<TrustSafetyActionItem> &i
             }
         }
     }
-    if (revisions.isEmpty())
-        return;
 
+    if (mCleanerService && (!paths.isEmpty() || !revisions.isEmpty())) {
+        mCleanerService->cleanBatch(paths, revisions);
+        for (const CleanerService::SkippedPath &skip : mCleanerService->lastSkipped())
+            mBatchSkippedPaths.insert(skip.path, CleanerService::skipReasonText(skip));
+        for (const QString &path : std::as_const(paths))
+            mBatchRemovedPaths.insert(path);
+        for (const StaleSnapRevision &rev : std::as_const(revisions))
+            mBatchRemovedSnapRevisions.insert(rev.filePath);
+        return;
+    }
+
+    // No CleanerService wired (never the case in the app): snap revisions
+    // still batch into one ToolManager call.
+    if (!mToolManager || revisions.isEmpty())
+        return;
     mToolManager->removeStaleSnapRevisions(revisions);
     for (const StaleSnapRevision &rev : std::as_const(revisions))
         mBatchRemovedSnapRevisions.insert(rev.filePath);
