@@ -2,6 +2,7 @@
 #define COMMAND_UTIL_H
 
 #include <QFuture>
+#include <functional>
 #include <QStringList>
 
 #include "nexis-core_global.h"
@@ -59,14 +60,36 @@ public:
 
     static bool isExecutable(const QString &cmd);
 
+    // SSO-29427 test seam: observe (and optionally replace) every elevated
+    // invocation. The interceptor runs at the top of sudoExecWithStatus on
+    // both platforms; when it returns true its `out` is the result and
+    // nothing is executed. Tests use it to count password prompts — one
+    // sudoExecWithStatus call == one pkexec/osascript prompt — without
+    // popping a dialog or touching /etc. Pass an empty function to clear.
+    // Never set in production code.
+    using SudoInterceptor = std::function<bool(const QString &cmd,
+                                               const QStringList &args,
+                                               const QByteArray &data,
+                                               ExecResult &out)>;
+    static void setSudoInterceptor(SudoInterceptor interceptor);
+    // Used by the platform sudoExecWithStatus implementations.
+    static bool interceptSudo(const QString &cmd, const QStringList &args,
+                              const QByteArray &data, ExecResult &out);
+
     // WI-33: builds the shell command string that the macOS `sudoExec`
     // implementation wraps into `osascript -e 'do shell script "..." with
     // administrator privileges'`. Single-quotes every argument, escapes
     // embedded single quotes by the standard `'\''` close-reopen trick, and
     // then escapes backslashes and double-quotes so the result is safe to
     // embed in the AppleScript string literal. Exposed for fixture tests.
+    //
+    // SSO-29430: `osascript ... do shell script` does NOT forward its own
+    // stdin to the shell command (the command reads EOF). When `stdinFile` is
+    // non-empty the command is suffixed with ` < '<stdinFile>'` so the
+    // elevated process reads that file instead.
     static QString buildMacOsSudoShellCommand(const QString &cmd,
-                                              const QStringList &args);
+                                              const QStringList &args,
+                                              const QString &stdinFile = QString());
 
     // SSO-29426: POSIX single-quote `value` so it is one inert shell word
     // (embedded `'` becomes `'\''`). Use for any value that must be spliced

@@ -121,7 +121,8 @@ QFuture<ExecResult> CommandUtil::execAsync(const QString &cmd, QStringList args,
 }
 
 QString CommandUtil::buildMacOsSudoShellCommand(const QString &cmd,
-                                                 const QStringList &args)
+                                                 const QStringList &args,
+                                                 const QString &stdinFile)
 {
     // Build the bare shell command first, single-quoting each argument to
     // neutralise spaces and shell metacharacters. Embedded single quotes are
@@ -132,6 +133,9 @@ QString CommandUtil::buildMacOsSudoShellCommand(const QString &cmd,
         escaped.replace("'", "'\\''");
         shellCmd += " '" + escaped + "'";
     }
+    // SSO-29430: osascript drops stdin, so feed the data via a file redirect.
+    if (!stdinFile.isEmpty())
+        shellCmd += " < " + shellQuoteSingle(stdinFile);
     // Then escape backslashes and double-quotes so the result is safe to drop
     // into an AppleScript double-quoted string literal (`do shell script "…"`).
     shellCmd.replace("\\", "\\\\");
@@ -144,6 +148,28 @@ QString CommandUtil::shellQuoteSingle(const QString &value)
     QString escaped = value;
     escaped.replace("'", "'\\''");
     return "'" + escaped + "'";
+}
+
+namespace {
+QMutex &sudoInterceptorMutex() { static QMutex m; return m; }
+CommandUtil::SudoInterceptor &sudoInterceptor() { static CommandUtil::SudoInterceptor i; return i; }
+} // namespace
+
+void CommandUtil::setSudoInterceptor(SudoInterceptor interceptor)
+{
+    QMutexLocker lock(&sudoInterceptorMutex());
+    sudoInterceptor() = std::move(interceptor);
+}
+
+bool CommandUtil::interceptSudo(const QString &cmd, const QStringList &args,
+                                const QByteArray &data, ExecResult &out)
+{
+    SudoInterceptor copy;
+    {
+        QMutexLocker lock(&sudoInterceptorMutex());
+        copy = sudoInterceptor();
+    }
+    return copy && copy(cmd, args, data, out);
 }
 
 bool CommandUtil::isExecutable(const QString &cmd)

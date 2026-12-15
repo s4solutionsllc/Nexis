@@ -643,6 +643,27 @@ add_nexis_test(NAME HostServiceTests
     Qt6::Network
 )
 
+# SSO-29427: Hosts Save = one elevated call (backup + write), counted through
+# CommandUtil::setSudoInterceptor on the real HostService.
+add_nexis_test(NAME SingleElevationHostsTests
+  SOURCES
+    core/test_single_elevation_hosts.cpp
+    "${GUI_SHARED_DIR}/Services/host_service.cpp"
+  INCLUDES
+    "${GUI_SHARED_DIR}"
+    "${GUI_SHARED_DIR}/Services"
+  LIBS
+    Qt6::Network
+)
+
+# SSO-29427: CPU Tuning Apply / launch restore = one elevated call. CpuTuning
+# is part of the (Linux) nexis-core library.
+if(UNIX AND NOT APPLE)
+  add_nexis_test(NAME SingleElevationCpuTuningTests
+    SOURCES core/test_single_elevation_cpu_tuning.cpp
+  )
+endif()
+
 # ── Manager tests ──────────────────────────────────────────────────────────────
 # ScheduleManager lives in the GUI target; we compile its sources directly
 # along with SettingManager (its only dependency beyond nexis-core).
@@ -967,6 +988,18 @@ add_nexis_test(NAME ResourcesCardExpandTests
 add_nexis_test(NAME FileSearchServiceTests
   SOURCES
     managers/test_file_search_service.cpp
+  INCLUDES
+    "${GUI_SHARED_DIR}"
+    "${GUI_SHARED_DIR}/Services"
+  LIBS
+    nexis-gui Qt6::Widgets Qt6::Concurrent
+)
+
+# SSO-29427: Search batch delete / move-to-trash asks for the admin password
+# once. Counts elevated calls through CommandUtil::setSudoInterceptor.
+add_nexis_test(NAME SingleElevationSearchTests
+  SOURCES
+    managers/test_single_elevation_search.cpp
   INCLUDES
     "${GUI_SHARED_DIR}"
     "${GUI_SHARED_DIR}/Services"

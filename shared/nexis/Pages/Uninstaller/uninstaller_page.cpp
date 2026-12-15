@@ -682,9 +682,10 @@ void UninstallerPage::on_btnUninstall_clicked()
     mPendingUninstallPackageNames = selectedPackages + selectedSnapPackages + selectedFlatpakPackages;
 #endif
 
-    mPackageService->uninstallPackages(selectedPackages, purge);
-    mPackageService->uninstallSnapPackages(selectedSnapPackages);
-    mPackageService->uninstallFlatpakPackages(selectedFlatpakPackages);
+    // SSO-29427: one worker, one elevation — never concurrent polkit dialogs,
+    // and never an elevated call for an empty list.
+    mPackageService->uninstallSelection(selectedPackages, purge,
+                                        selectedSnapPackages, selectedFlatpakPackages);
 #endif
 }
 

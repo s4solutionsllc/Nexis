@@ -117,6 +117,13 @@ public:
     virtual QStringList getSnapPackages() = 0;
     virtual bool uninstallSnapPackages(const QStringList &packages) = 0;
 
+    // SSO-29427: remove a system-package and a snap selection together with
+    // at most ONE elevated invocation (one password prompt). Default runs
+    // them back to back; the Linux backend folds a mixed selection into one
+    // `sh -c`. Returns false if the snap half fails.
+    virtual bool uninstallSystemAndSnapPackages(const QStringList &packages, bool purge,
+                                                const QStringList &snaps);
+
     // SSO-15385: enumerate/uninstall installed Flatpak apps (distinct from
     // getUnusedFlatpakRuntimes(), which cleans up unreferenced runtimes).
     // Returned refs are Flatpak application ids (e.g. "org.mozilla.firefox").

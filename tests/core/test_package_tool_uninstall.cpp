@@ -95,6 +95,15 @@ private slots:
     // ── PackageToolLinux::uninstallSnapPackages ─────────────────────────────
     void snap_uninstall_passesRemoveAndNames();
 
+    // ── SSO-29427: at most one elevation per Uninstall click ────────────────
+    void emptyLists_neverElevate();
+    void snapOnly_elevatesOnce_noEmptySystemCall();
+    void debOnly_elevatesOnce_noEmptySnapCall();
+    void mixedDebAndSnap_elevatesOnce();
+    void mixedDebAndSnap_quotesHostileNames();
+    void mixedDebAndSnap_pacmanKeepsFlagsAfterNames();
+    void mixedDebAndSnap_realRunSudoCommand_isOneInterceptedCall();
+
     // ── PackageToolLinux::removeOrphanPackages ──────────────────────────────
     void orphan_apt_callsAutoremoveYes();
     void orphan_dnf_callsAutoremoveYes();
@@ -118,6 +127,7 @@ private slots:
     void macSudo_escapesBackslashAndDoubleQuote();
     void macSudo_preservesPackageNamesWithDashes();
     void macSudo_safelyHandlesShellInjectionAttempt();
+    void macSudo_stdinFileRedirect();
 };
 
 // ── PackageToolLinux::uninstallPackages ───────────────────────────────────────
@@ -204,6 +214,111 @@ void TestPackageToolUninstall::snap_uninstall_passesRemoveAndNames()
     QCOMPARE(tool.calls.first().cmd, QStringLiteral("snap"));
     QCOMPARE(tool.calls.first().args,
              (QStringList{"remove", "firefox", "core20"}));
+}
+
+// ── SSO-29427: one elevation per Uninstall click ──────────────────────────────
+
+void TestPackageToolUninstall::emptyLists_neverElevate()
+{
+    for (auto pm : {APT, APT_RPM, DNF, YUM, PACMAN}) {
+        CapturingPackageToolLinux tool;
+        tool.currentPackageTool = pm;
+        tool.uninstallPackages({}, false);
+        tool.uninstallPackages({}, true);
+        QVERIFY(tool.uninstallSnapPackages({}));
+        tool.uninstallSystemAndSnapPackages({}, false, {});
+        QCOMPARE(tool.calls.size(), 0);
+    }
+}
+
+void TestPackageToolUninstall::snapOnly_elevatesOnce_noEmptySystemCall()
+{
+    CapturingPackageToolLinux tool;
+    tool.currentPackageTool = APT;
+    tool.uninstallSystemAndSnapPackages({}, false, {"firefox"});
+    QCOMPARE(tool.calls.size(), 1);
+    QCOMPARE(tool.calls.first().cmd, QStringLiteral("snap"));
+    QCOMPARE(tool.calls.first().args, (QStringList{"remove", "firefox"}));
+}
+
+void TestPackageToolUninstall::debOnly_elevatesOnce_noEmptySnapCall()
+{
+    CapturingPackageToolLinux tool;
+    tool.currentPackageTool = APT;
+    tool.uninstallSystemAndSnapPackages({"htop"}, false, {});
+    QCOMPARE(tool.calls.size(), 1);
+    QCOMPARE(tool.calls.first().cmd, QStringLiteral("apt-get"));
+    QCOMPARE(tool.calls.first().args, (QStringList{"remove", "-y", "htop"}));
+}
+
+void TestPackageToolUninstall::mixedDebAndSnap_elevatesOnce()
+{
+    CapturingPackageToolLinux tool;
+    tool.currentPackageTool = APT;
+    tool.uninstallSystemAndSnapPackages({"htop", "vim"}, /*purge=*/true, {"firefox"});
+
+    QCOMPARE(tool.calls.size(), 1);   // one prompt for the whole selection
+    const auto &c = tool.calls.first();
+    QCOMPARE(c.kind, ExecCall::Sudo);
+    QCOMPARE(c.cmd, QStringLiteral("sh"));
+    QCOMPARE(c.args.value(0), QStringLiteral("-c"));
+    QCOMPARE(c.args.value(1),
+             QStringLiteral("rc=0 ; 'apt-get' 'purge' '-y' 'htop' 'vim' || rc=1 ; "
+                            "'snap' 'remove' 'firefox' || rc=1 ; exit $rc"));
+}
+
+void TestPackageToolUninstall::mixedDebAndSnap_quotesHostileNames()
+{
+    // Package names come from the package DB — attacker-influenced. They are
+    // spliced into a root `sh -c`, so each must be one inert single-quoted word.
+    CapturingPackageToolLinux tool;
+    tool.currentPackageTool = APT;
+    tool.uninstallSystemAndSnapPackages({QStringLiteral("a'; touch /tmp/pwn; '")}, false,
+                                        {QStringLiteral("$(id)")});
+    QCOMPARE(tool.calls.size(), 1);
+    const QString script = tool.calls.first().args.value(1);
+    QVERIFY2(script.contains(QStringLiteral(R"('a'\''; touch /tmp/pwn; '\''')")),
+             qPrintable(script));
+    QVERIFY2(script.contains(QStringLiteral("'$(id)'")), qPrintable(script));
+}
+
+void TestPackageToolUninstall::mixedDebAndSnap_pacmanKeepsFlagsAfterNames()
+{
+    CapturingPackageToolLinux tool;
+    tool.currentPackageTool = PACMAN;
+    tool.uninstallSystemAndSnapPackages({"htop"}, false, {"firefox"});
+    QCOMPARE(tool.calls.size(), 1);
+    QVERIFY(tool.calls.first().args.value(1).contains(
+        QStringLiteral("'pacman' 'htop' '--noconfirm' '-R'")));
+}
+
+void TestPackageToolUninstall::mixedDebAndSnap_realRunSudoCommand_isOneInterceptedCall()
+{
+    // Real runSudoCommand -> CommandUtil::sudoExecWithStatus. Each such call
+    // is one pkexec / osascript prompt.
+    int sudoCalls = 0;
+    CommandUtil::setSudoInterceptor([&](const QString &, const QStringList &,
+                                        const QByteArray &, ExecResult &out) {
+        ++sudoCalls;
+        out.exitCode = 0;
+        return true;
+    });
+    {
+        PackageToolLinux tool;
+        tool.currentPackageTool = APT;
+        tool.uninstallSystemAndSnapPackages({"htop"}, false, {"firefox"});
+        QCOMPARE(sudoCalls, 1);
+        sudoCalls = 0;
+        tool.uninstallSystemAndSnapPackages({"htop"}, false, {});
+        tool.uninstallSystemAndSnapPackages({}, false, {"firefox"});
+        QCOMPARE(sudoCalls, 2);
+        sudoCalls = 0;
+        tool.uninstallSystemAndSnapPackages({}, false, {});
+        tool.uninstallSnapPackages({});
+        tool.uninstallPackages({}, false);
+        QCOMPARE(sudoCalls, 0);
+    }
+    CommandUtil::setSudoInterceptor({});
 }
 
 // ── PackageToolLinux::removeOrphanPackages ────────────────────────────────────
@@ -392,6 +507,18 @@ void TestPackageToolUninstall::macSudo_safelyHandlesShellInjectionAttempt()
     const QString s = CommandUtil::buildMacOsSudoShellCommand(
         "apt-get", {"remove", "pkg; rm -rf /"});
     QCOMPARE(s, QStringLiteral("apt-get 'remove' 'pkg; rm -rf /'"));
+}
+
+void TestPackageToolUninstall::macSudo_stdinFileRedirect()
+{
+    // SSO-29430: osascript drops stdin, so data is fed via `< file`.
+    const QString s = CommandUtil::buildMacOsSudoShellCommand(
+        "sh", {"-c", "tee /etc/hosts >/dev/null"}, "/var/folders/ab/T/nexis.XYZ");
+    QCOMPARE(s, QStringLiteral(
+        "sh '-c' 'tee /etc/hosts >/dev/null' < '/var/folders/ab/T/nexis.XYZ'"));
+    // No stdin file => command unchanged.
+    QCOMPARE(CommandUtil::buildMacOsSudoShellCommand("ls", {"-l"}),
+             QStringLiteral("ls '-l'"));
 }
 
 QTEST_MAIN(TestPackageToolUninstall)

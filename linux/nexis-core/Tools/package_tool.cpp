@@ -121,6 +121,11 @@ QStringList PackageToolLinux::getSnapPackages()
 
 bool PackageToolLinux::uninstallSnapPackages(const QStringList &packages)
 {
+    // SSO-29427: an empty list must never reach pkexec — `snap remove` with
+    // no names still elevates and prompts for the admin password.
+    if (packages.isEmpty())
+        return true;
+
     QStringList args = packages;
     args.insert(0, "remove");
     qDebug() << args;
@@ -231,6 +236,9 @@ QList<Package> PackageToolLinux::getDpkgPackages()
 
 bool PackageToolLinux::dpkgRemovePackages(QStringList packages, bool purge)
 {
+    if (packages.isEmpty())
+        return true;   // SSO-29427: never elevate for nothing
+
     packages.insert(0, purge ? "purge" : "remove");
     packages.insert(1, "-y");
     return runSudoCommand("apt-get", packages);
@@ -270,6 +278,9 @@ QList<Package> PackageToolLinux::getRpmPackages()
 
 bool PackageToolLinux::dnfRemovePackages(QStringList packages)
 {
+    if (packages.isEmpty())
+        return true;   // SSO-29427: never elevate for nothing
+
     packages.insert(0, "remove");
     packages.insert(1, "-y");
     return runSudoCommand("dnf", packages);
@@ -277,6 +288,9 @@ bool PackageToolLinux::dnfRemovePackages(QStringList packages)
 
 bool PackageToolLinux::yumRemovePackages(QStringList packages)
 {
+    if (packages.isEmpty())
+        return true;   // SSO-29427: never elevate for nothing
+
     packages.insert(0, "remove");
     packages.insert(1, "-y");
     return runSudoCommand("yum", packages);
@@ -335,6 +349,9 @@ QList<Package> PackageToolLinux::getPacmanPackages()
 
 bool PackageToolLinux::pacmanRemovePackages(QStringList packages)
 {
+    if (packages.isEmpty())
+        return true;   // SSO-29427: never elevate for nothing
+
     packages.push_back("--noconfirm");
     packages.push_back("-R");
     return runSudoCommand("pacman", packages);
@@ -467,6 +484,61 @@ bool PackageToolLinux::removeStaleSnapRevisions(const QList<StaleSnapRevision> &
     if (!ok)
         qCritical() << "Failed to remove one or more stale snap revisions";
     return ok;
+}
+
+bool PackageToolLinux::uninstallSystemAndSnapPackages(const QStringList &packages,
+                                                      bool purge,
+                                                      const QStringList &snaps)
+{
+    // SSO-29427: zero or one elevated call for the whole selection. A lone
+    // list takes the normal single-command path (which itself skips an empty
+    // list); only a mixed deb+snap selection needs the combined script.
+    if (packages.isEmpty() || snaps.isEmpty()) {
+        bool ok = true;
+        if (!packages.isEmpty())
+            uninstallPackages(packages, purge);
+        if (!snaps.isEmpty())
+            ok = uninstallSnapPackages(snaps);
+        return ok;
+    }
+
+    QStringList sysArgv;
+    switch (currentPackageTool) {
+    case APT:
+    case APT_RPM:
+        sysArgv = {"apt-get", purge ? "purge" : "remove", "-y"};
+        break;
+    case YUM:
+        sysArgv = {"yum", "remove", "-y"};
+        break;
+    case DNF:
+        sysArgv = {"dnf", "remove", "-y"};
+        break;
+    case PACMAN:
+        // Same argv shape as pacmanRemovePackages(): names, then flags.
+        sysArgv = {"pacman"};
+        break;
+    default:
+        // No system package manager: only the snap half can run.
+        return uninstallSnapPackages(snaps);
+    }
+
+    QStringList sysLine;
+    for (const QString &a : sysArgv)
+        sysLine << shellQuoteSingle(a);
+    for (const QString &name : packages)
+        sysLine << shellQuoteSingle(name);
+    if (currentPackageTool == PACMAN)
+        sysLine << shellQuoteSingle("--noconfirm") << shellQuoteSingle("-R");
+
+    QStringList snapLine = {shellQuoteSingle("snap"), shellQuoteSingle("remove")};
+    for (const QString &name : snaps)
+        snapLine << shellQuoteSingle(name);
+
+    // Both removals always run; the exit code reports any failure.
+    const QString script = QStringLiteral("rc=0 ; %1 || rc=1 ; %2 || rc=1 ; exit $rc")
+                               .arg(sysLine.join(' '), snapLine.join(' '));
+    return runSudoCommand("sh", {"-c", script});
 }
 
 /**********
