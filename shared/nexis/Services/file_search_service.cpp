@@ -5,6 +5,8 @@
 
 #include <Utils/command_util.h>
 
+#include "Managers/cleaner_service.h"
+
 #ifdef Q_OS_MACOS
 #include "file_search_tool_macos.h"
 #else
@@ -100,6 +102,86 @@ void FileSearchService::deleteFile(const QString &filePath, const QString &curre
             : CommandUtil::execWithStatus("rm", {"-rf", filePath}, kFileOpTimeoutMs);
 
         emit fileOperationFinished(FileOperation::Delete, filePath, !result.ok(), result.error);
+    });
+}
+
+QStringList FileSearchService::buildElevatedMoveArgs(const QStringList &srcDestPairs)
+{
+    // Positional parameters ($1 = src, $2 = dest, shifted two at a time).
+    // `|| rc=1` keeps going past a failing path so one bad file does not
+    // strand the rest of the selection; the caller checks each source.
+    QStringList args;
+    args << QStringLiteral("-c")
+         << QStringLiteral("rc=0 ; while [ $# -ge 2 ] ; do mv -- \"$1\" \"$2\" || rc=1 ; shift 2 ; done ; exit $rc")
+         << QStringLiteral("sh");
+    args.append(srcDestPairs);
+    return args;
+}
+
+namespace {
+// A path is "gone" when neither the entry nor a (possibly dangling) symlink
+// at that location remains.
+bool pathGone(const QString &path)
+{
+    const QFileInfo fi(path);
+    return !fi.exists() && !fi.isSymLink();
+}
+} // namespace
+
+void FileSearchService::deleteFiles(const QStringList &filePaths, const QString &currentUser)
+{
+    QStringList rootPaths;
+    for (const QString &path : filePaths) {
+        if (QFileInfo(path).owner() != currentUser)
+            rootPaths << path;
+        else
+            deleteFile(path, currentUser);
+    }
+    if (rootPaths.isEmpty())
+        return;
+
+    (void)QtConcurrent::run([this, rootPaths]() {
+        // One elevated call for the whole not-owned set, via the same quoted
+        // entry point the System Cleaner batches through (SSO-29426).
+        const ExecResult result = CommandUtil::sudoExecWithStatus(
+            "sh", CleanerService::buildElevatedBatchArgs(rootPaths, {}));
+        for (const QString &path : rootPaths) {
+            // Per-file verdict from the filesystem: rm -rf continues past a
+            // failing path, and a cancelled prompt leaves every path in place.
+            const bool hadError = !pathGone(path);
+            emit fileOperationFinished(FileOperation::Delete, path, hadError,
+                                       hadError ? result.error : QString());
+        }
+    });
+}
+
+void FileSearchService::moveToTrashBatch(const QStringList &filePaths, const QString &currentUser)
+{
+    QStringList rootPaths;
+    for (const QString &path : filePaths) {
+        if (QFileInfo(path).owner() != currentUser)
+            rootPaths << path;
+        else
+            moveToTrash(path, QFileInfo(path).fileName(), currentUser);
+    }
+    if (rootPaths.isEmpty())
+        return;
+
+    QStringList pairs;
+    for (const QString &path : rootPaths) {
+        const QStringList args = mTool->buildMoveToTrashArgs(path, true);
+        pairs << args.value(0) << args.value(1);
+    }
+
+    (void)QtConcurrent::run([this, rootPaths, pairs]() {
+        const ExecResult result = CommandUtil::sudoExecWithStatus("sh", buildElevatedMoveArgs(pairs));
+        for (const QString &path : rootPaths) {
+            const bool hadError = !pathGone(path);
+            if (!hadError)
+                mTool->writeTrashMetadata(path, QFileInfo(path).fileName());
+            emit fileOperationFinished(FileOperation::MoveToTrash, path, hadError,
+                                       hadError ? result.error : QString());
+        }
     });
 }
 

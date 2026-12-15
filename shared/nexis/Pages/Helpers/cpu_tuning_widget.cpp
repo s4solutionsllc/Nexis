@@ -43,20 +43,28 @@ void CpuTuningWidget::applyPersistedSettings()
         if (!s.available || s.cores.isEmpty())
             return;
 
+        // SSO-29427: compose every differing setting into ONE elevated call.
+        CpuTuning::ApplyRequest req;
         const auto &first = s.cores.first();
         const quint64 wantedMin = static_cast<quint64>(sm->getCpuTuningMinFreqKHz());
         const quint64 wantedMax = static_cast<quint64>(sm->getCpuTuningMaxFreqKHz());
         if (wantedMin > 0 && wantedMax > 0
             && (wantedMin != first.scalingMinKHz || wantedMax != first.scalingMaxKHz)) {
-            CpuTuning::writeFreqRange(wantedMin, wantedMax);
+            req.setFreqRange = true;
+            req.minKHz = wantedMin;
+            req.maxKHz = wantedMax;
         }
 
         const bool wantedTurbo = sm->getCpuTuningTurboOn();
         if (s.turbo != CpuTuning::Turbo::Unsupported) {
             const bool have = (s.turbo == CpuTuning::Turbo::On);
-            if (have != wantedTurbo)
-                CpuTuning::writeTurbo(wantedTurbo);
+            if (have != wantedTurbo) {
+                req.setTurbo = true;
+                req.turboOn = wantedTurbo;
+            }
         }
+
+        CpuTuning::applyAll(req);   // no-op (no prompt) when nothing differs
     });
 }
 
@@ -396,20 +404,16 @@ void CpuTuningWidget::onApplyClicked()
 
     QThreadPool::globalInstance()->start(
         [this, minKHz, maxKHz, wholeGov, turboWanted, turboSupported, perCore, persist]() {
-        bool ok = true;
-
-        // Governor (whole-CPU) first so per-core overrides on top make sense.
-        if (!wholeGov.isEmpty())
-            ok = CpuTuning::writeGovernor(-1, wholeGov) && ok;
-
-        if (ok && !perCore.isEmpty())
-            ok = CpuTuning::writePerCoreGovernors(perCore) && ok;
-
-        if (ok)
-            ok = CpuTuning::writeFreqRange(minKHz, maxKHz) && ok;
-
-        if (ok && turboSupported)
-            ok = CpuTuning::writeTurbo(turboWanted) && ok;
+        // SSO-29427: one elevated call for the whole Apply.
+        CpuTuning::ApplyRequest req;
+        req.wholeGovernor = wholeGov;
+        req.perCoreGovernors = perCore;
+        req.setFreqRange = true;
+        req.minKHz = minKHz;
+        req.maxKHz = maxKHz;
+        req.setTurbo = turboSupported;
+        req.turboOn = turboWanted;
+        bool ok = CpuTuning::applyAll(req);
 
         if (ok && persist) {
             SettingManager *sm = SettingManager::ins();

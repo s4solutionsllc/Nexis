@@ -17,6 +17,8 @@ public:
 
     QStringList getSnapPackages() override;
     bool uninstallSnapPackages(const QStringList &packages) override;
+    bool uninstallSystemAndSnapPackages(const QStringList &packages, bool purge,
+                                        const QStringList &snaps) override;
 
     // SSO-15385: enumerate/uninstall installed Flatpak apps (distinct from
     // getUnusedFlatpakRuntimes(), which cleans up unreferenced runtimes).

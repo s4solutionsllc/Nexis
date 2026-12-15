@@ -50,6 +50,28 @@ NEXISCORESHARED_EXPORT bool writeGovernor(int cpuIndex, const QString &governor)
 // list keyed by online-cpuN order matching Snapshot::cores.
 NEXISCORESHARED_EXPORT bool writePerCoreGovernors(const QList<QPair<int, QString>> &perCore);
 
+// SSO-29427: everything one Apply (or the launch restore) wants written.
+// Composed into a single `sh -c` and a single elevated call, so the user is
+// asked for the admin password once per action, not once per setting.
+struct NEXISCORESHARED_EXPORT ApplyRequest {
+    QString wholeGovernor;                          // empty: leave alone
+    QList<QPair<int, QString>> perCoreGovernors;    // empty: leave alone
+    bool setFreqRange = false;
+    quint64 minKHz = 0;
+    quint64 maxKHz = 0;
+    bool setTurbo = false;
+    bool turboOn = false;
+};
+
+// Validates `req` and composes the root script ("" when there is nothing to
+// write). Returns false — and elevates nothing — on invalid input (governor
+// outside [a-zA-Z_], min == 0 / max == 0 / min > max, no turbo knob, ...).
+NEXISCORESHARED_EXPORT bool buildApplyScript(const ApplyRequest &req, QString *script);
+
+// buildApplyScript() + at most one sudoExecWithStatus. True when the script
+// ran clean or there was nothing to do.
+NEXISCORESHARED_EXPORT bool applyAll(const ApplyRequest &req);
+
 } // namespace CpuTuning
 
 #endif // CPU_TUNING_H
