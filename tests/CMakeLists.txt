@@ -1007,6 +1007,18 @@ add_nexis_test(NAME FileSearchServiceTests
     nexis-gui Qt6::Widgets Qt6::Concurrent
 )
 
+# SSO-29427: Search batch delete / move-to-trash asks for the admin password
+# once. Counts elevated calls through CommandUtil::setSudoInterceptor.
+add_nexis_test(NAME SingleElevationSearchTests
+  SOURCES
+    managers/test_single_elevation_search.cpp
+  INCLUDES
+    "${GUI_SHARED_DIR}"
+    "${GUI_SHARED_DIR}/Services"
+  LIBS
+    nexis-gui Qt6::Widgets Qt6::Concurrent
+)
+
 # SSO-23861: DiskMapPage's trash confirm/cancel wiring, driven the same
 # way TreemapView's context menu does (invoke the private onTrashRequested()
 # slot via the meta-object system) against a real QMessageBox and a real

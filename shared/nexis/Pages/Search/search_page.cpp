@@ -400,14 +400,12 @@ void SearchPage::on_tableFoundResults_customContextMenuRequested(const QPoint &p
                 selectionModel->clearSelection();
                 ui->lblErrorMsg->hide();
 
-                for (const QString &filePath : pendingPaths) {
-                    const QString fileName = QFileInfo(filePath).fileName();
-                    if (moveToTrash) {
-                        mSearchService->moveToTrash(filePath, fileName, currentUser);
-                    } else {
-                        mSearchService->deleteFile(filePath, currentUser);
-                    }
-                }
+                // SSO-29427: one batched call so a selection of files you do
+                // not own asks for the admin password once, not once per file.
+                if (moveToTrash)
+                    mSearchService->moveToTrashBatch(pendingPaths, currentUser);
+                else
+                    mSearchService->deleteFiles(pendingPaths, currentUser);
             }
         }
     }

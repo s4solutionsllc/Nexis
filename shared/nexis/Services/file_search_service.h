@@ -25,6 +25,21 @@ public:
     void moveToTrash(const QString &filePath, const QString &fileName, const QString &currentUser);
     void deleteFile(const QString &filePath, const QString &currentUser);
 
+    // SSO-29427: batch variants used by the Search page for a multi-row
+    // selection. Paths owned by `currentUser` run unprivileged exactly as the
+    // single-file calls do; every path owned by someone else is handed to ONE
+    // elevated invocation (one pkexec / osascript prompt for the whole
+    // selection) instead of one per file. A fileOperationFinished is still
+    // emitted per path so the page's result handling is unchanged.
+    void moveToTrashBatch(const QStringList &filePaths, const QString &currentUser);
+    void deleteFiles(const QStringList &filePaths, const QString &currentUser);
+
+    // SSO-29427: argv for the single elevated `sh` that moves `srcDestPairs`
+    // ([src0, dest0, src1, dest1, ...]) with `mv`. Paths ride as positional
+    // parameters, never inside the script text, and `--` ends option parsing,
+    // so a hostile file name is never parsed by the shell. Public for tests.
+    static QStringList buildElevatedMoveArgs(const QStringList &srcDestPairs);
+
     QString trashPath() const;
 
 signals:
