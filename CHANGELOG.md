@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.16.2] - 2026-12-15
+
+### Fixed
+- System Checkup (and the System Cleaner) now ask for the administrator password once per clean run instead of once per root-owned item. Root-owned files and stale snap revisions are removed in a single elevated step, and the tray "Clean Now" / scheduled clean elevate once per run rather than once per category. System Checkup also removes stale snap revisions with `snap remove` rather than deleting the `.snap` file.
+- Uninstaller, CPU Tuning, Hosts and Search ask for the admin password once per click instead of several times. Uninstall no longer prompts for an empty snap or system-package list, and a mixed deb + snap selection is one prompt. CPU Tuning Apply and the launch restore write every setting in one go. Saving /etc/hosts backs up and writes in a single prompt. Search delete / move to trash of several root-owned files is one prompt.
+
+  On macOS, saving the hosts file (Tools → Hosts) in versions up to and including 2.16.1 could leave `/etc/hosts` empty, because `osascript` drops the content piped to it; a second Save then overwrote `/etc/hosts.nexis-backup` with the empty file. Elevated commands now receive their input from a private temporary file, so Save writes the content you edited. If you saved hosts on macOS with an earlier version and lost entries, restore from `/etc/hosts.nexis-backup` only if you have not saved twice since; otherwise re-add your entries.
+
 ## [2.16.1] - 2026-12-10
 
 ### Changed
