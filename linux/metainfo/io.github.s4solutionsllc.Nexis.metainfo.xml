@@ -74,6 +74,11 @@
   </screenshots>
 
   <releases>
+    <release version="2.16.2" date="2026-12-15">
+      <description>
+        <p>One administrator prompt per action in System Checkup, Search, Uninstaller, CPU Tuning and Hosts; fixes an empty /etc/hosts after saving on macOS.</p>
+      </description>
+    </release>
     <release version="2.16.1" date="2026-12-10">
       <description>
         <p>Mini Monitor rows are now ordered CPU, GPU, MEM, DSK.</p>
