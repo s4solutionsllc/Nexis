@@ -275,8 +275,11 @@ void HostManage::on_btnSaveChanges_clicked()
     if (reply != QMessageBox::Save)
         return;
 
-    // Create backup (best-effort — warn but don't block on failure)
-    if (!mHostService->createBackup()) {
+    // SSO-29427: backup and write share ONE elevated call (one password
+    // prompt). The backup stays best-effort: if it fails nothing was written,
+    // and the user is asked whether to save anyway.
+    HostService::SaveOutcome outcome = mHostService->saveHostFileWithBackup(mHostFileContent);
+    if (outcome == HostService::SaveOutcome::BackupFailed) {
         QMessageBox::StandardButton proceed = QMessageBox::warning(
             this, tr("Backup Failed"),
             tr("Could not create backup of /etc/hosts.\n\n"
@@ -285,10 +288,12 @@ void HostManage::on_btnSaveChanges_clicked()
             QMessageBox::No);
         if (proceed != QMessageBox::Yes)
             return;
+        outcome = mHostService->saveHostFile(mHostFileContent)
+                      ? HostService::SaveOutcome::Saved
+                      : HostService::SaveOutcome::Failed;
     }
 
-    // Write via the host service
-    if (mHostService->saveHostFile(mHostFileContent)) {
+    if (outcome == HostService::SaveOutcome::Saved) {
         mOriginalHostFileContent = mHostFileContent;
         ui->lblChangesMsg->setText(tr("Changes saved successfully."));
     } else {

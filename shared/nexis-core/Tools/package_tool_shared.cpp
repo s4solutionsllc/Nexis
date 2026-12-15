@@ -23,6 +23,14 @@ bool PackageTool::runSudoCommand(const QString &cmd, const QStringList &args)
     return true;
 }
 
+bool PackageTool::uninstallSystemAndSnapPackages(const QStringList &packages, bool purge,
+                                                 const QStringList &snaps)
+{
+    if (!packages.isEmpty())
+        uninstallPackages(packages, purge);
+    return snaps.isEmpty() ? true : uninstallSnapPackages(snaps);
+}
+
 QString PackageTool::runCommand(const QString &cmd,
                                 const QStringList &args,
                                 int timeoutMs)

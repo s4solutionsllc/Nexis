@@ -2,6 +2,7 @@
 #define COMMAND_UTIL_H
 
 #include <QFuture>
+#include <functional>
 #include <QStringList>
 
 #include "nexis-core_global.h"
@@ -58,6 +59,22 @@ public:
     static QString exec(const QString &cmd, QStringList args = QStringList(), QByteArray data = QByteArray(), int timeoutMs = 30000);
 
     static bool isExecutable(const QString &cmd);
+
+    // SSO-29427 test seam: observe (and optionally replace) every elevated
+    // invocation. The interceptor runs at the top of sudoExecWithStatus on
+    // both platforms; when it returns true its `out` is the result and
+    // nothing is executed. Tests use it to count password prompts — one
+    // sudoExecWithStatus call == one pkexec/osascript prompt — without
+    // popping a dialog or touching /etc. Pass an empty function to clear.
+    // Never set in production code.
+    using SudoInterceptor = std::function<bool(const QString &cmd,
+                                               const QStringList &args,
+                                               const QByteArray &data,
+                                               ExecResult &out)>;
+    static void setSudoInterceptor(SudoInterceptor interceptor);
+    // Used by the platform sudoExecWithStatus implementations.
+    static bool interceptSudo(const QString &cmd, const QStringList &args,
+                              const QByteArray &data, ExecResult &out);
 
     // WI-33: builds the shell command string that the macOS `sudoExec`
     // implementation wraps into `osascript -e 'do shell script "..." with

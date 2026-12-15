@@ -34,6 +34,8 @@ public:
 
     void uninstallPackages(const QStringList &packages, bool purge = false);
     bool uninstallSnapPackages(const QStringList packages);
+    bool uninstallSystemAndSnapPackages(const QStringList &packages, bool purge,
+                                        const QStringList &snaps);
     bool uninstallFlatpakPackages(const QStringList packages);
     QStringList dryRunRemovePackages(const QStringList &packages);
 

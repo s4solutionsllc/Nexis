@@ -74,6 +74,18 @@ void PackageService::uninstallFlatpakPackages(const QStringList &packages)
     });
 }
 
+void PackageService::uninstallSelection(const QStringList &packages, bool purge,
+                                        const QStringList &snaps, const QStringList &flatpaks)
+{
+    QThreadPool::globalInstance()->start([this, packages, purge, snaps, flatpaks]() {
+        emit mSignalMapper->sigUninstallStarted();
+        mToolManager->uninstallSystemAndSnapPackages(packages, purge, snaps);
+        if (!flatpaks.isEmpty())
+            mToolManager->uninstallFlatpakPackages(flatpaks);
+        emit mSignalMapper->sigUninstallFinished();
+    });
+}
+
 void PackageService::trashApps(const QStringList &appPaths)
 {
     QThreadPool::globalInstance()->start([this, appPaths]() {

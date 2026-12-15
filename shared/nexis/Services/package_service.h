@@ -26,6 +26,11 @@ public:
     void uninstallPackages(const QStringList &packages, bool purge);
     void uninstallSnapPackages(const QStringList &packages);
     void uninstallFlatpakPackages(const QStringList &packages);
+    // SSO-29427: one Uninstall click. Runs the system, snap and Flatpak
+    // removals back to back on ONE worker (never concurrently) and emits a
+    // single started/finished pair; system + snap share one elevation.
+    void uninstallSelection(const QStringList &packages, bool purge,
+                            const QStringList &snaps, const QStringList &flatpaks);
     void trashApps(const QStringList &appPaths);
     // SSO-15385: move leftover files to the platform Trash (Linux:
     // freedesktop.org Trash; macOS: NSFileManager trashItemAtURL).

@@ -99,6 +99,12 @@ bool ToolManager::uninstallSnapPackages(const QStringList packages)
     return mPackageTool->uninstallSnapPackages(packages);
 }
 
+bool ToolManager::uninstallSystemAndSnapPackages(const QStringList &packages, bool purge,
+                                                 const QStringList &snaps)
+{
+    return mPackageTool->uninstallSystemAndSnapPackages(packages, purge, snaps);
+}
+
 QStringList ToolManager::getFlatpakPackages() const
 {
     return mPackageTool->getFlatpakPackages();

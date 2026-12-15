@@ -146,6 +146,28 @@ QString CommandUtil::shellQuoteSingle(const QString &value)
     return "'" + escaped + "'";
 }
 
+namespace {
+QMutex &sudoInterceptorMutex() { static QMutex m; return m; }
+CommandUtil::SudoInterceptor &sudoInterceptor() { static CommandUtil::SudoInterceptor i; return i; }
+} // namespace
+
+void CommandUtil::setSudoInterceptor(SudoInterceptor interceptor)
+{
+    QMutexLocker lock(&sudoInterceptorMutex());
+    sudoInterceptor() = std::move(interceptor);
+}
+
+bool CommandUtil::interceptSudo(const QString &cmd, const QStringList &args,
+                                const QByteArray &data, ExecResult &out)
+{
+    SudoInterceptor copy;
+    {
+        QMutexLocker lock(&sudoInterceptorMutex());
+        copy = sudoInterceptor();
+    }
+    return copy && copy(cmd, args, data, out);
+}
+
 bool CommandUtil::isExecutable(const QString &cmd)
 {
     // FR-109: cache the PATH walk. update_info.cpp and package_tool.cpp call

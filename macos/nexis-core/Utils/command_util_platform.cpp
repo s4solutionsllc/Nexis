@@ -4,6 +4,11 @@
 
 ExecResult CommandUtil::sudoExecWithStatus(const QString &cmd, QStringList args, QByteArray data, int timeoutMs)
 {
+    // SSO-29427: test interceptor (counts prompts, never elevates).
+    ExecResult intercepted;
+    if (CommandUtil::interceptSudo(cmd, args, data, intercepted))
+        return intercepted;
+
     // SSO-3367 testing seam: route the call straight through execWithStatus so
     // unit tests can exercise sudoExec error reporting without osascript
     // asking the user for admin credentials. Production code must never set

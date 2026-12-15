@@ -103,96 +103,155 @@ Snapshot readSnapshot()
     return s;
 }
 
-bool writeFreqRange(quint64 minKHz, quint64 maxKHz)
+namespace {
+
+// Each builder returns one shell stanza, or a null QString when the input is
+// invalid (so the caller refuses the whole script rather than eliding it).
+// All values are validated here because the result runs as root via `sh -c`.
+
+QString freqRangeStanza(quint64 minKHz, quint64 maxKHz)
 {
     if (minKHz == 0 || maxKHz == 0 || minKHz > maxKHz)
-        return false;
+        return QString();
 
     // Kernel enforces min <= max atomically per-file. If we lower max below
     // current min we have to write min first, else we'd get EINVAL. Write
     // min first unconditionally — harmless otherwise.
-    const QString cmd = QStringLiteral(
+    return QStringLiteral(
         "echo %1 | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_min_freq >/dev/null "
         "&& echo %2 | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_max_freq >/dev/null")
         .arg(minKHz).arg(maxKHz);
-
-    // FR-117 (SSO-3367/SSO-3471): sudoExecWithStatus's exit code is now
-    // authoritative for the pkexec write, replacing the sysfs read-back.
-    const ExecResult result = CommandUtil::sudoExecWithStatus("sh", {"-c", cmd});
-    if (!result.ok())
-        qWarning() << "cpu_tuning: failed to write freq range" << minKHz << "-" << maxKHz << ":" << result.error;
-    return result.ok();
 }
 
-bool writeTurbo(bool on)
+QString turboStanza(bool on)
 {
-    if (QFileInfo::exists(kPstateNoTurbo)) {
-        const int wanted = on ? 0 : 1;
-        const ExecResult result = CommandUtil::sudoExecWithStatus("sh", {"-c",
-            QStringLiteral("echo %1 > %2").arg(wanted).arg(kPstateNoTurbo)});
-        if (!result.ok())
-            qWarning() << "cpu_tuning: failed to write turbo (intel_pstate) state" << wanted << ":" << result.error;
-        return result.ok();
-    }
-    if (QFileInfo::exists(kCpufreqBoost)) {
-        const int wanted = on ? 1 : 0;
-        const ExecResult result = CommandUtil::sudoExecWithStatus("sh", {"-c",
-            QStringLiteral("echo %1 > %2").arg(wanted).arg(kCpufreqBoost)});
-        if (!result.ok())
-            qWarning() << "cpu_tuning: failed to write turbo (cpufreq boost) state" << wanted << ":" << result.error;
-        return result.ok();
-    }
-    return false;
+    if (QFileInfo::exists(kPstateNoTurbo))
+        return QStringLiteral("echo %1 > %2").arg(on ? 0 : 1).arg(kPstateNoTurbo);
+    if (QFileInfo::exists(kCpufreqBoost))
+        return QStringLiteral("echo %1 > %2").arg(on ? 1 : 0).arg(kCpufreqBoost);
+    return QString();
 }
 
-bool writeGovernor(int cpuIndex, const QString &governor)
+bool validGovernor(const QString &governor)
 {
-    if (governor.isEmpty() || governor.contains(QRegularExpression("[^a-zA-Z_]")))
-        return false;   // defensive — these go through sh -c
-
-    if (cpuIndex < 0) {
-        const QString cmd = QStringLiteral(
-            "echo %1 | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null")
-            .arg(governor);
-        const ExecResult result = CommandUtil::sudoExecWithStatus("sh", {"-c", cmd});
-        if (!result.ok())
-            qWarning() << "cpu_tuning: failed to write governor" << governor << "(all cores):" << result.error;
-        return result.ok();
-    }
-
-    const QString cmd = QStringLiteral("echo %1 > %2")
-        .arg(governor).arg(cpuPath(cpuIndex, "scaling_governor"));
-    const ExecResult result = CommandUtil::sudoExecWithStatus("sh", {"-c", cmd});
-    if (!result.ok())
-        qWarning() << "cpu_tuning: failed to write governor" << governor << "for cpu" << cpuIndex << ":" << result.error;
-    return result.ok();
+    return !governor.isEmpty() && !governor.contains(QRegularExpression("[^a-zA-Z_]"));
 }
 
-bool writePerCoreGovernors(const QList<QPair<int, QString>> &perCore)
+QString wholeGovernorStanza(const QString &governor)
+{
+    if (!validGovernor(governor))
+        return QString();   // defensive — these go through sh -c
+    return QStringLiteral(
+        "echo %1 | tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null")
+        .arg(governor);
+}
+
+QString perCoreGovernorStanza(const QList<QPair<int, QString>> &perCore)
 {
     if (perCore.isEmpty())
-        return false;
+        return QString();
 
     // Validate all inputs before composing the shell command — refuse
     // anything that could be mistaken for an injection.
     QStringList stanzas;
     stanzas.reserve(perCore.size());
     for (const auto &pair : perCore) {
-        const int idx = pair.first;
-        const QString gov = pair.second;
-        if (idx < 0)
-            return false;
-        if (gov.isEmpty() || gov.contains(QRegularExpression("[^a-zA-Z_]")))
-            return false;
+        if (pair.first < 0 || !validGovernor(pair.second))
+            return QString();
         stanzas << QStringLiteral("echo %1 > %2")
-            .arg(gov).arg(cpuPath(idx, "scaling_governor"));
+            .arg(pair.second).arg(cpuPath(pair.first, "scaling_governor"));
     }
+    return stanzas.join(" && ");
+}
 
-    const QString cmd = stanzas.join(" && ");
-    const ExecResult result = CommandUtil::sudoExecWithStatus("sh", {"-c", cmd});
+// FR-117 (SSO-3367/SSO-3471): sudoExecWithStatus's exit code is authoritative
+// for the pkexec write, replacing the sysfs read-back.
+bool runScript(const QString &script, const char *what)
+{
+    const ExecResult result = CommandUtil::sudoExecWithStatus("sh", {"-c", script});
     if (!result.ok())
-        qWarning() << "cpu_tuning: failed to write per-core governors:" << result.error;
+        qWarning() << "cpu_tuning: failed to write" << what << ":" << result.error;
     return result.ok();
+}
+
+} // namespace
+
+bool buildApplyScript(const ApplyRequest &req, QString *script)
+{
+    // Order matters: whole-CPU governor first so per-core overrides on top
+    // make sense; frequency min is written before max (see freqRangeStanza);
+    // turbo last. Joined with && so the first failing write stops the rest
+    // and the exit status reports it — same as the old sequential calls.
+    QStringList stanzas;
+    if (!req.wholeGovernor.isEmpty()) {
+        const QString s = wholeGovernorStanza(req.wholeGovernor);
+        if (s.isNull()) return false;
+        stanzas << s;
+    }
+    if (!req.perCoreGovernors.isEmpty()) {
+        const QString s = perCoreGovernorStanza(req.perCoreGovernors);
+        if (s.isNull()) return false;
+        stanzas << s;
+    }
+    if (req.setFreqRange) {
+        const QString s = freqRangeStanza(req.minKHz, req.maxKHz);
+        if (s.isNull()) return false;
+        stanzas << s;
+    }
+    if (req.setTurbo) {
+        const QString s = turboStanza(req.turboOn);
+        if (s.isNull()) return false;
+        stanzas << s;
+    }
+    if (script)
+        *script = stanzas.join(" && ");
+    return true;
+}
+
+bool applyAll(const ApplyRequest &req)
+{
+    QString script;
+    if (!buildApplyScript(req, &script))
+        return false;
+    if (script.isEmpty())
+        return true;   // nothing to write — never elevate for nothing
+    // SSO-29427: ONE sh -c, ONE elevation, whatever the number of settings.
+    return runScript(script, "cpu tuning settings");
+}
+
+bool writeFreqRange(quint64 minKHz, quint64 maxKHz)
+{
+    ApplyRequest r;
+    r.setFreqRange = true; r.minKHz = minKHz; r.maxKHz = maxKHz;
+    return applyAll(r);
+}
+
+bool writeTurbo(bool on)
+{
+    ApplyRequest r;
+    r.setTurbo = true; r.turboOn = on;
+    return applyAll(r);
+}
+
+bool writeGovernor(int cpuIndex, const QString &governor)
+{
+    if (cpuIndex < 0) {
+        ApplyRequest r;
+        r.wholeGovernor = governor;
+        return !governor.isEmpty() && applyAll(r);
+    }
+    ApplyRequest r;
+    r.perCoreGovernors = {qMakePair(cpuIndex, governor)};
+    return applyAll(r);
+}
+
+bool writePerCoreGovernors(const QList<QPair<int, QString>> &perCore)
+{
+    if (perCore.isEmpty())
+        return false;
+    ApplyRequest r;
+    r.perCoreGovernors = perCore;
+    return applyAll(r);
 }
 
 } // namespace CpuTuning
