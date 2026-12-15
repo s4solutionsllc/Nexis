@@ -1,1 +1,0 @@
-macOS: Tools > Hosts > Save no longer risks emptying `/etc/hosts` — admin-elevated commands that take input now receive it through a private temp file, because `osascript` does not pass stdin through (SSO-29430).
