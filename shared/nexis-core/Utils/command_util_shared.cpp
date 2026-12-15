@@ -121,7 +121,8 @@ QFuture<ExecResult> CommandUtil::execAsync(const QString &cmd, QStringList args,
 }
 
 QString CommandUtil::buildMacOsSudoShellCommand(const QString &cmd,
-                                                 const QStringList &args)
+                                                 const QStringList &args,
+                                                 const QString &stdinFile)
 {
     // Build the bare shell command first, single-quoting each argument to
     // neutralise spaces and shell metacharacters. Embedded single quotes are
@@ -132,6 +133,9 @@ QString CommandUtil::buildMacOsSudoShellCommand(const QString &cmd,
         escaped.replace("'", "'\\''");
         shellCmd += " '" + escaped + "'";
     }
+    // SSO-29430: osascript drops stdin, so feed the data via a file redirect.
+    if (!stdinFile.isEmpty())
+        shellCmd += " < " + shellQuoteSingle(stdinFile);
     // Then escape backslashes and double-quotes so the result is safe to drop
     // into an AppleScript double-quoted string literal (`do shell script "…"`).
     shellCmd.replace("\\", "\\\\");

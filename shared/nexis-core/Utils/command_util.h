@@ -82,8 +82,14 @@ public:
     // embedded single quotes by the standard `'\''` close-reopen trick, and
     // then escapes backslashes and double-quotes so the result is safe to
     // embed in the AppleScript string literal. Exposed for fixture tests.
+    //
+    // SSO-29430: `osascript ... do shell script` does NOT forward its own
+    // stdin to the shell command (the command reads EOF). When `stdinFile` is
+    // non-empty the command is suffixed with ` < '<stdinFile>'` so the
+    // elevated process reads that file instead.
     static QString buildMacOsSudoShellCommand(const QString &cmd,
-                                              const QStringList &args);
+                                              const QStringList &args,
+                                              const QString &stdinFile = QString());
 
     // SSO-29426: POSIX single-quote `value` so it is one inert shell word
     // (embedded `'` becomes `'\''`). Use for any value that must be spliced

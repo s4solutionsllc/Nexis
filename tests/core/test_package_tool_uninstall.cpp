@@ -127,6 +127,7 @@ private slots:
     void macSudo_escapesBackslashAndDoubleQuote();
     void macSudo_preservesPackageNamesWithDashes();
     void macSudo_safelyHandlesShellInjectionAttempt();
+    void macSudo_stdinFileRedirect();
 };
 
 // ── PackageToolLinux::uninstallPackages ───────────────────────────────────────
@@ -506,6 +507,18 @@ void TestPackageToolUninstall::macSudo_safelyHandlesShellInjectionAttempt()
     const QString s = CommandUtil::buildMacOsSudoShellCommand(
         "apt-get", {"remove", "pkg; rm -rf /"});
     QCOMPARE(s, QStringLiteral("apt-get 'remove' 'pkg; rm -rf /'"));
+}
+
+void TestPackageToolUninstall::macSudo_stdinFileRedirect()
+{
+    // SSO-29430: osascript drops stdin, so data is fed via `< file`.
+    const QString s = CommandUtil::buildMacOsSudoShellCommand(
+        "sh", {"-c", "tee /etc/hosts >/dev/null"}, "/var/folders/ab/T/nexis.XYZ");
+    QCOMPARE(s, QStringLiteral(
+        "sh '-c' 'tee /etc/hosts >/dev/null' < '/var/folders/ab/T/nexis.XYZ'"));
+    // No stdin file => command unchanged.
+    QCOMPARE(CommandUtil::buildMacOsSudoShellCommand("ls", {"-l"}),
+             QStringLiteral("ls '-l'"));
 }
 
 QTEST_MAIN(TestPackageToolUninstall)
