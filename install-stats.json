@@ -5537,40 +5537,40 @@
   {
     "date": "2026-12-16",
     "totals": {
-      "all": 10585,
+      "all": 10671,
       "byChannel": {
-        "deb-direct": 2530,
-        "appimage": 4679,
-        "dmg-direct": 636,
-        "brew": 286,
-        "apt": 1078,
-        "aur": 1376
+        "deb-direct": 2541,
+        "appimage": 4697,
+        "dmg-direct": 639,
+        "brew": 290,
+        "apt": 1093,
+        "aur": 1411
       }
     },
     "latestVersion": {
       "version": "2.16.2",
       "byChannel": {
-        "deb-direct": 5,
-        "appimage": 6,
-        "dmg-direct": 1,
-        "brew": 2,
-        "apt": 0,
-        "aur": 12
+        "deb-direct": 15,
+        "appimage": 24,
+        "dmg-direct": 3,
+        "brew": 6,
+        "apt": 13,
+        "aur": 47
       }
     },
     "aur": {
       "votes": 3,
-      "popularity": 0.162203
+      "popularity": 0.140703
     },
     "detail": {
       "appimageByArch": {
-        "x86_64": 4015,
-        "arm64": 664
+        "x86_64": 4030,
+        "arm64": 667
       },
       "aptBySeries": {
-        "resolute": 605,
+        "resolute": 618,
         "questing": 39,
-        "noble": 398,
+        "noble": 400,
         "jammy": 36
       }
     }
