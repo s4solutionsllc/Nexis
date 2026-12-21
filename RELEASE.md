@@ -201,7 +201,7 @@ Downstream-triggered (run on success of `Release`):
 
 - `homebrew.yml` — bumps the `s4solutionsllc/homebrew-nexis` Cask to the new DMG.
 - `aur.yml` — publishes the AUR `nexis` package via `KSXGitHub/github-actions-deploy-aur`.
-- `ppa.yml` — uploads source packages to the Launchpad PPA for `resolute` (SSO-3733 / FW-06 dropped `noble` + `jammy`; SSO-7305 added `resolute`; SSO-7306 dropped `plucky` after it reached end-of-life; SSO-23401 dropped `questing` after it reached end-of-life — Launchpad rejects uploads to obsolete series; see "Ubuntu 24.04 (Noble) dropped" below).
+- `ppa.yml` — uploads source packages to the Launchpad PPA for `resolute` and `stonking` (SSO-3733 / FW-06 dropped `noble` + `jammy`; SSO-7305 added `resolute`; SSO-29711 added `stonking` (26.10); SSO-7306 dropped `plucky` after it reached end-of-life; SSO-23401 dropped `questing` after it reached end-of-life — Launchpad rejects uploads to obsolete series; see "Ubuntu 24.04 (Noble) dropped" below).
 
 > **Action pins (WI-09 / SSO-3371).** Every `uses:` in `.github/workflows/` is
 > pinned to a full commit SHA with a trailing `# vX.Y.Z` comment — *never* a
@@ -221,7 +221,7 @@ Downstream-triggered (run on success of `Release`):
 - AppImage (any glibc-recent Linux, including Ubuntu 22.04/24.04, all Linux Mint versions, Debian 12+ and Devuan 5+)
 - macOS Apple Silicon (`arm64`) on macOS 14+ — **macOS Intel (`x86_64`) is sunset (SSO-3733 / FW-06)**, see below
 - AUR (Arch + derivatives)
-- Launchpad PPA (`resolute`; `plucky` and `questing` both dropped at EOL — see "Ubuntu 24.04 (Noble) dropped" below)
+- Launchpad PPA (`resolute`, `stonking`; `plucky` and `questing` both dropped at EOL — see "Ubuntu 24.04 (Noble) dropped" below)
 
 > **macOS Intel (`x86_64`) is formally sunset as of v2.6.0 (SSO-3733 / FW-06).** The CI matrix has produced **only** `Nexis-${VERSION}-macOS-arm64.dmg` since the macOS runner moved to `macos-14`; v2.6.0 codifies that as a supported-platform decision rather than an implicit CI artifact. macOS 26 ("Tahoe") is the last macOS to boot on Intel and Rosetta 2 is being phased out; macOS 27 ("Golden Gate") is Apple-silicon-only. No Intel runner will be added; no universal `.dmg` is planned. Intel users on macOS 26 can continue running prior `arm64` builds via Rosetta where supported, but `arm64`-only is the published target going forward.
 

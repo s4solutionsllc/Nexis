@@ -1,0 +1,1 @@
+Ubuntu 26.10 (Stonking): the Launchpad PPA now publishes a `stonking` series, so `add-apt-repository ppa:s4solutionsllc/nexis` and `apt update` no longer fail with "does not have a Release file" (SSO-29711, GH#630).
