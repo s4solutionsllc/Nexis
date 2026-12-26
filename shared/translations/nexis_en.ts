@@ -1668,7 +1668,7 @@ Type &lt;b&gt;RESET&lt;/b&gt; below to enable the repair button.</translation>
 <context>
     <name>CleanerService</name>
     <message>
-        <location filename="../nexis/Managers/cleaner_service.cpp" line="953"/>
+        <location filename="../nexis/Managers/cleaner_service.cpp" line="1019"/>
         <source>Restore point via %1 failed. The clean continued without one.</source>
         <translation type="unfinished">Restore point via %1 failed. The clean continued without one.</translation>
     </message>
@@ -1866,97 +1866,97 @@ Type &lt;b&gt;RESET&lt;/b&gt; below to enable the repair button.</translation>
 <context>
     <name>CpuTuningWidget</name>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="116"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="124"/>
         <source>CPU Tuning</source>
         <translation type="unfinished">CPU Tuning</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="129"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="137"/>
         <source>power-profiles-daemon is active — CPU tuning is managed by it. Stop the service to edit turbo / frequency directly.</source>
         <translation type="unfinished">power-profiles-daemon is active — CPU tuning is managed by it. Stop the service to edit turbo / frequency directly.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="144"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="152"/>
         <source>Turbo boost</source>
         <translation type="unfinished">Turbo boost</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="156"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="164"/>
         <source>Governor:</source>
         <translation type="unfinished">Governor:</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="164"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="172"/>
         <source>Min:</source>
         <translation type="unfinished">Min:</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="174"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="182"/>
         <source>Max:</source>
         <translation type="unfinished">Max:</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="194"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="202"/>
         <source>Show per-core governors</source>
         <translation type="unfinished">Show per-core governors</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="212"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="220"/>
         <source>Re-apply these settings when Nexis launches</source>
         <translation type="unfinished">Re-apply these settings when Nexis launches</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="228"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="236"/>
         <source>Apply</source>
         <translation type="unfinished">Apply</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="236"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="244"/>
         <source>Refresh</source>
         <translation type="unfinished">Refresh</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="241"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="249"/>
         <source>Loading…</source>
         <translation type="unfinished">Loading…</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="302"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="310"/>
         <source>cpufreq isn&apos;t exposed on this system. CPU tuning isn&apos;t available.</source>
         <translation type="unfinished">cpufreq isn&apos;t exposed on this system. CPU tuning isn&apos;t available.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="312"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="320"/>
         <source>Driver: %1</source>
         <translation type="unfinished">Driver: %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="313"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="321"/>
         <source>(unknown)</source>
         <translation type="unfinished">(unknown)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="321"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="329"/>
         <source>(not supported)</source>
         <translation type="unfinished">(not supported)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="325"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="333"/>
         <source>ON</source>
         <translation type="unfinished">ON</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="325"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="333"/>
         <source>OFF</source>
         <translation type="unfinished">OFF</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="428"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="432"/>
         <source>✓ Applied</source>
         <translation type="unfinished">✓ Applied</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="431"/>
+        <location filename="../nexis/Pages/Helpers/cpu_tuning_widget.cpp" line="435"/>
         <source>⚠ Apply failed — did you cancel the password prompt?</source>
         <translation type="unfinished">⚠ Apply failed — did you cancel the password prompt?</translation>
     </message>
@@ -2056,27 +2056,27 @@ Type &lt;b&gt;RESET&lt;/b&gt; below to enable the repair button.</translation>
         <translation type="unfinished">Ctrl+K: Command Palette</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1720"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1736"/>
         <source>CPU</source>
         <translation type="unfinished">CPU</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1721"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1737"/>
         <source>MEMORY</source>
         <translation type="unfinished">MEMORY</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1722"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1738"/>
         <source>DISK</source>
         <translation type="unfinished">DISK</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1723"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1739"/>
         <source>TEMP</source>
         <translation type="unfinished">TEMP</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1724"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1740"/>
         <source>GPU</source>
         <translation type="unfinished">GPU</translation>
     </message>
@@ -2092,7 +2092,7 @@ Type &lt;b&gt;RESET&lt;/b&gt; below to enable the repair button.</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="345"/>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1081"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1089"/>
         <source>Enter Kiosk Mode (%1)</source>
         <translation type="unfinished">Enter Kiosk Mode (%1)</translation>
     </message>
@@ -2127,17 +2127,17 @@ Type &lt;b&gt;RESET&lt;/b&gt; below to enable the repair button.</translation>
         <translation type="unfinished">SYSTEM</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="621"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="627"/>
         <source>High Disk Usage</source>
         <translation type="unfinished">High Disk Usage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="622"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="628"/>
         <source>The amount of disk used is over %1%.</source>
         <translation type="unfinished">The amount of disk used is over %1%.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="697"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="703"/>
         <source>Avg of %n sensor(s) · Max %1°C %2</source>
         <translation type="unfinished">
             <numerusform>Avg of %n sensor(s) · Max %1°C %2</numerusform>
@@ -2145,108 +2145,108 @@ Type &lt;b&gt;RESET&lt;/b&gt; below to enable the repair button.</translation>
         </translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="737"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="743"/>
         <source>N/A</source>
         <translation type="unfinished">N/A</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="789"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="795"/>
         <source>cycles</source>
         <translation type="unfinished">cycles</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="811"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="817"/>
         <source>Battery health is %1% (%2).</source>
         <translation type="unfinished">Battery health is %1% (%2).</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="813"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="819"/>
         <source>cycles used</source>
         <translation type="unfinished">cycles used</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="816"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="822"/>
         <source>Battery Health Warning</source>
         <translation type="unfinished">Battery Health Warning</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="956"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="964"/>
         <source>Disk Health Warning</source>
         <translation type="unfinished">Disk Health Warning</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="957"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="965"/>
         <source>%1 status: %2</source>
         <translation type="unfinished">%1 status: %2</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1074"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1082"/>
         <source>Exit Kiosk Mode (ESC)</source>
         <translation type="unfinished">Exit Kiosk Mode (ESC)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1725"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1741"/>
         <source>BATTERY</source>
         <translation type="unfinished">BATTERY</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1726"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1742"/>
         <source>FANS</source>
         <translation type="unfinished">FANS</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1727"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1743"/>
         <source>HEALTH</source>
         <translation type="unfinished">HEALTH</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1790"/>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1956"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1806"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1977"/>
         <source>All sensors (average / max)</source>
         <translation type="unfinished">All sensors (average / max)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1998"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2019"/>
         <source>CPU Usage</source>
         <translation type="unfinished">CPU Usage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1998"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2019"/>
         <source>Memory Usage</source>
         <translation type="unfinished">Memory Usage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1998"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2019"/>
         <source>Disk Usage</source>
         <translation type="unfinished">Disk Usage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1999"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2020"/>
         <source>Network Speed</source>
         <translation type="unfinished">Network Speed</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1999"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2020"/>
         <source>GPU Usage</source>
         <translation type="unfinished">GPU Usage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="1999"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2020"/>
         <source>Temperature</source>
         <translation type="unfinished">Temperature</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2000"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2021"/>
         <source>Battery</source>
         <translation type="unfinished">Battery</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2000"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2021"/>
         <source>Fan Speed</source>
         <translation type="unfinished">Fan Speed</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2000"/>
+        <location filename="../nexis/Pages/Dashboard/dashboard_page.cpp" line="2021"/>
         <source>Health Score</source>
         <translation type="unfinished">Health Score</translation>
     </message>
@@ -4934,43 +4934,43 @@ Continue?</translation>
     <name>HardwareInfoPage</name>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="14"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="87"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="88"/>
         <source>Hardware Info</source>
         <translation type="unfinished">Hardware Info</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="61"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="897"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1051"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="939"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1093"/>
         <source>System</source>
         <translation type="unfinished">System</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="121"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="898"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1052"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="940"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1094"/>
         <source>Processor</source>
         <translation type="unfinished">Processor</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="181"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="899"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1053"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="941"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1095"/>
         <source>Graphics</source>
         <translation type="unfinished">Graphics</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="241"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="900"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1010"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1054"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="942"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1052"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1096"/>
         <source>Memory</source>
         <translation type="unfinished">Memory</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="304"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="901"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1055"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="943"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1097"/>
         <source>Battery</source>
         <translation type="unfinished">Battery</translation>
     </message>
@@ -4981,8 +4981,8 @@ Continue?</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="439"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="903"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1057"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="945"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1099"/>
         <source>Storage</source>
         <translation type="unfinished">Storage</translation>
     </message>
@@ -4993,135 +4993,145 @@ Continue?</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.ui" line="502"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1087"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1129"/>
         <source>Export as HTML...</source>
         <translation type="unfinished">Export as HTML...</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="87"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="88"/>
         <source>System, processor, memory and storage details</source>
         <translation type="unfinished">System, processor, memory and storage details</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="226"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="116"/>
+        <source>Manage sensors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="118"/>
+        <source>Rename, hide, or exclude temperature sensors from the summary, health score and alerts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="252"/>
         <source>Hostname</source>
         <translation type="unfinished">Hostname</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="227"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="253"/>
         <source>Platform</source>
         <translation type="unfinished">Platform</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="228"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="254"/>
         <source>Distribution</source>
         <translation type="unfinished">Distribution</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="229"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="255"/>
         <source>Kernel</source>
         <translation type="unfinished">Kernel</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="230"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="256"/>
         <source>Architecture</source>
         <translation type="unfinished">Architecture</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="237"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="239"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="263"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="265"/>
         <source>Desktop Environment</source>
         <translation type="unfinished">Desktop Environment</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="253"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="279"/>
         <source>Model</source>
         <translation type="unfinished">Model</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="254"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="280"/>
         <source>Physical Cores</source>
         <translation type="unfinished">Physical Cores</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="255"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="281"/>
         <source>Logical Cores</source>
         <translation type="unfinished">Logical Cores</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="256"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="282"/>
         <source>Base Clock</source>
         <translation type="unfinished">Base Clock</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="280"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="282"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="306"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="308"/>
         <source>L1 Cache</source>
         <translation type="unfinished">L1 Cache</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="286"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="312"/>
         <source>L2 Cache</source>
         <translation type="unfinished">L2 Cache</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="290"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="316"/>
         <source>L3 Cache</source>
         <translation type="unfinished">L3 Cache</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="339"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="365"/>
         <source>GPU %1</source>
         <translation type="unfinished">GPU %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="341"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1007"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="367"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1049"/>
         <source>Name</source>
         <translation type="unfinished">Name</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="342"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="368"/>
         <source>Vendor</source>
         <translation type="unfinished">Vendor</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="344"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="370"/>
         <source>Driver</source>
         <translation type="unfinished">Driver</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="351"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="377"/>
         <source>Copy GPU Diagnostics</source>
         <translation type="unfinished">Copy GPU Diagnostics</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="353"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="379"/>
         <source>Copy detailed GPU diagnostic info to clipboard</source>
         <translation type="unfinished">Copy detailed GPU diagnostic info to clipboard</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="367"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="393"/>
         <source>Total RAM</source>
         <translation type="unfinished">Total RAM</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="368"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="394"/>
         <source>Swap Total</source>
         <translation type="unfinished">Swap Total</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="467"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="493"/>
         <source>Battery %1</source>
         <translation type="unfinished">Battery %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="468"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="494"/>
         <source>Battery %1 — %2</source>
         <translation type="unfinished">Battery %1 — %2</translation>
     </message>
     <message numerus="yes">
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="513"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="540"/>
         <source>Temperature – average (%n sensor(s))</source>
         <translation type="unfinished">
             <numerusform>Temperature – average (%n sensor(s))</numerusform>
@@ -5129,198 +5139,214 @@ Continue?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="515"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="542"/>
         <source>Temperature – max (%1)</source>
         <translation type="unfinished">Temperature – max (%1)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="569"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="596"/>
         <source>Unlock All Drives</source>
         <translation type="unfinished">Unlock All Drives</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="571"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="598"/>
         <source>Re-read SMART data for all drives with elevated permissions</source>
         <translation type="unfinished">Re-read SMART data for all drives with elevated permissions</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="586"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="613"/>
         <source>Drive %1</source>
         <translation type="unfinished">Drive %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="588"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="615"/>
         <source>Drive</source>
         <translation type="unfinished">Drive</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="591"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="618"/>
         <source>  Size</source>
         <translation type="unfinished">  Size</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="601"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="628"/>
         <source>  Type</source>
         <translation type="unfinished">  Type</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="616"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="637"/>
+        <source>Unknown — SMART data unavailable</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="645"/>
         <source>  Health</source>
         <translation type="unfinished">  Health</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="635"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="664"/>
         <source>  Temperature</source>
         <translation type="unfinished">  Temperature</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="642"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="671"/>
         <source>  Endurance Used</source>
         <translation type="unfinished">  Endurance Used</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="644"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="673"/>
         <source>  Available Spare</source>
         <translation type="unfinished">  Available Spare</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="647"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="676"/>
         <source>  Data Written</source>
         <translation type="unfinished">  Data Written</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="651"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="680"/>
         <source>  Data Read</source>
         <translation type="unfinished">  Data Read</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="654"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="683"/>
         <source>  Unsafe Shutdowns</source>
         <translation type="unfinished">  Unsafe Shutdowns</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="656"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="685"/>
         <source>  Media Errors</source>
         <translation type="unfinished">  Media Errors</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="661"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="690"/>
         <source>  Wear Leveling</source>
         <translation type="unfinished">  Wear Leveling</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="663"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="668"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="692"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="697"/>
         <source>  Reallocated Sectors</source>
         <translation type="unfinished">  Reallocated Sectors</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="670"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="699"/>
         <source>  Pending Sectors</source>
         <translation type="unfinished">  Pending Sectors</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="672"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="701"/>
         <source>  Uncorrectable Sectors</source>
         <translation type="unfinished">  Uncorrectable Sectors</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="677"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="706"/>
         <source>  Power-On Time</source>
         <translation type="unfinished">  Power-On Time</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="680"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="709"/>
         <source>  Power Cycles</source>
         <translation type="unfinished">  Power Cycles</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="683"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="712"/>
         <source>  SMART Status</source>
         <translation type="unfinished">  SMART Status</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="683"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="712"/>
         <source>FAILING</source>
         <translation type="unfinished">FAILING</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="691"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="717"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="727"/>
         <source>  Note</source>
         <translation type="unfinished">  Note</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="699"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="717"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="718"/>
+        <source>SMART data unavailable — this drive did not report health data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="736"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="759"/>
         <source>Limited data — smartctl requires elevated permissions</source>
         <translation type="unfinished">Limited data — smartctl requires elevated permissions</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="704"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="737"/>
+        <source>SMART data unavailable — NVMe SMART needs elevated access</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="742"/>
         <source>Unlock</source>
         <translation type="unfinished">Unlock</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="706"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="748"/>
         <source>Re-read SMART data with elevated permissions (pkexec)</source>
         <translation type="unfinished">Re-read SMART data with elevated permissions (pkexec)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="737"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="779"/>
         <source>Copied to clipboard</source>
         <translation type="unfinished">Copied to clipboard</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="884"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="926"/>
         <source>Export System Report</source>
         <translation type="unfinished">Export System Report</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="885"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="927"/>
         <source>Text Files (*.txt);;All Files (*)</source>
         <translation type="unfinished">Text Files (*.txt);;All Files (*)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="902"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1056"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="944"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1098"/>
         <source>Fans</source>
         <translation type="unfinished">Fans</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="907"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1091"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="949"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1133"/>
         <source>Export Failed</source>
         <translation type="unfinished">Export Failed</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="908"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1092"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="950"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1134"/>
         <source>Could not write to %1: %2</source>
         <translation type="unfinished">Could not write to %1: %2</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="916"/>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1099"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="958"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1141"/>
         <source>Report Exported</source>
         <translation type="unfinished">Report Exported</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="917"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="959"/>
         <source>System report saved to %1</source>
         <translation type="unfinished">System report saved to %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="960"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1002"/>
         <source>Update check unavailable.</source>
         <translation type="unfinished">Update check unavailable.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="962"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1004"/>
         <source>No pending updates.</source>
         <translation type="unfinished">No pending updates.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="965"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1007"/>
         <source>%n update(s) available</source>
         <translation type="unfinished">
             <numerusform>%n update(s) available</numerusform>
@@ -5328,47 +5354,47 @@ Continue?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1006"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1048"/>
         <source>Top Processes (by CPU)</source>
         <translation type="unfinished">Top Processes (by CPU)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1008"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1050"/>
         <source>User</source>
         <translation type="unfinished">User</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1009"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1051"/>
         <source>CPU %</source>
         <translation type="unfinished">CPU %</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1048"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1090"/>
         <source>System Overview</source>
         <translation type="unfinished">System Overview</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1061"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1103"/>
         <source>Pending Updates</source>
         <translation type="unfinished">Pending Updates</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1074"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1116"/>
         <source>Export as HTML</source>
         <translation type="unfinished">Export as HTML</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1075"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1117"/>
         <source>HTML Files (*.html);;All Files (*)</source>
         <translation type="unfinished">HTML Files (*.html);;All Files (*)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1081"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1123"/>
         <source>Generating…</source>
         <translation type="unfinished">Generating…</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1100"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="1142"/>
         <source>HTML report saved to %1</source>
         <translation type="unfinished">HTML report saved to %1</translation>
     </message>
@@ -5376,17 +5402,17 @@ Continue?</translation>
 <context>
     <name>HealthScoreCalculator</name>
     <message>
-        <location filename="../nexis/Pages/Dashboard/health_score_calculator.cpp" line="88"/>
+        <location filename="../nexis/Pages/Dashboard/health_score_calculator.cpp" line="131"/>
         <source>Excellent</source>
         <translation type="unfinished">Excellent</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/health_score_calculator.cpp" line="89"/>
+        <location filename="../nexis/Pages/Dashboard/health_score_calculator.cpp" line="132"/>
         <source>Good</source>
         <translation type="unfinished">Good</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/health_score_calculator.cpp" line="90"/>
+        <location filename="../nexis/Pages/Dashboard/health_score_calculator.cpp" line="133"/>
         <source>Poor</source>
         <translation type="unfinished">Poor</translation>
     </message>
@@ -6071,12 +6097,12 @@ A backup will be created at /etc/hosts.nexis-backup.</translation>
         <translation type="unfinished">Confirm Save</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="281"/>
+        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="284"/>
         <source>Backup Failed</source>
         <translation type="unfinished">Backup Failed</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="282"/>
+        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="285"/>
         <source>Could not create backup of /etc/hosts.
 
 Do you want to save anyway?</source>
@@ -6085,17 +6111,17 @@ Do you want to save anyway?</source>
 Do you want to save anyway?</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="293"/>
+        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="298"/>
         <source>Changes saved successfully.</source>
         <translation type="unfinished">Changes saved successfully.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="296"/>
+        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="301"/>
         <source>Save Failed</source>
         <translation type="unfinished">Save Failed</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="297"/>
+        <location filename="../nexis/Pages/Helpers/host_manage.cpp" line="302"/>
         <source>Failed to write to /etc/hosts.</source>
         <translation type="unfinished">Failed to write to /etc/hosts.</translation>
     </message>
@@ -6502,69 +6528,69 @@ Do you want to save anyway?</translation>
 <context>
     <name>MaintenanceWizardDialog</name>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="112"/>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="172"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="46"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="106"/>
         <source>System Checkup</source>
         <translation type="unfinished">System Checkup</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="192"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="126"/>
         <source>Cleanable Junk</source>
         <translation type="unfinished">Cleanable Junk</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="193"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="127"/>
         <source>Orphan Packages</source>
         <translation type="unfinished">Orphan Packages</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="194"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="128"/>
         <source>Pending Updates</source>
         <translation type="unfinished">Pending Updates</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="195"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="129"/>
         <source>Health Score</source>
         <translation type="unfinished">Health Score</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="204"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="138"/>
         <source>Clean Safe Items</source>
         <translation type="unfinished">Clean Safe Items</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="205"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="139"/>
         <source>Close</source>
         <translation type="unfinished">Close</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="220"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="154"/>
         <source>Scanning...</source>
         <translation type="unfinished">Scanning...</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="221"/>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="222"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="155"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="156"/>
         <source>Checking...</source>
         <translation type="unfinished">Checking...</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="223"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="157"/>
         <source>Calculating...</source>
         <translation type="unfinished">Calculating...</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="344"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="270"/>
         <source>%1 found</source>
         <translation type="unfinished">%1 found</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="349"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="275"/>
         <source>System is clean</source>
         <translation type="unfinished">System is clean</translation>
     </message>
     <message numerus="yes">
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="365"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="291"/>
         <source>%n orphan package(s)</source>
         <translation type="unfinished">
             <numerusform>%n orphan package(s)</numerusform>
@@ -6572,12 +6598,12 @@ Do you want to save anyway?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="370"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="296"/>
         <source>No orphan packages</source>
         <translation type="unfinished">No orphan packages</translation>
     </message>
     <message numerus="yes">
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="390"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="316"/>
         <source>%n update(s) available</source>
         <translation type="unfinished">
             <numerusform>%n update(s) available</numerusform>
@@ -6585,42 +6611,42 @@ Do you want to save anyway?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="393"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="319"/>
         <source>System is up to date</source>
         <translation type="unfinished">System is up to date</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="396"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="322"/>
         <source>Could not check: %1</source>
         <translation type="unfinished">Could not check: %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="424"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="350"/>
         <source>Nothing to Clean</source>
         <translation type="unfinished">Nothing to Clean</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="440"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="369"/>
         <source>Review Items to Clean</source>
         <translation type="unfinished">Review Items to Clean</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="441"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="370"/>
         <source>Clean Selected</source>
         <translation type="unfinished">Clean Selected</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="442"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="371"/>
         <source>This will permanently delete the selected items.</source>
         <translation type="unfinished">This will permanently delete the selected items.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="455"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="384"/>
         <source>Cleaned %1</source>
         <translation type="unfinished">Cleaned %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="460"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="389"/>
         <source>Freed %1</source>
         <translation type="unfinished">Freed %1</translation>
     </message>
@@ -6671,24 +6697,29 @@ Do you want to save anyway?</translation>
         <translation type="unfinished">Nexis Mini Monitor</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="92"/>
+        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="94"/>
         <source>Nexis</source>
         <translation type="unfinished">Nexis</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="192"/>
+        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="202"/>
         <source>CPU</source>
         <translation type="unfinished">CPU</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="193"/>
+        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="203"/>
         <source>MEM</source>
         <translation type="unfinished">MEM</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="194"/>
+        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="204"/>
         <source>DSK</source>
         <translation type="unfinished">DSK</translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/MiniMonitor/mini_monitor_window.cpp" line="211"/>
+        <source>GPU</source>
+        <translation type="unfinished">GPU</translation>
     </message>
 </context>
 <context>
@@ -7511,7 +7542,8 @@ Not under a trusted system prefix.</translation>
     </message>
     <message>
         <location filename="../nexis/Managers/cleaner_action_interpreter.cpp" line="401"/>
-        <location filename="../nexis/Pages/SystemCleaner/system_cleaner_provider.cpp" line="321"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_clean_provider.cpp" line="159"/>
+        <location filename="../nexis/Pages/SystemCleaner/system_cleaner_provider.cpp" line="313"/>
         <source>Failed to remove: %1</source>
         <translation type="unfinished">Failed to remove: %1</translation>
     </message>
@@ -7579,18 +7611,18 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">Application Profiles</translation>
     </message>
     <message>
-        <location filename="../nexis/Managers/cleaner_service.cpp" line="835"/>
+        <location filename="../nexis/Managers/cleaner_service.cpp" line="861"/>
         <location filename="../nexis/Managers/cleanerml_registry.cpp" line="126"/>
         <source>%1 is running — close it and clean again</source>
         <translation type="unfinished">%1 is running — close it and clean again</translation>
     </message>
     <message>
-        <location filename="../nexis/Managers/cleaner_service.cpp" line="837"/>
+        <location filename="../nexis/Managers/cleaner_service.cpp" line="863"/>
         <source>Protected system location</source>
         <translation type="unfinished">Protected system location</translation>
     </message>
     <message>
-        <location filename="../nexis/Managers/cleaner_service.cpp" line="913"/>
+        <location filename="../nexis/Managers/cleaner_service.cpp" line="939"/>
         <source>macOS blocked access to some app data while cleaning. To clean those caches, grant Nexis Full Disk Access in System Settings → Privacy &amp; Security, then re-run the cleaner.</source>
         <translation type="unfinished">macOS blocked access to some app data while cleaning. To clean those caches, grant Nexis Full Disk Access in System Settings → Privacy &amp; Security, then re-run the cleaner.</translation>
     </message>
@@ -7650,9 +7682,14 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">Monthly on day %1 at %2:%3</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_dialog.cpp" line="59"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_clean_provider.cpp" line="41"/>
         <source>Safe to remove: %1 in %2</source>
         <translation type="unfinished">Safe to remove: %1 in %2</translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_clean_provider.cpp" line="167"/>
+        <source>Not removed: %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../nexis/Pages/DiskTools/wipe_free_space_dialog.cpp" line="28"/>
@@ -7665,107 +7702,107 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">~%1 min</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="377"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="403"/>
         <source>Status</source>
         <translation type="unfinished">Status</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="380"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="406"/>
         <source>Health</source>
         <translation type="unfinished">Health</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="383"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="409"/>
         <source>Charge</source>
         <translation type="unfinished">Charge</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="389"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="415"/>
         <source>Cycle Count</source>
         <translation type="unfinished">Cycle Count</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="393"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="419"/>
         <source>Current Capacity</source>
         <translation type="unfinished">Current Capacity</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="395"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="421"/>
         <source>Maximum Capacity</source>
         <translation type="unfinished">Maximum Capacity</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="397"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="423"/>
         <source>Design Capacity</source>
         <translation type="unfinished">Design Capacity</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="401"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="427"/>
         <source>Temperature</source>
         <translation type="unfinished">Temperature</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="406"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="432"/>
         <source>Voltage</source>
         <translation type="unfinished">Voltage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="409"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="435"/>
         <source>Power</source>
         <translation type="unfinished">Power</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="411"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="437"/>
         <source>charging</source>
         <translation type="unfinished">charging</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="411"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="437"/>
         <source>discharging</source>
         <translation type="unfinished">discharging</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="417"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="443"/>
         <source>to full</source>
         <translation type="unfinished">to full</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="418"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="444"/>
         <source>remaining</source>
         <translation type="unfinished">remaining</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="419"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="445"/>
         <source>Time Remaining</source>
         <translation type="unfinished">Time Remaining</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="422"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="448"/>
         <source>Manufacturer</source>
         <translation type="unfinished">Manufacturer</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="423"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="449"/>
         <source>Model</source>
         <translation type="unfinished">Model</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="424"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="450"/>
         <source>Technology</source>
         <translation type="unfinished">Technology</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="427"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="453"/>
         <source>Manufacture Date</source>
         <translation type="unfinished">Manufacture Date</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="430"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="456"/>
         <source>Charge Limit</source>
         <translation type="unfinished">Charge Limit</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="434"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="460"/>
         <source>managed by TLP</source>
         <translation type="unfinished">managed by TLP</translation>
     </message>
@@ -7857,12 +7894,13 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">Unused Flatpak runtimes not required by any installed application.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/SystemCleaner/system_cleaner_provider.cpp" line="311"/>
+        <location filename="../nexis/Pages/SystemCleaner/system_cleaner_provider.cpp" line="303"/>
         <source>Path no longer exists: %1</source>
         <translation type="unfinished">Path no longer exists: %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/SystemCleaner/system_cleaner_provider.cpp" line="320"/>
+        <location filename="../nexis/Pages/Dashboard/maintenance_wizard_clean_provider.cpp" line="158"/>
+        <location filename="../nexis/Pages/SystemCleaner/system_cleaner_provider.cpp" line="312"/>
         <source>Skipped: %1</source>
         <translation type="unfinished">Skipped: %1</translation>
     </message>
@@ -7872,7 +7910,8 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">Move %1 item(s) (%2) to Trash?</translation>
     </message>
     <message>
-        <location filename="../nexis/Services/host_service.cpp" line="107"/>
+        <location filename="../nexis/Services/host_service.cpp" line="127"/>
+        <location filename="../nexis/Services/host_service.cpp" line="140"/>
         <source>The operation was cancelled or permission was denied.</source>
         <translation type="unfinished">The operation was cancelled or permission was denied.</translation>
     </message>
@@ -9482,6 +9521,132 @@ Not under a trusted system prefix.</translation>
     </message>
 </context>
 <context>
+    <name>SensorManagerDialog</name>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="44"/>
+        <source>Manage Sensors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="50"/>
+        <source>Rename sensors, hide the ones you don&apos;t want to see, or keep them out of calculations (the temperature summary, health score and alerts). Sensors flagged as suspected junk — unconnected inputs that report impossible values — start excluded from calculations; tick &quot;In calculations&quot; to bring one back.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
+        <source>Name</source>
+        <translation type="unfinished">Name</translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
+        <source>In calculations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
+        <source>Current</source>
+        <translation type="unfinished">Current</translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
+        <source>Min / Max (session)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="62"/>
+        <source>Chip / device</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="62"/>
+        <source>Raw label</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="62"/>
+        <source>Status</source>
+        <translation type="unfinished">Status</translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="75"/>
+        <source>Reset to defaults</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="111"/>
+        <source>Sensor ID: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="113"/>
+        <source>Show this sensor in pickers and lists</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="116"/>
+        <source>Double-click to rename. Clear the name to restore the default.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="120"/>
+        <source>Hidden sensors never feed calculations</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="121"/>
+        <source>Include this sensor in the temperature summary, health score and alerts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="131"/>
+        <source>(none)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="139"/>
+        <source>Fan sensors are listed for identification only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="140"/>
+        <source>Fan ID: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="141"/>
+        <source>Fans are not part of any calculation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="146"/>
+        <source>Fan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="150"/>
+        <source>No temperature sensors found.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="151"/>
+        <source>%n temperature sensor(s), %1 flagged as suspected junk.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="177"/>
+        <source>Hidden</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ServiceItem</name>
     <message>
         <location filename="../nexis/Pages/Services/service_item.cpp" line="37"/>
@@ -9569,7 +9734,7 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">Settings</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="293"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="296"/>
         <source>Appearance</source>
         <translation type="unfinished">Appearance</translation>
     </message>
@@ -9614,13 +9779,13 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">Show Dashboard system summary and status bar</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="157"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="158"/>
         <source>Show health score and Clean Now in the menu bar</source>
         <translation type="unfinished">Show health score and Clean Now in the menu bar</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/settings_page.ui" line="188"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="159"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="160"/>
         <source>Show health score and Clean Now in the tray menu</source>
         <translation type="unfinished">Show health score and Clean Now in the tray menu</translation>
     </message>
@@ -9705,141 +9870,151 @@ Not under a trusted system prefix.</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/settings_page.ui" line="419"/>
+        <source>Rename, hide, or exclude temperature sensors from the summary, health score and alerts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="420"/>
+        <source>Manage sensors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="426"/>
         <source>Disk Usage</source>
         <translation type="unfinished">Disk Usage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="434"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="441"/>
         <source>Battery Health</source>
         <translation type="unfinished">Battery Health</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="450"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="457"/>
         <source>Enable disk health alerts</source>
         <translation type="unfinished">Enable disk health alerts</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="457"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="464"/>
         <source>Notify when system updates are available</source>
         <translation type="unfinished">Notify when system updates are available</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="487"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="494"/>
         <source>Disk Analyzer</source>
         <translation type="unfinished">Disk Analyzer</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="504"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="511"/>
         <source>Custom Executable Path</source>
         <translation type="unfinished">Custom Executable Path</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="515"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="522"/>
         <source>/usr/bin/my-analyzer</source>
         <translation type="unfinished">/usr/bin/my-analyzer</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="522"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="529"/>
         <source>Record resource history</source>
         <translation type="unfinished">Record resource history</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="529"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="536"/>
         <source>Keep history for</source>
         <translation type="unfinished">Keep history for</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="564"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="571"/>
         <source>Recorded locally every 10 seconds while Nexis is running, including when minimized to the tray. Nothing is uploaded.</source>
         <translation type="unfinished">Recorded locally every 10 seconds while Nexis is running, including when minimized to the tray. Nothing is uploaded.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="596"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="603"/>
         <source>Enable automatic weekly cleaning</source>
         <translation type="unfinished">Enable automatic weekly cleaning</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="618"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="625"/>
         <source>Manage Schedules...</source>
         <translation type="unfinished">Manage Schedules...</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="624"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="631"/>
         <source>View Cleaning History</source>
         <translation type="unfinished">View Cleaning History</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="641"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="648"/>
         <source>Notify when junk exceeds</source>
         <translation type="unfinished">Notify when junk exceeds</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="648"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="655"/>
         <source> GB</source>
         <translation type="unfinished"> GB</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="665"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="672"/>
         <source>Show notification after scheduled clean</source>
         <translation type="unfinished">Show notification after scheduled clean</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="673"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="680"/>
         <source>Create restore point before cleaning</source>
         <translation type="unfinished">Create restore point before cleaning</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="675"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="682"/>
         <source>Runs Timeshift, snapper or a btrfs snapshot (Linux) or tmutil localsnapshot (macOS) before each clean so you can roll back. Off by default.</source>
         <translation type="unfinished">Runs Timeshift, snapper or a btrfs snapshot (Linux) or tmutil localsnapshot (macOS) before each clean so you can roll back. Off by default.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="758"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="765"/>
         <source>Back up or move your Nexis settings, cleaner exclusions and cleaning profiles, or import settings from a Stacer configuration file.</source>
         <translation type="unfinished">Back up or move your Nexis settings, cleaner exclusions and cleaning profiles, or import settings from a Stacer configuration file.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="768"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="775"/>
         <source>Export settings…</source>
         <translation type="unfinished">Export settings…</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="774"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="781"/>
         <source>Import settings…</source>
         <translation type="unfinished">Import settings…</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="682"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="689"/>
         <source>Auto-clean old Downloads</source>
         <translation type="unfinished">Auto-clean old Downloads</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="684"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="691"/>
         <source>Move files older than the configured age from the selected folder to Trash. Applies only when Old Downloads is included in a scheduled clean.</source>
         <translation type="unfinished">Move files older than the configured age from the selected folder to Trash. Applies only when Old Downloads is included in a scheduled clean.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="692"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="699"/>
         <source>Folder:</source>
         <translation type="unfinished">Folder:</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="703"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="710"/>
         <source>Browse…</source>
         <translation type="unfinished">Browse…</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="714"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="721"/>
         <source>Move files older than</source>
         <translation type="unfinished">Move files older than</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="722"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="729"/>
         <source> days</source>
         <translation type="unfinished"> days</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="780"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="787"/>
         <source>Import from Stacer…</source>
         <translation type="unfinished">Import from Stacer…</translation>
     </message>
@@ -9854,202 +10029,202 @@ Not under a trusted system prefix.</translation>
         <translation type="unfinished">Start Page</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="185"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="186"/>
         <source>Dashboard</source>
         <translation type="unfinished">Dashboard</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="204"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="205"/>
         <source>Startup Apps</source>
         <translation type="unfinished">Startup Apps</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="192"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="193"/>
         <source>System Cleaner</source>
         <translation type="unfinished">System Cleaner</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="205"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="206"/>
         <source>Services</source>
         <translation type="unfinished">Services</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="187"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="188"/>
         <source>Processes</source>
         <translation type="unfinished">Processes</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="202"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="203"/>
         <source>Uninstaller</source>
         <translation type="unfinished">Uninstaller</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="186"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="187"/>
         <source>Resources</source>
         <translation type="unfinished">Resources</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="206"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="207"/>
         <source>Helpers</source>
         <translation type="unfinished">Helpers</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="145"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="146"/>
         <source>No system tray is available on this desktop environment.</source>
         <translation type="unfinished">No system tray is available on this desktop environment.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="170"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="171"/>
         <source>Same as last time</source>
         <translation type="unfinished">Same as last time</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="174"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="175"/>
         <source>Monitor</source>
         <translation type="unfinished">Monitor</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="188"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="189"/>
         <source>Network Usage</source>
         <translation type="unfinished">Network Usage</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="189"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="190"/>
         <source>Hardware Info</source>
         <translation type="unfinished">Hardware Info</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="190"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="191"/>
         <source>Boot Analysis</source>
         <translation type="unfinished">Boot Analysis</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="191"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="192"/>
         <source>System Logs</source>
         <translation type="unfinished">System Logs</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="193"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="194"/>
         <source>Disk Tools</source>
         <translation type="unfinished">Disk Tools</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="195"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="196"/>
         <source>Mail Cleanup</source>
         <translation type="unfinished">Mail Cleanup</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="197"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="198"/>
         <source>File Shredder</source>
         <translation type="unfinished">File Shredder</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="198"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="199"/>
         <source>File Search</source>
         <translation type="unfinished">File Search</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="200"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="201"/>
         <source>Applications</source>
         <translation type="unfinished">Applications</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="212"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="213"/>
         <source>Auto</source>
         <translation type="unfinished">Auto</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="213"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="214"/>
         <source>Light</source>
         <translation type="unfinished">Light</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="214"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="215"/>
         <source>Dark</source>
         <translation type="unfinished">Dark</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="219"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="220"/>
         <source>Inter (Recommended)</source>
         <translation type="unfinished">Inter (Recommended)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="222"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="223"/>
         <source>System Default</source>
         <translation type="unfinished">System Default</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="227"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="228"/>
         <source>Color (Default)</source>
         <translation type="unfinished">Color (Default)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="228"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="229"/>
         <source>Symbolic</source>
         <translation type="unfinished">Symbolic</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="229"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="230"/>
         <source>Outline</source>
         <translation type="unfinished">Outline</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="230"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="231"/>
         <source>Accent</source>
         <translation type="unfinished">Accent</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="231"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="232"/>
         <source>System Theme</source>
         <translation type="unfinished">System Theme</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="280"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="283"/>
         <source>1 day</source>
         <translation type="unfinished">1 day</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="281"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="284"/>
         <source>7 days</source>
         <translation type="unfinished">7 days</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="282"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="285"/>
         <source>30 days</source>
         <translation type="unfinished">30 days</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="292"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="295"/>
         <source>General</source>
         <translation type="unfinished">General</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="294"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="297"/>
         <source>Alerts</source>
         <translation type="unfinished">Alerts</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="295"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="298"/>
         <source>Tools</source>
         <translation type="unfinished">Tools</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="296"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="299"/>
         <source>Scheduled Cleaning</source>
         <translation type="unfinished">Scheduled Cleaning</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="297"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="300"/>
         <source>Migration</source>
         <translation type="unfinished">Migration</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="335"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="338"/>
         <source>Language Changed</source>
         <translation type="unfinished">Language Changed</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="336"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="339"/>
         <source>The language change will take effect after Nexis is restarted.
 
 Restart now?</source>
@@ -10058,174 +10233,174 @@ Restart now?</source>
 Restart now?</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="510"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="524"/>
         <source>Auto (Detect)</source>
         <translation type="unfinished">Auto (Detect)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="512"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="526"/>
         <source>GrandPerspective</source>
         <translation type="unfinished">GrandPerspective</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="513"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="527"/>
         <source>DaisyDisk</source>
         <translation type="unfinished">DaisyDisk</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="514"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="528"/>
         <source>OmniDiskSweeper</source>
         <translation type="unfinished">OmniDiskSweeper</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="516"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="530"/>
         <source>Baobab (GNOME Disk Usage Analyzer)</source>
         <translation type="unfinished">Baobab (GNOME Disk Usage Analyzer)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="517"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="531"/>
         <source>Filelight (KDE)</source>
         <translation type="unfinished">Filelight (KDE)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="518"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="532"/>
         <source>QDirStat</source>
         <translation type="unfinished">QDirStat</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="519"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="533"/>
         <source>ncdu (Terminal)</source>
         <translation type="unfinished">ncdu (Terminal)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="521"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="535"/>
         <source>Custom...</source>
         <translation type="unfinished">Custom...</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="578"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="585"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="592"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="599"/>
         <source>Clear Resource History</source>
         <translation type="unfinished">Clear Resource History</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="579"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="593"/>
         <source>This permanently deletes all recorded CPU, load, and memory history. Continue?</source>
         <translation type="unfinished">This permanently deletes all recorded CPU, load, and memory history. Continue?</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="586"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="600"/>
         <source>Could not clear resource history.</source>
         <translation type="unfinished">Could not clear resource history.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="604"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="618"/>
         <source>Create restore point before cleaning (%1)</source>
         <translation type="unfinished">Create restore point before cleaning (%1)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="610"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="624"/>
         <source>No snapshot tool found. Install Timeshift or snapper, or use a btrfs root filesystem, to enable this.</source>
         <translation type="unfinished">No snapshot tool found. Install Timeshift or snapper, or use a btrfs root filesystem, to enable this.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="709"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="723"/>
         <source>Select Downloads folder</source>
         <translation type="unfinished">Select Downloads folder</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="729"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="735"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="743"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="749"/>
         <source>Manage Cleaning Schedules</source>
         <translation type="unfinished">Manage Cleaning Schedules</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="757"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="771"/>
         <source>No schedules configured.</source>
         <translation type="unfinished">No schedules configured.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="775"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="789"/>
         <source>Last: %1 — %2</source>
         <translation type="unfinished">Last: %1 — %2</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="779"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="793"/>
         <source>Never run</source>
         <translation type="unfinished">Never run</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="789"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="803"/>
         <source>Edit</source>
         <translation type="unfinished">Edit</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="790"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="804"/>
         <source>Delete</source>
         <translation type="unfinished">Delete</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="829"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="843"/>
         <source>Add Schedule</source>
         <translation type="unfinished">Add Schedule</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="841"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="897"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="855"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="911"/>
         <source>Close</source>
         <translation type="unfinished">Close</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="856"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="862"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="870"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="876"/>
         <source>Cleaning History</source>
         <translation type="unfinished">Cleaning History</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="883"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="897"/>
         <source>No cleaning history available.</source>
         <translation type="unfinished">No cleaning history available.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.ui" line="548"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="889"/>
+        <location filename="../nexis/Pages/Settings/settings_page.ui" line="555"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="903"/>
         <source>Clear History</source>
         <translation type="unfinished">Clear History</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="910"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="924"/>
         <source>No schedules active</source>
         <translation type="unfinished">No schedules active</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="927"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="941"/>
         <source>Next: %1 — %2</source>
         <translation type="unfinished">Next: %1 — %2</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="929"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="943"/>
         <source>%1 schedule(s) configured</source>
         <translation type="unfinished">%1 schedule(s) configured</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1023"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1035"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1040"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1037"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1049"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1054"/>
         <source>Export Nexis Settings</source>
         <translation type="unfinished">Export Nexis Settings</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1025"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1039"/>
         <source>Nexis settings (*.json)</source>
         <translation type="unfinished">Nexis settings (*.json)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1036"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1050"/>
         <source>Could not write %1: %2</source>
         <translation type="unfinished">Could not write %1: %2</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1041"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1055"/>
         <source>Settings exported to %1.
 
 Window layout, sensor choices, usage history, schedules and other machine-specific data are not included.</source>
@@ -10234,56 +10409,56 @@ Window layout, sensor choices, usage history, schedules and other machine-specif
 Window layout, sensor choices, usage history, schedules and other machine-specific data are not included.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1048"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1055"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1065"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1082"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1086"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1093"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1062"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1069"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1079"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1096"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1100"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1107"/>
         <source>Import Nexis Settings</source>
         <translation type="unfinished">Import Nexis Settings</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1049"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1063"/>
         <source>Nexis settings (*.json);;All files (*)</source>
         <translation type="unfinished">Nexis settings (*.json);;All files (*)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1056"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1070"/>
         <source>Could not read %1: %2</source>
         <translation type="unfinished">Could not read %1: %2</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1070"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1084"/>
         <source>%1 setting(s) and %2 cleaning profile(s) will be imported.</source>
         <translation type="unfinished">%1 setting(s) and %2 cleaning profile(s) will be imported.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1073"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1087"/>
         <source>Ignored unknown keys: %1</source>
         <translation type="unfinished">Ignored unknown keys: %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1075"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1089"/>
         <source>Skipped invalid values:
   %1</source>
         <translation type="unfinished">Skipped invalid values:
   %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1077"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1091"/>
         <source>Skipped invalid profiles:
   %1</source>
         <translation type="unfinished">Skipped invalid profiles:
   %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1078"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1092"/>
         <source>Cleaner exclusions and cookie keep-domains are merged with yours; other settings are replaced.</source>
         <translation type="unfinished">Cleaner exclusions and cookie keep-domains are merged with yours; other settings are replaced.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1083"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1097"/>
         <source>Nothing to import.
 
 %1</source>
@@ -10292,28 +10467,28 @@ Window layout, sensor choices, usage history, schedules and other machine-specif
 %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1094"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1108"/>
         <source>Imported %1 setting(s) and %2 cleaning profile(s). Some changes (language, theme, start page) take effect after restarting Nexis.</source>
         <translation type="unfinished">Imported %1 setting(s) and %2 cleaning profile(s). Some changes (language, theme, start page) take effect after restarting Nexis.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1109"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1123"/>
         <source>Locate Stacer Configuration File</source>
         <translation type="unfinished">Locate Stacer Configuration File</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1111"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1125"/>
         <source>INI files (*.ini *.conf);;All files (*)</source>
         <translation type="unfinished">INI files (*.ini *.conf);;All files (*)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1119"/>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1131"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1133"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1145"/>
         <source>Import from Stacer</source>
         <translation type="unfinished">Import from Stacer</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1132"/>
+        <location filename="../nexis/Pages/Settings/settings_page.cpp" line="1146"/>
         <source>%1 setting(s) imported successfully. Some changes (language, start page) take effect after restarting Nexis.</source>
         <translation type="unfinished">%1 setting(s) imported successfully. Some changes (language, start page) take effect after restarting Nexis.</translation>
     </message>
@@ -10471,12 +10646,12 @@ Window layout, sensor choices, usage history, schedules and other machine-specif
 <context>
     <name>SmartPermissionDialog</name>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="41"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="42"/>
         <source>Unlock SMART Data</source>
         <translation type="unfinished">Unlock SMART Data</translation>
     </message>
     <message numerus="yes">
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="49"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="50"/>
         <source>Read full health data for %n drive(s) using elevated permissions.</source>
         <translation type="unfinished">
             <numerusform>Read full health data for %n drive(s) using elevated permissions.</numerusform>
@@ -10484,14 +10659,14 @@ Window layout, sensor choices, usage history, schedules and other machine-specif
         </translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="54"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="55"/>
         <source>Also grant permanent access — no password needed on future launches
 (runs: setcap cap_sys_rawio,cap_dac_override+ep)</source>
         <translation type="unfinished">Also grant permanent access — no password needed on future launches
 (runs: setcap cap_sys_rawio,cap_dac_override+ep)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="62"/>
+        <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="63"/>
         <source>Unlock</source>
         <translation type="unfinished">Unlock</translation>
     </message>
@@ -11467,17 +11642,17 @@ This reclaims the purgeable disk space it holds and cannot be undone.</translati
 <context>
     <name>TrayHealthMonitor</name>
     <message>
-        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="95"/>
+        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="55"/>
         <source>Cleaning…</source>
         <translation type="unfinished">Cleaning…</translation>
     </message>
     <message>
-        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="112"/>
+        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="72"/>
         <source>Clean Now</source>
         <translation type="unfinished">Clean Now</translation>
     </message>
     <message numerus="yes">
-        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="116"/>
+        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="76"/>
         <source>Freed %1 across %n item(s).</source>
         <translation type="unfinished">
             <numerusform>Freed %1 across %n item(s).</numerusform>
@@ -11485,7 +11660,7 @@ This reclaims the purgeable disk space it holds and cannot be undone.</translati
         </translation>
     </message>
     <message>
-        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="117"/>
+        <location filename="../nexis/Managers/tray_health_monitor.cpp" line="77"/>
         <source>Nothing to clean — your system is already tidy.</source>
         <translation type="unfinished">Nothing to clean — your system is already tidy.</translation>
     </message>
@@ -12049,26 +12224,26 @@ This reclaims the purgeable disk space it holds and cannot be undone.</translati
         <translation type="unfinished">Confirm Uninstall</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="813"/>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="821"/>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="832"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="814"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="822"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="833"/>
         <source>Uninstall Selected (%1)</source>
         <translation type="unfinished">Uninstall Selected (%1)</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="872"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="873"/>
         <source>No apt transactions recorded yet.</source>
         <translation type="unfinished">No apt transactions recorded yet.</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="918"/>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="936"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="919"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="937"/>
         <source>Confirm Undo APT Transaction</source>
         <translation type="unfinished">Confirm Undo APT Transaction</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="919"/>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="937"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="920"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="938"/>
         <source>This will reverse apt transaction #%1.
 
 Continue?</source>
@@ -12077,12 +12252,12 @@ Continue?</source>
 Continue?</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="954"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="955"/>
         <source>Confirm Rollback</source>
         <translation type="unfinished">Confirm Rollback</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="955"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="956"/>
         <source>This will reverse every apt transaction newer than #%1.
 
 Continue?</source>
@@ -12091,23 +12266,23 @@ Continue?</source>
 Continue?</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="969"/>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="978"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="970"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="979"/>
         <source>Looking up…</source>
         <translation type="unfinished">Looking up…</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="985"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="986"/>
         <source>apt why-not %1</source>
         <translation type="unfinished">apt why-not %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="986"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="987"/>
         <source>apt why %1</source>
         <translation type="unfinished">apt why %1</translation>
     </message>
     <message>
-        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="988"/>
+        <location filename="../nexis/Pages/Uninstaller/uninstaller_page.cpp" line="989"/>
         <source>(no answer)</source>
         <translation type="unfinished">(no answer)</translation>
     </message>
