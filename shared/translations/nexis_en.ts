@@ -5005,12 +5005,12 @@ Continue?</translation>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="116"/>
         <source>Manage sensors…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manage sensors…</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="118"/>
         <source>Rename, hide, or exclude temperature sensors from the summary, health score and alerts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rename, hide, or exclude temperature sensors from the summary, health score and alerts</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="252"/>
@@ -5176,7 +5176,7 @@ Continue?</translation>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="637"/>
         <source>Unknown — SMART data unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Unknown — SMART data unavailable</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="645"/>
@@ -5268,7 +5268,7 @@ Continue?</translation>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="718"/>
         <source>SMART data unavailable — this drive did not report health data</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">SMART data unavailable — this drive did not report health data</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="736"/>
@@ -5279,7 +5279,7 @@ Continue?</translation>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="737"/>
         <source>SMART data unavailable — NVMe SMART needs elevated access</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">SMART data unavailable — NVMe SMART needs elevated access</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/HardwareInfo/hardware_info_page.cpp" line="742"/>
@@ -7689,7 +7689,7 @@ Not under a trusted system prefix.</translation>
     <message>
         <location filename="../nexis/Pages/Dashboard/maintenance_wizard_clean_provider.cpp" line="167"/>
         <source>Not removed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Not removed: %1</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/DiskTools/wipe_free_space_dialog.cpp" line="28"/>
@@ -9525,17 +9525,17 @@ Not under a trusted system prefix.</translation>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="44"/>
         <source>Manage Sensors</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manage Sensors</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="50"/>
         <source>Rename sensors, hide the ones you don&apos;t want to see, or keep them out of calculations (the temperature summary, health score and alerts). Sensors flagged as suspected junk — unconnected inputs that report impossible values — start excluded from calculations; tick &quot;In calculations&quot; to bring one back.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rename sensors, hide the ones you don&apos;t want to see, or keep them out of calculations (the temperature summary, health score and alerts). Sensors flagged as suspected junk — unconnected inputs that report impossible values — start excluded from calculations; tick &quot;In calculations&quot; to bring one back.</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Show</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
@@ -9545,7 +9545,7 @@ Not under a trusted system prefix.</translation>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
         <source>In calculations</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">In calculations</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
@@ -9555,17 +9555,17 @@ Not under a trusted system prefix.</translation>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="61"/>
         <source>Min / Max (session)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Min / Max (session)</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="62"/>
         <source>Chip / device</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Chip / device</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="62"/>
         <source>Raw label</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Raw label</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="62"/>
@@ -9575,75 +9575,75 @@ Not under a trusted system prefix.</translation>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="75"/>
         <source>Reset to defaults</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Reset to defaults</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="111"/>
         <source>Sensor ID: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Sensor ID: %1</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="113"/>
         <source>Show this sensor in pickers and lists</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Show this sensor in pickers and lists</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="116"/>
         <source>Double-click to rename. Clear the name to restore the default.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Double-click to rename. Clear the name to restore the default.</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="120"/>
         <source>Hidden sensors never feed calculations</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Hidden sensors never feed calculations</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="121"/>
         <source>Include this sensor in the temperature summary, health score and alerts</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Include this sensor in the temperature summary, health score and alerts</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="131"/>
         <source>(none)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">(none)</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="139"/>
         <source>Fan sensors are listed for identification only</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fan sensors are listed for identification only</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="140"/>
         <source>Fan ID: %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fan ID: %1</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="141"/>
         <source>Fans are not part of any calculation</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fans are not part of any calculation</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="146"/>
         <source>Fan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fan</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="150"/>
         <source>No temperature sensors found.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">No temperature sensors found.</translation>
     </message>
     <message numerus="yes">
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="151"/>
         <source>%n temperature sensor(s), %1 flagged as suspected junk.</source>
         <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n temperature sensor(s), %1 flagged as suspected junk.</numerusform>
+            <numerusform>%n temperature sensor(s), %1 flagged as suspected junk.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/sensor_manager_dialog.cpp" line="177"/>
         <source>Hidden</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Hidden</translation>
     </message>
 </context>
 <context>
@@ -9871,12 +9871,12 @@ Not under a trusted system prefix.</translation>
     <message>
         <location filename="../nexis/Pages/Settings/settings_page.ui" line="419"/>
         <source>Rename, hide, or exclude temperature sensors from the summary, health score and alerts.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Rename, hide, or exclude temperature sensors from the summary, health score and alerts.</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/settings_page.ui" line="420"/>
         <source>Manage sensors…</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Manage sensors…</translation>
     </message>
     <message>
         <location filename="../nexis/Pages/Settings/settings_page.ui" line="426"/>
