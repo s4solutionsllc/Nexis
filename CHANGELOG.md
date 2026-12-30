@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Health score: the disk input no longer penalises normal fullness. Each filesystem scores 100 up to 80% used and falls linearly to 0 at 98% used, and the worst filesystem (not a capacity-weighted average) sets the disk score, so a nearly full root volume is no longer hidden by large, roomy data arrays. The Dashboard tile, System Checkup, tray and mini-monitor now all use the one `HealthScoreInputs::diskScore` formula (SSO-29039).
 - The Mini Monitor window now has only a Close button: Minimize and Maximize are gone. Some Linux desktops, notably KDE Plasma on Wayland, decide which buttons to draw themselves and may still show them (SSO-30429).
+- Screenshot-baseline waiver (RELEASE.md §0.5): the non-blocking macOS `ScreenshotTests` step reports a mismatch on every page because the macOS 15 CI runner captures the window at 1024×653 and the baselines are 1024×768. All 36 captures were compared with their baselines by eye and show no regression: apart from the window height, they differ only in a keyboard-focus ring, live readings and controls added in 2.15.0. The test fix is tracked in SSO-30456.
 
 ### Fixed
 - Drives whose SMART data can't be read (notably NVMe on Linux without elevated access, or SATA SSDs with no attribute table) now show "Unknown — SMART data unavailable" instead of "Good", and are left out of the Health score's SMART component (SSO-29040).
@@ -24,8 +25,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Mini Monitor now keeps updating when the main window is closed to the tray or minimized, instead of freezing on its last values (or slowing to a crawl when Nexis loses focus) (SSO-30418).
 - Quit now always exits Nexis. With the Mini Monitor open, Quit from the tray could close the monitor and leave Nexis running, and with Minimize to Tray on, File > Quit Nexis (Cmd+Q / Ctrl+Q) only hid the window. Quitting while Nexis is checking for updates no longer leaves the process running until the check finishes. A Mini Monitor that was open when you quit also comes back at the next launch (SSO-30422).
 - The tray health score and the CPU, memory, temperature and disk warnings no longer stop while Nexis is hidden to the tray. Only the readings an enabled feature needs are sampled, every 5 to 30 seconds. Temperature warnings also now fire reliably while Nexis is unfocused.
-
-**Screenshot baseline waiver (RELEASE.md §0.5):** the macOS `ScreenshotTests` step reports a mismatch on every page because the macOS 15 CI runner captures the window at 1024×653 and the baselines are 1024×768. All 36 captures were compared with their baselines by eye and show no regression. The test fix is tracked in SSO-30456.
 
 ## [2.16.2] - 2026-12-15
 
