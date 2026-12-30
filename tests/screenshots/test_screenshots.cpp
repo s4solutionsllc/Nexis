@@ -36,6 +36,8 @@ static constexpr int kChannelFuzz = 8;
 // matches there.
 static constexpr double kDefaultTolerance = 1.0;
 
+static constexpr QSize kCaptureSize(1024, 768);
+
 struct CompareResult {
     bool passed = false;
     double diffPercent = 0.0;
@@ -43,6 +45,7 @@ struct CompareResult {
     int comparedPixels = 0;   // total - masked
     int maskedPixels = 0;
     QImage diffImage;
+    QString sizeError;        // set instead of a pixel diff when sizes differ
 };
 
 struct PageInfo {
@@ -255,11 +258,9 @@ private:
         CompareResult result;
 
         if (actual.size() != reference.size()) {
-            result.passed = false;
-            result.diffPercent = 100.0;
-            result.comparedPixels = qMax(actual.width() * actual.height(),
-                                         reference.width() * reference.height());
-            result.diffPixels = result.comparedPixels;
+            result.sizeError = QString("size mismatch: captured %1x%2, reference %3x%4")
+                .arg(actual.width()).arg(actual.height())
+                .arg(reference.width()).arg(reference.height());
             return result;
         }
 
@@ -527,6 +528,12 @@ private:
                 captureDockerTabsForReview(widget, themeOutDir + "/review");
 
             if (mGenerateMode) {
+                QVERIFY2(captured.size() == kCaptureSize,
+                    qPrintable(QString("%1 (%2): refusing to write a baseline captured at "
+                                       "%3x%4, expected %5x%6")
+                               .arg(page.screenshotName, theme)
+                               .arg(captured.width()).arg(captured.height())
+                               .arg(kCaptureSize.width()).arg(kCaptureSize.height())));
                 const QString refPath = themeRefDir + "/" + page.screenshotName + ".png";
                 QDir().mkpath(themeRefDir);
                 captured.save(refPath);
@@ -554,6 +561,16 @@ private:
 
             CompareResult cmp = compareImages(captured, reference, mask,
                                               mTolerance, mChannelFuzz);
+
+            if (!cmp.sizeError.isEmpty()) {
+                QDir().mkpath(themeFailDir);
+                captured.save(themeFailDir + "/" + page.screenshotName + "_actual.png");
+                reference.save(themeFailDir + "/" + page.screenshotName + "_reference.png");
+                qWarning() << "MISMATCH:" << page.screenshotName
+                           << "(" << theme << ")" << cmp.sizeError;
+                mismatches << QString("%1 (%2): %3").arg(page.screenshotName, theme, cmp.sizeError);
+                continue;
+            }
 
             if (!cmp.passed) {
                 QDir().mkpath(themeFailDir);
@@ -634,7 +651,11 @@ private slots:
         QFontDatabase::addApplicationFont(":/static/font/Ubuntu-R.ttf");
 
         mApp = new App();
-        mApp->resize(1024, 768);
+#ifdef Q_OS_MACOS
+        // AppKit shrinks an on-screen window to fit the runner's usable screen.
+        mApp->setAttribute(Qt::WA_DontShowOnScreen);
+#endif
+        mApp->resize(kCaptureSize);
         mApp->show();
         QApplication::processEvents();
         QTest::qWait(500);
@@ -775,7 +796,8 @@ private slots:
         b.fill(Qt::black);
         CompareResult r = compareImages(a, b, QRegion(), 99.0, 64);
         QVERIFY(!r.passed);
-        QCOMPARE(r.diffPercent, 100.0);
+        QCOMPARE(r.sizeError,
+                 QStringLiteral("size mismatch: captured 64x64, reference 100x100"));
     }
 
     // ── Actual screenshot comparison slots ───────────────────────────────

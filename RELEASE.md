@@ -45,16 +45,19 @@ Every release must satisfy these — fail closed if any check fails.
    Baselines` workflow (`workflow_dispatch`) or a local `ctest -R
    ScreenshotTests` — neither is part of this gate. Before tagging:
    ```bash
-   # Latest Build run on the tagged SHA — the macOS job's "Screenshot
-   # regression tests (non-blocking)" step must be green, OR you must
-   # download the screenshot-diffs-nexis-macos-arm64 artifact, visually
-   # confirm every diff is an intended change, and either re-run `Regenerate
-   # Screenshot Baselines` (workflow_dispatch) and commit the refreshed PNGs
-   # before tagging, or note the waiver in CHANGELOG.md. There is no Linux
-   # screenshot step to check.
+   # Latest Build run on the tagged SHA. Read the QTest result from the log:
+   # the step is continue-on-error, so its conclusion is green even when the
+   # suite fails.
    gh run list --workflow build.yml --branch native --limit 1
-   gh run view <run-id> --log | grep -E "Screenshot regression tests"
+   gh run view <run-id> --log | grep -E '^macOS .*Totals:'
    ```
+   Pass means a `Totals:` line with `0 failed` and `0 skipped`. No line at all
+   is a fail (crash, hang or timeout). Otherwise, download the
+   `screenshot-diffs-nexis-macos-arm64` artifact (kept 1 day), visually confirm
+   every diff is an intended change, and either re-run `Regenerate Screenshot
+   Baselines` (workflow_dispatch) and commit the refreshed PNGs before tagging,
+   or note the waiver in CHANGELOG.md. There is no Linux screenshot step to
+   check.
    Any open page-visual PRs in this release must regenerate the affected
    refs in the same PR; never tag against a known-stale baseline without a
    recorded waiver. WI-19 in the audit remediation plan is the rationale.
