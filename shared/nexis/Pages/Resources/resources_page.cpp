@@ -229,9 +229,9 @@ void ResourcesPage::init()
     // keep ticks flowing. Invalidate the baselines here too so the first
     // sample after resume re-baselines instead of plotting a delta spanning
     // the whole paused interval.
-    connect(SignalMapper::ins(), &SignalMapper::sigAppVisibilityChanged,
-            this, [this](bool visible) {
-        if (!visible)
+    connect(DataRefreshService::ins(), &DataRefreshService::pausedChanged,
+            this, [this](bool paused) {
+        if (paused)
             invalidateIOBaselines();
     });
 

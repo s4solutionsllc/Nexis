@@ -55,6 +55,10 @@ public:
     void pause();
     void resume();
     bool isPaused() const;
+    // An on-screen surface other than the main window (the Mini Monitor) holds
+    // one of these while shown: no pause and no unfocused downshift meanwhile.
+    void addLiveSurface();
+    void removeLiveSurface();
     void setProcessRefreshInterval(int ms);
     void pauseProcessTimer();
     void resumeProcessTimer();
@@ -94,6 +98,7 @@ public:
     const RepoHealthCache &lastRepoHealthCache() const { return mLastRepoHealthCache; }
 
 signals:
+    void pausedChanged(bool paused);
     void cpuUpdated(const QList<int> &percents, double clockGHz, const QList<double> &loadAvgs);
     void memoryUpdated(const MemorySnapshot &snap);
     void networkUpdated(quint64 rxBytes, quint64 txBytes);
@@ -145,6 +150,8 @@ private:
 
     bool mPaused;
     bool mProcessPaused;
+    bool mAppHidden = false;
+    int mLiveSurfaces = 0;
     bool mUpdateCheckRunning;
     bool mDiskHealthRunning = false;
     bool mDiskUsageRunning = false;

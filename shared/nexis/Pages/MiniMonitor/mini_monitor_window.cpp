@@ -154,12 +154,14 @@ void MiniMonitorWindow::setSubscribed(bool subscribed)
                 this, &MiniMonitorWindow::onDiskUsageUpdated);
         connect(DataRefreshService::ins(), &DataRefreshService::gpuUpdated,
                 this, &MiniMonitorWindow::onGpuUpdated);
+        DataRefreshService::ins()->addLiveSurface();
     } else {
         disconnect(DataRefreshService::ins(), nullptr, this, nullptr);
         DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Cpu);
         DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Memory);
         DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::DiskUsage);
         DataRefreshService::ins()->unsubscribe(DataRefreshService::Signal::Gpu);
+        DataRefreshService::ins()->removeLiveSurface();
     }
 }
 

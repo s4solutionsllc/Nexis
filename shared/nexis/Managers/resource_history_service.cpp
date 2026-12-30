@@ -3,7 +3,6 @@
 #include "Managers/data_refresh_service.h"
 #include "Managers/info_manager.h"
 #include "Managers/setting_manager.h"
-#include "signal_mapper.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -26,14 +25,8 @@ ResourceHistoryService::ResourceHistoryService(InfoManager *infoManager,
     connect(mFlushTimer, &QTimer::timeout, this, &ResourceHistoryService::onFlushTick);
     connect(mPruneTimer, &QTimer::timeout, this, &ResourceHistoryService::onPruneTick);
 
-    // DataRefreshService's own sigAppVisibilityChanged handler is connected
-    // in its constructor, which runs the first time anyone calls
-    // DataRefreshService::ins() — well before this service is constructed in
-    // App's startup sequence. Qt invokes directly-connected slots in
-    // connection order, so by the time onVisibilityChanged() below runs,
-    // mRefresh->isPaused() already reflects the new state.
-    connect(SignalMapper::ins(), &SignalMapper::sigAppVisibilityChanged,
-            this, &ResourceHistoryService::onVisibilityChanged);
+    connect(mRefresh, &DataRefreshService::pausedChanged,
+            this, &ResourceHistoryService::onPausedChanged);
 
     connect(qApp, &QCoreApplication::aboutToQuit, this, &ResourceHistoryService::flush);
 }
@@ -108,9 +101,9 @@ void ResourceHistoryService::updateLiveSubscription()
     mSubscribedLive = shouldSubscribe;
 }
 
-void ResourceHistoryService::onVisibilityChanged(bool visible)
+void ResourceHistoryService::onPausedChanged(bool paused)
 {
-    Q_UNUSED(visible)
+    Q_UNUSED(paused)
     if (mEnabled)
         updateLiveSubscription();
 }

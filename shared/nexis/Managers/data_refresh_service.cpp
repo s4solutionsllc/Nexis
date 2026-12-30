@@ -48,11 +48,16 @@ DataRefreshService::DataRefreshService(InfoManager *infoManager,
     connect(mFastTimer, &QTimer::timeout, this, &DataRefreshService::onFastTick);
     connect(mMediumTimer, &QTimer::timeout, this, &DataRefreshService::onMediumTick);
     connect(mSlowTimer, &QTimer::timeout, this, &DataRefreshService::onSlowTick);
-    connect(mProcessTimer, &QTimer::timeout, this, &DataRefreshService::onProcessTick);
+    // The process list is only drawn in the main window.
+    connect(mProcessTimer, &QTimer::timeout, this, [this]() {
+        if (!mAppHidden)
+            onProcessTick();
+    });
     connect(mUpdateTimer, &QTimer::timeout, this, &DataRefreshService::onUpdateTick);
 
     connect(SignalMapper::ins(), &SignalMapper::sigAppVisibilityChanged,
             this, [this](bool visible) {
+        mAppHidden = !visible;
         if (visible)
             resume();
         else
@@ -138,11 +143,11 @@ void DataRefreshService::setPowerMode(PowerMode mode)
         fastMs = 5000;  mediumMs = 30000;  slowMs = 60000;  break;
     }
 
-    // Only restart timers that were already running; leave the process and
-    // update timers alone (they have their own cadence rules).
-    if (mFastTimer->isActive())    mFastTimer->start(fastMs);
-    if (mMediumTimer->isActive())  mMediumTimer->start(mediumMs);
-    if (mSlowTimer->isActive())    mSlowTimer->start(slowMs);
+    // setInterval also applies to stopped timers, so resume() picks up the
+    // current tier. The process and update timers have their own cadence.
+    mFastTimer->setInterval(fastMs);
+    mMediumTimer->setInterval(mediumMs);
+    mSlowTimer->setInterval(slowMs);
 }
 
 bool DataRefreshService::isCpuPayloadEmittable(const QList<int> &percents)
@@ -157,7 +162,7 @@ bool DataRefreshService::isCpuPayloadEmittable(const QList<int> &percents)
 void DataRefreshService::recomputePowerMode()
 {
     PowerMode target = PowerMode::Normal;
-    if (!mFocused)
+    if (!mFocused && mLiveSurfaces == 0)
         target = PowerMode::Unfocused;   // unfocused dominates — most aggressive
     else if (mOnBattery)
         target = PowerMode::Battery;
@@ -192,7 +197,7 @@ void DataRefreshService::pause()
         return;
 
     // Don't pause in kiosk mode — monitoring display must stay live
-    if (sm->getKioskMode())
+    if (sm->getKioskMode() || mLiveSurfaces > 0)
         return;
 
     mPaused = true;
@@ -201,6 +206,7 @@ void DataRefreshService::pause()
     mSlowTimer->stop();
     mProcessTimer->stop();
     mUpdateTimer->stop();
+    emit pausedChanged(true);
 }
 
 void DataRefreshService::resume()
@@ -209,6 +215,7 @@ void DataRefreshService::resume()
         return;
 
     mPaused = false;
+    emit pausedChanged(false);
 
     // Immediate refresh to bring UI up to date
     onFastTick();
@@ -228,6 +235,23 @@ void DataRefreshService::resume()
 bool DataRefreshService::isPaused() const
 {
     return mPaused;
+}
+
+void DataRefreshService::addLiveSurface()
+{
+    ++mLiveSurfaces;
+    recomputePowerMode();
+    resume();
+}
+
+void DataRefreshService::removeLiveSurface()
+{
+    if (mLiveSurfaces == 0)
+        return;
+    --mLiveSurfaces;
+    recomputePowerMode();
+    if (mAppHidden)
+        pause();
 }
 
 void DataRefreshService::setProcessRefreshInterval(int ms)
