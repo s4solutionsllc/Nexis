@@ -69,13 +69,15 @@ public:
 
     // Subscriber counting — pages call these from onPageActivated /
     // onPageDeactivated. Idempotent across many pages.
-    void subscribe(Signal s);
-    void unsubscribe(Signal s);
+    // A background subscription also counts while paused, and keeps the fast and
+    // medium timers running at the Unfocused cadence.
+    void subscribe(Signal s, bool background = false);
+    void unsubscribe(Signal s, bool background = false);
     bool hasSubscribers(Signal s) const;
 
     // FR-105: cadence tiers. The service picks one based on focus state
     // (sigAppFocusChanged) and whether the laptop is on battery. Minimized
-    // to tray keeps the existing pause() behaviour separate.
+    // to tray goes through pause() instead.
     enum class PowerMode { Normal, Battery, Unfocused };
     void setPowerMode(PowerMode mode);
     PowerMode powerMode() const { return mPowerMode; }
@@ -149,6 +151,7 @@ private:
     QTimer *mUpdateTimer;
 
     bool mPaused;
+    bool mStopped = false;
     bool mProcessPaused;
     bool mAppHidden = false;
     int mLiveSurfaces = 0;
@@ -177,12 +180,15 @@ private:
 
     // Subscriber counters, one per Signal enum value.
     int mSubscriberCounts[static_cast<int>(Signal::_Count)] = {0};
+    int mBackgroundCounts[static_cast<int>(Signal::_Count)] = {0};
 
     PowerMode mPowerMode = PowerMode::Normal;
     bool mFocused = true;
     bool mOnBattery = false;
 
     void recomputePowerMode();
+    void applyIntervals();
+    void syncPausedTimers();
 };
 
 #endif // DATA_REFRESH_SERVICE_H

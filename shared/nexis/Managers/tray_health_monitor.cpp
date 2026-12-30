@@ -29,6 +29,7 @@ void TrayHealthMonitor::setEnabled(bool enabled)
     if (mEnabled == enabled)
         return;
     mEnabled = enabled;
+    mLastScoreText.clear(); // re-enabling must emit even an unchanged score
     mHealthFeed.setEnabled(enabled);
     if (mEnabled)
         updateScoreText();
@@ -42,7 +43,11 @@ void TrayHealthMonitor::updateScoreText()
     const HealthScoreCalculator &calc = mHealthFeed.calculator();
     const int score = calc.compositeScore();
     const QString label = calc.scoreLabel();
-    emit scoreTextChanged(MenuBarFormatUtil::formatHealthTitle(score, label));
+    const QString text = MenuBarFormatUtil::formatHealthTitle(score, label);
+    if (text == mLastScoreText)
+        return;
+    mLastScoreText = text;
+    emit scoreTextChanged(text);
 }
 
 void TrayHealthMonitor::startClean()

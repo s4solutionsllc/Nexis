@@ -17,16 +17,20 @@ struct MemorySnapshot;
 // configured number of seconds (0 = fire immediately), then stay quiet for
 // kCooldownMs. Owns no UI: App turns alertTriggered() into a tray balloon.
 //
-// Samples come from DataRefreshService, so — like every other consumer —
-// evaluation pauses while the window is hidden. The tracker treats the
-// resulting sample gap as a restart rather than as time spent above the
-// threshold, so a long hidden period can't fabricate a "sustained" alert.
+// Samples come from DataRefreshService through background subscriptions, so
+// evaluation carries on while the window is hidden. The disk threshold is held
+// here too, but DashboardPage does that check.
 class ResourceAlertMonitor : public QObject
 {
     Q_OBJECT
 
 public:
+    enum Metric { Cpu, Memory, Temp, MetricCount };
+
     static constexpr qint64 kCooldownMs = 10 * 60 * 1000;
+
+    static SustainedThresholdTracker::Config trackerConfig(Metric metric, int threshold,
+                                                           int durationSecs);
 
     explicit ResourceAlertMonitor(QObject *parent = nullptr,
                                   DataRefreshService *refresh = nullptr,
@@ -46,8 +50,6 @@ private slots:
     void onTempUpdated();
 
 private:
-    enum Metric { Cpu, Memory, Temp, MetricCount };
-
     void evaluate(Metric metric, double value);
     void applySubscription(Metric metric, bool wanted);
 
@@ -59,6 +61,7 @@ private:
     int mThresholds[MetricCount] = {};
     int mDurationsSecs[MetricCount] = {};
     bool mSubscribed[MetricCount] = {};
+    bool mDiskSubscribed = false;
 };
 
 #endif // RESOURCE_ALERT_MONITOR_H

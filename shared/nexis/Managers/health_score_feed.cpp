@@ -17,7 +17,8 @@ double hottestIncludedTempC(InfoManager *im)
 }
 }
 
-HealthScoreFeed::HealthScoreFeed(QObject *parent) : QObject(parent)
+HealthScoreFeed::HealthScoreFeed(QObject *parent, bool background)
+    : QObject(parent), mBackground(background)
 {
 }
 
@@ -36,13 +37,13 @@ void HealthScoreFeed::setEnabled(bool enabled)
 
     if (!mEnabled) {
         disconnect(svc, nullptr, this, nullptr);
-        svc->unsubscribe(DataRefreshService::Signal::Cpu);
-        svc->unsubscribe(DataRefreshService::Signal::Memory);
-        svc->unsubscribe(DataRefreshService::Signal::DiskUsage);
+        svc->unsubscribe(DataRefreshService::Signal::Cpu, mBackground);
+        svc->unsubscribe(DataRefreshService::Signal::Memory, mBackground);
+        svc->unsubscribe(DataRefreshService::Signal::DiskUsage, mBackground);
         if (mHasTemp)
-            svc->unsubscribe(DataRefreshService::Signal::Temp);
+            svc->unsubscribe(DataRefreshService::Signal::Temp, mBackground);
         if (mHasBattery)
-            svc->unsubscribe(DataRefreshService::Signal::Battery);
+            svc->unsubscribe(DataRefreshService::Signal::Battery, mBackground);
         mHasTemp = mHasBattery = false;
         return;
     }
@@ -65,18 +66,18 @@ void HealthScoreFeed::setEnabled(bool enabled)
         mCalculator.applyBattery(im->getBatteryData());
     mCalculator.applyDrives(im->getDriveHealth());
 
-    svc->subscribe(DataRefreshService::Signal::Cpu);
-    svc->subscribe(DataRefreshService::Signal::Memory);
-    svc->subscribe(DataRefreshService::Signal::DiskUsage);
+    svc->subscribe(DataRefreshService::Signal::Cpu, mBackground);
+    svc->subscribe(DataRefreshService::Signal::Memory, mBackground);
+    svc->subscribe(DataRefreshService::Signal::DiskUsage, mBackground);
     connect(svc, &DataRefreshService::cpuUpdated, this, &HealthScoreFeed::onCpuUpdated);
     connect(svc, &DataRefreshService::memoryUpdated, this, &HealthScoreFeed::onMemoryUpdated);
     connect(svc, &DataRefreshService::diskUsageUpdated, this, &HealthScoreFeed::onDiskUsageUpdated);
     if (mHasTemp) {
-        svc->subscribe(DataRefreshService::Signal::Temp);
+        svc->subscribe(DataRefreshService::Signal::Temp, mBackground);
         connect(svc, &DataRefreshService::tempUpdated, this, &HealthScoreFeed::onTempUpdated);
     }
     if (mHasBattery) {
-        svc->subscribe(DataRefreshService::Signal::Battery);
+        svc->subscribe(DataRefreshService::Signal::Battery, mBackground);
         connect(svc, &DataRefreshService::batteryUpdated, this, &HealthScoreFeed::onBatteryUpdated);
     }
     // diskHealthUpdated has no subscriber gate — it rides the slow tick.

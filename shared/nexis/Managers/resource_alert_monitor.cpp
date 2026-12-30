@@ -22,6 +22,20 @@ ResourceAlertMonitor::ResourceAlertMonitor(QObject *parent, DataRefreshService *
     reloadSettings();
 }
 
+SustainedThresholdTracker::Config ResourceAlertMonitor::trackerConfig(Metric metric, int threshold,
+                                                                      int durationSecs)
+{
+    SustainedThresholdTracker::Config config;
+    config.threshold = threshold;
+    config.durationMs = qint64(durationSecs) * 1000;
+    config.cooldownMs = kCooldownMs;
+    // Temperature ticks every 30 s when unfocused or hidden, so the default gap
+    // limit would restart the episode on ordinary timer jitter.
+    if (metric == Temp)
+        config.maxGapMs = 90000;
+    return config;
+}
+
 void ResourceAlertMonitor::reloadSettings()
 {
     mThresholds[Cpu] = mSettings->getCpuAlertPercent();
@@ -32,12 +46,17 @@ void ResourceAlertMonitor::reloadSettings()
     mDurationsSecs[Temp] = mSettings->getTempAlertSeconds();
 
     for (int m = 0; m < MetricCount; ++m) {
-        SustainedThresholdTracker::Config config;
-        config.threshold = mThresholds[m];
-        config.durationMs = qint64(mDurationsSecs[m]) * 1000;
-        config.cooldownMs = kCooldownMs;
-        mTrackers[m].setConfig(config);
+        mTrackers[m].setConfig(trackerConfig(Metric(m), mThresholds[m], mDurationsSecs[m]));
         applySubscription(Metric(m), mThresholds[m] > 0);
+    }
+
+    const bool wantDisk = mSettings->getDiskAlertPercent() > 0;
+    if (wantDisk != mDiskSubscribed) {
+        mDiskSubscribed = wantDisk;
+        if (wantDisk)
+            mRefresh->subscribe(DataRefreshService::Signal::DiskUsage, true);
+        else
+            mRefresh->unsubscribe(DataRefreshService::Signal::DiskUsage, true);
     }
 }
 
@@ -53,9 +72,9 @@ void ResourceAlertMonitor::applySubscription(Metric metric, bool wanted)
         DataRefreshService::Signal::Temp,
     };
     if (wanted)
-        mRefresh->subscribe(kSignals[metric]);
+        mRefresh->subscribe(kSignals[metric], true);
     else
-        mRefresh->unsubscribe(kSignals[metric]);
+        mRefresh->unsubscribe(kSignals[metric], true);
 }
 
 void ResourceAlertMonitor::onCpuUpdated(const QList<int> &percents)

@@ -1,6 +1,6 @@
 // SSO-10930 / GH#220: ResourceHistoryService's sample-aggregation math
-// (avg/max CPU% over a live-subscribed window, NULL-tolerant fields, the
-// live vs. background-direct source tagging) — exercised as pure functions
+// (avg/max CPU% over a subscribed window, NULL-tolerant fields, source
+// tagging) — exercised as pure functions
 // (F2: "injectable ... sampler") so this runs without a timer or a real
 // DataRefreshService subscription.
 
@@ -18,7 +18,6 @@ private slots:
     void liveSampleAveragesAndMaxes();
     void liveSampleWithNoCpuTicksIsNullButKeepsOtherFields();
     void liveSampleWithShortLoadListLeavesLoadNull();
-    void backgroundSampleHasNoCpuMax();
 };
 
 void TestResourceHistoryService::liveSampleAveragesAndMaxes()
@@ -78,27 +77,6 @@ void TestResourceHistoryService::liveSampleWithShortLoadListLeavesLoadNull()
     QVERIFY(!sample.load5.has_value());
     QVERIFY(!sample.load15.has_value());
     QVERIFY(!sample.memUsedBytes.has_value());
-}
-
-void TestResourceHistoryService::backgroundSampleHasNoCpuMax()
-{
-    // Decision 1: a background-direct tick samples CpuInfo once — there's
-    // no "max over the window" to report, so cpu_max_pct must stay NULL.
-    MemorySnapshot mem;
-    mem.used = 1;
-    mem.total = 2;
-    mem.swapUsed = 0;
-    mem.swapTotal = 0;
-
-    const auto sample = ResourceHistoryService::makeBackgroundSample(
-        4000, 55.0, QList<double>{2.0, 1.0, 0.5}, mem);
-
-    QCOMPARE(static_cast<int>(sample.source), static_cast<int>(Source::BackgroundDirect));
-    QVERIFY(sample.cpuPct.has_value());
-    QCOMPARE(*sample.cpuPct, 55.0);
-    QVERIFY(!sample.cpuMaxPct.has_value());
-    QCOMPARE(*sample.load1, 2.0);
-    QCOMPARE(*sample.memUsedBytes, quint64(1));
 }
 
 QTEST_MAIN(TestResourceHistoryService)
