@@ -6115,5 +6115,47 @@
         "jammy": 40
       }
     }
+  },
+  {
+    "date": "2026-12-30",
+    "totals": {
+      "all": 11288,
+      "byChannel": {
+        "deb-direct": 2688,
+        "appimage": 4915,
+        "dmg-direct": 659,
+        "brew": 318,
+        "apt": 1207,
+        "aur": 1501
+      }
+    },
+    "latestVersion": {
+      "version": "2.16.2",
+      "byChannel": {
+        "deb-direct": 137,
+        "appimage": 230,
+        "dmg-direct": 20,
+        "brew": 28,
+        "apt": 110,
+        "aur": 134
+      }
+    },
+    "aur": {
+      "votes": 3,
+      "popularity": 0.121991
+    },
+    "detail": {
+      "appimageByArch": {
+        "x86_64": 4214,
+        "arm64": 701
+      },
+      "aptBySeries": {
+        "stonking": 5,
+        "resolute": 711,
+        "questing": 42,
+        "noble": 409,
+        "jammy": 40
+      }
+    }
   }
 ]
