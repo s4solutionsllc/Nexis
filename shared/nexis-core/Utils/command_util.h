@@ -60,6 +60,22 @@ public:
 
     static bool isExecutable(const QString &cmd);
 
+    // SSO-30422: quitting waits for the worker threads, so a slow background
+    // check runs under a CancellableScope that lets cancelChecks() kill its
+    // commands. Read-only work only: a killed command may be half done. Take
+    // the token when the work is queued, so a later cancel also stops work that
+    // has not started yet.
+    class NEXISCORESHARED_EXPORT CancellableScope
+    {
+    public:
+        explicit CancellableScope(quint64 token);
+        ~CancellableScope();
+    };
+    static quint64 cancelToken();
+    static void cancelChecks();
+    // True only on a thread whose CancellableScope has been cancelled.
+    static bool isCancelled();
+
     // SSO-29427 test seam: observe (and optionally replace) every elevated
     // invocation. The interceptor runs at the top of sudoExecWithStatus on
     // both platforms; when it returns true its `out` is the result and

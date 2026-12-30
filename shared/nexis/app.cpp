@@ -29,6 +29,7 @@
 #include <QEvent>
 #include <QWindow>
 #include <QThreadPool>
+#include <Utils/command_util.h>
 #include <QCursor>
 #include <QMessageBox>
 #include <QLabel>
@@ -75,6 +76,10 @@ App::App(QWidget *parent) :
     mSidebarBtnGroup(new QButtonGroup(this))
 {
     ui->setupUi(this);
+
+    // Qt sends no close event to a hidden window, so a quit from the tray
+    // only reaches this.
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [] { CommandUtil::cancelChecks(); });
 
     mSidebarBtnGroup->setExclusive(true);
 
@@ -939,6 +944,7 @@ void App::closeEvent(QCloseEvent *event)
     mTrayIcon->hide();
     event->accept();
 
+    CommandUtil::cancelChecks();
     QThreadPool::globalInstance()->waitForDone();
 
     if (!quitting)

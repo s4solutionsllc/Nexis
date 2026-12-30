@@ -6,6 +6,7 @@
 #include <QCloseEvent>
 #include <QDialog>
 #include <QStandardPaths>
+#include <QtConcurrent>
 #include <functional>
 #include <memory>
 
@@ -14,6 +15,7 @@
 #include "mini_monitor_window.h"
 #include "setting_manager.h"
 #include "tray_menu_model.h"
+#include <Utils/command_util.h>
 
 namespace {
 
@@ -161,6 +163,36 @@ private slots:
         QVERIFY(windows.main->isVisible());
         QVERIFY(windows.monitor->isVisible());
         QVERIFY(SettingManager::ins()->getMiniMonitorVisible());
+    }
+
+    void quitDoesNotWaitForABackgroundCheck_data()
+    {
+        QTest::addColumn<bool>("mainWindowShowing");
+
+        QTest::newRow("main window showing") << true;
+        QTest::newRow("main window hidden") << false;
+    }
+
+    void quitDoesNotWaitForABackgroundCheck()
+    {
+        QFETCH(bool, mainWindowShowing);
+        Windows windows;
+        if (!mainWindowShowing)
+            windows.main->hide();
+
+        QSemaphore started;
+        QFuture<void> check = QtConcurrent::run([&started, token = CommandUtil::cancelToken()] {
+            const CommandUtil::CancellableScope scope(token);
+            started.release();
+            CommandUtil::execWithStatus("sleep", {"30"});
+        });
+        started.acquire();
+
+        QElapsedTimer timer;
+        timer.start();
+        QVERIFY(quits([&windows] { windows.action("Quit")->trigger(); }));
+        check.waitForFinished();
+        QVERIFY2(timer.elapsed() < 10000, qPrintable(QString::number(timer.elapsed())));
     }
 
     void closeHidesToTray_data()

@@ -48,6 +48,9 @@ QByteArray SparkleUpdateScanner::fetchFeed(const QString &feedUrl)
         return {};
     }
 
+    if (CommandUtil::isCancelled())
+        return {};
+
     // Must be called from a non-GUI thread.  We spin a local event loop to
     // drive the async QNetworkAccessManager without blocking the GUI thread.
     QNetworkAccessManager nam;
@@ -71,6 +74,14 @@ QByteArray SparkleUpdateScanner::fetchFeed(const QString &feedUrl)
         loop.quit();
     });
     timeoutTimer.start();
+
+    QTimer cancelPoll;
+    QObject::connect(&cancelPoll, &QTimer::timeout, &loop, [reply]() {
+        if (CommandUtil::isCancelled())
+            reply->abort();
+    });
+    cancelPoll.start(100);
+
     loop.exec();
     timeoutTimer.stop();
 
