@@ -10,6 +10,9 @@
 #include <Info/gpu_info.h>
 #include <Utils/mini_monitor_format_util.h>
 #include "signal_mapper.h"
+#ifdef Q_OS_MAC
+#include "macos_window_helper.h"
+#endif
 #include "nexis_application.h"
 
 #include <QVBoxLayout>
@@ -38,7 +41,10 @@ MiniMonitorWindow::MiniMonitorWindow(QWidget *parent)
     // visible/on-top even if `parent` (the main window) is minimized or
     // hidden to tray — the whole point of a glanceable surface. `parent` is
     // still passed for ownership/cleanup, not for window-manager behavior.
-    : QWidget(parent, Qt::Window | Qt::WindowStaysOnTopHint)
+    // CustomizeWindowHint makes the title-bar buttons opt-in: Close only (SSO-30429).
+    : QWidget(parent, Qt::Window | Qt::WindowStaysOnTopHint | Qt::CustomizeWindowHint
+                          | Qt::WindowTitleHint | Qt::WindowSystemMenuHint
+                          | Qt::WindowCloseButtonHint)
 {
     setObjectName("miniMonitorWindow");
     // Plain top-level QWidgets don't paint their QSS background by default;
@@ -268,6 +274,11 @@ void MiniMonitorWindow::persistGeometry()
 void MiniMonitorWindow::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
+#ifdef Q_OS_MAC
+    // Qt only greys these out on macOS. Offscreen has no NSView behind winId().
+    if (QGuiApplication::platformName() == QLatin1String("cocoa"))
+        nexis_macos_hide_minimize_zoom_buttons(reinterpret_cast<void *>(winId()));
+#endif
     setSubscribed(true);
     SettingManager::ins()->setMiniMonitorVisible(true);
     emit visibilityToggled(true);

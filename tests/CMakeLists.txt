@@ -1449,6 +1449,19 @@ if(NOT APPLE)
   set_tests_properties(QuitBehaviorTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
 
+# SSO-30429: the Mini Monitor's title bar asks for Close only.
+add_nexis_test(NAME MiniMonitorWindowTests
+  SOURCES
+    managers/test_mini_monitor_window.cpp
+  INCLUDES
+    "${GUI_SHARED_DIR}"
+    "${GUI_SHARED_DIR}/Managers"
+    "${GUI_SHARED_DIR}/Pages/MiniMonitor"
+  LIBS
+    nexis-gui Qt6::Widgets
+)
+set_tests_properties(MiniMonitorWindowTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # ── Theme validation tests ─────────────────────────────────────────────────────
 add_nexis_test(NAME ThemeTokenTests   SOURCES theme/test_theme_tokens.cpp)
 add_nexis_test(NAME FocusVisibleTests SOURCES theme/test_focus_visible.cpp)
