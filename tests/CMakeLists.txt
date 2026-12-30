@@ -1460,7 +1460,12 @@ add_nexis_test(NAME MiniMonitorWindowTests
   LIBS
     nexis-gui Qt6::Widgets
 )
-set_tests_properties(MiniMonitorWindowTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+# Native on macOS, where the test reads the real title-bar buttons.
+if(APPLE)
+  target_sources(test-MiniMonitorWindowTests PRIVATE managers/mini_monitor_title_bar_macos.mm)
+else()
+  set_tests_properties(MiniMonitorWindowTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
 
 # ── Theme validation tests ─────────────────────────────────────────────────────
 add_nexis_test(NAME ThemeTokenTests   SOURCES theme/test_theme_tokens.cpp)

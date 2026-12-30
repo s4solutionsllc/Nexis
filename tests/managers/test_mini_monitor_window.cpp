@@ -3,6 +3,11 @@
 
 #include "mini_monitor_window.h"
 
+#ifdef Q_OS_MAC
+// Bit per title-bar button on screen: 1 close, 2 minimize, 4 zoom.
+int shownTitleBarButtons(void *nsView);
+#endif
+
 class TestMiniMonitorWindow : public QObject
 {
     Q_OBJECT
@@ -22,6 +27,22 @@ private slots:
         QVERIFY(!flags.testFlag(Qt::WindowMaximizeButtonHint));
         QVERIFY(!flags.testFlag(Qt::FramelessWindowHint));
     }
+
+#ifdef Q_OS_MAC
+    void macTitleBarShowsCloseOnly()
+    {
+        if (QGuiApplication::platformName() != QLatin1String("cocoa"))
+            QSKIP("needs a native macOS window");
+        MiniMonitorWindow window;
+
+        for (int open = 0; open < 2; ++open) {
+            window.show();
+            QVERIFY(QTest::qWaitForWindowExposed(&window));
+            QCOMPARE(shownTitleBarButtons(reinterpret_cast<void *>(window.winId())), 1);
+            window.close();
+        }
+    }
+#endif
 };
 
 int main(int argc, char *argv[])
