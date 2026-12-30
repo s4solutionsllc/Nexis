@@ -1,4 +1,5 @@
 #include "app.h"
+#include "nexis_application.h"
 #include "Managers/tool_manager.h"
 #include "ui_app.h"
 #include "Pages/Network/net_usage_tracker.h"
@@ -923,7 +924,9 @@ void App::closeEvent(QCloseEvent *event)
     SettingManager::ins()->setWindowGeometry(saveGeometry());
     SettingManager::ins()->setWindowState(saveState());
 
-    if (SettingManager::ins()->getMinimizeToTray() && QSystemTrayIcon::isSystemTrayAvailable()) {
+    const bool quitting = NexisApplication::isQuitting();
+    if (closeHidesToTray(SettingManager::ins()->getMinimizeToTray(),
+                         QSystemTrayIcon::isSystemTrayAvailable(), quitting)) {
         emit SignalMapper::ins()->sigAppVisibilityChanged(false);
         hide();
 #ifdef Q_OS_MAC
@@ -938,7 +941,8 @@ void App::closeEvent(QCloseEvent *event)
 
     QThreadPool::globalInstance()->waitForDone();
 
-    qApp->quit();
+    if (!quitting)
+        qApp->quit();
 }
 
 void App::changeEvent(QEvent *event)
@@ -1862,7 +1866,7 @@ void App::setupMenuBar()
     QAction *quit = appMenu->addAction(tr("Quit Nexis"));
     quit->setMenuRole(QAction::QuitRole);
     quit->setShortcut(QKeySequence::Quit);
-    connect(quit, &QAction::triggered, this, &QWidget::close);
+    connect(quit, &QAction::triggered, qApp, &QCoreApplication::quit);
 
     QMenu *viewMenu = bar->addMenu(tr("&View"));
     QAction *palette = viewMenu->addAction(tr("Command Palette"));

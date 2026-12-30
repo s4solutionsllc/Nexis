@@ -1431,6 +1431,20 @@ add_nexis_test(NAME BrowserSqliteCleanerTests
     nexis-gui Qt6::Widgets Qt6::Sql
 )
 
+# SSO-30422: Quit must exit with any mix of windows showing. Drives the real
+# App window and its Quit actions, so it links the full GUI library.
+add_nexis_test(NAME QuitBehaviorTests
+  SOURCES
+    managers/test_quit_behavior.cpp
+  INCLUDES
+    "${GUI_SHARED_DIR}"
+    "${GUI_SHARED_DIR}/Managers"
+    "${GUI_SHARED_DIR}/Pages/MiniMonitor"
+  LIBS
+    nexis-gui Qt6::Widgets
+)
+set_tests_properties(QuitBehaviorTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 # ── Theme validation tests ─────────────────────────────────────────────────────
 add_nexis_test(NAME ThemeTokenTests   SOURCES theme/test_theme_tokens.cpp)
 add_nexis_test(NAME FocusVisibleTests SOURCES theme/test_focus_visible.cpp)

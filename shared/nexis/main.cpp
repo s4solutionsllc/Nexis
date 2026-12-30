@@ -23,6 +23,7 @@
 #include <cstdio>
 
 #include "app.h"
+#include "nexis_application.h"
 #include <Managers/setting_manager.h>
 #include <Managers/cleaner_service.h>
 #include <Managers/schedule_manager.h>
@@ -329,7 +330,7 @@ int main(int argc, char *argv[])
         qputenv("QT_QPA_PLATFORM", "offscreen");
     }
 
-    QApplication app(argc, argv);
+    NexisApplication app(argc, argv);
     app.setStyle(QStyleFactory::create("Fusion"));
     app.setQuitOnLastWindowClosed(false);
 

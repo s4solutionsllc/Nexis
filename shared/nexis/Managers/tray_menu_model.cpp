@@ -42,3 +42,8 @@ bool trayActivationOpensWindow(QSystemTrayIcon::ActivationReason reason, bool is
 
     return reason == QSystemTrayIcon::Trigger || reason == QSystemTrayIcon::DoubleClick;
 }
+
+bool closeHidesToTray(bool minimizeToTray, bool trayAvailable, bool quitting)
+{
+    return minimizeToTray && trayAvailable && !quitting;
+}

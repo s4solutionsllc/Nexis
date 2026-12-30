@@ -1,0 +1,1 @@
+Quit now always exits Nexis. With the Mini Monitor open, Quit from the tray could close the monitor and leave Nexis running, and with Minimize to Tray on, File > Quit Nexis (Cmd+Q / Ctrl+Q) only hid the window. A Mini Monitor that was open when you quit also comes back at the next launch (SSO-30422).
