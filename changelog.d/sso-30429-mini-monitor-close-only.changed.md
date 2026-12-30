@@ -1,1 +1,0 @@
-The Mini Monitor window now has only a Close button: Minimize and Maximize are gone. Some Linux desktops, notably KDE Plasma on Wayland, decide which buttons to draw themselves and may still show them (SSO-30429).

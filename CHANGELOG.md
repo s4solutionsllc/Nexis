@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-12-30
+
+### Added
+- Manage sensors: identify, rename and hide temperature sensors, and keep junk ones out of calculations (SSO-29041). A new **Manage sensors** dialog (Hardware Info → Fans & Sensors, and Settings → Alerts) lists every sensor with its chip/device, raw label, live and session min/max values and a junk flag; per sensor you can rename it, hide it from pickers and lists, and exclude it from the temperature summary, Health Score and temperature alert. Suspected junk — unconnected Super-I/O inputs such as `AUXTIN0` reading 98 °C, inputs stuck at 0 °C, `PECI Agent 0 Calibration` — now starts excluded, so the system "max" and the Health Score temperature reflect real hardware instead of a floating input. Linux sensor ids now include the device (`nvme@0000:01:00.0/temp1`), so two NVMe drives no longer share `nvme/temp1`; existing dashboard bindings migrate to the first matching device. Choices persist across restarts and are included in the settings bundle export/import.
+
+### Changed
+- Health score: the disk input no longer penalises normal fullness. Each filesystem scores 100 up to 80% used and falls linearly to 0 at 98% used, and the worst filesystem (not a capacity-weighted average) sets the disk score, so a nearly full root volume is no longer hidden by large, roomy data arrays. The Dashboard tile, System Checkup, tray and mini-monitor now all use the one `HealthScoreInputs::diskScore` formula (SSO-29039).
+- The Mini Monitor window now has only a Close button: Minimize and Maximize are gone. Some Linux desktops, notably KDE Plasma on Wayland, decide which buttons to draw themselves and may still show them (SSO-30429).
+
+### Fixed
+- Drives whose SMART data can't be read (notably NVMe on Linux without elevated access, or SATA SSDs with no attribute table) now show "Unknown — SMART data unavailable" instead of "Good", and are left out of the Health score's SMART component (SSO-29040).
+- The health score now agrees across the tray, Mini Monitor, Dashboard tile and System Checkup: every surface scores CPU, memory, disk, temperature, battery and SMART health (where present) through one shared code path. Previously the tray and Mini Monitor ignored temperature/battery/SMART and System Checkup never scored memory, so the same machine could show 42 in the tray and 60 on the Dashboard (SSO-29038).
+- Hardware Info: the per-drive **Unlock** button next to "SMART data unavailable" was clipped to an empty box; it now shows its label.
+- Ubuntu 26.10 (Stonking): the Launchpad PPA now publishes a `stonking` series, so `add-apt-repository ppa:s4solutionsllc/nexis` and `apt update` no longer fail with "does not have a Release file" (SSO-29711, GH#630).
+- The Mini Monitor now keeps updating when the main window is closed to the tray or minimized, instead of freezing on its last values (or slowing to a crawl when Nexis loses focus) (SSO-30418).
+- Quit now always exits Nexis. With the Mini Monitor open, Quit from the tray could close the monitor and leave Nexis running, and with Minimize to Tray on, File > Quit Nexis (Cmd+Q / Ctrl+Q) only hid the window. Quitting while Nexis is checking for updates no longer leaves the process running until the check finishes. A Mini Monitor that was open when you quit also comes back at the next launch (SSO-30422).
+- The tray health score and the CPU, memory, temperature and disk warnings no longer stop while Nexis is hidden to the tray. Only the readings an enabled feature needs are sampled, every 5 to 30 seconds. Temperature warnings also now fire reliably while Nexis is unfocused.
+
 ## [2.16.2] - 2026-12-15
 
 ### Fixed
