@@ -1,0 +1,1 @@
+The tray health score and the CPU, memory, temperature and disk warnings no longer stop while Nexis is hidden to the tray. Only the readings an enabled feature needs are sampled, every 5 to 30 seconds. Temperature warnings also now fire reliably while Nexis is unfocused.

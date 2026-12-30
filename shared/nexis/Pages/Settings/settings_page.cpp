@@ -436,6 +436,7 @@ void SettingsPage::on_spinTempSeconds_valueChanged(int value)
 void SettingsPage::on_spinDiskPercent_valueChanged(int value)
 {
     mSettingManager->setDiskAlertPercent(value);
+    emit SignalMapper::ins()->sigResourceAlertsChanged();
 }
 
 void SettingsPage::on_spinBatteryHealthPercent_valueChanged(int value)

@@ -92,6 +92,9 @@ DataRefreshService *DataRefreshService::ins()
 
 void DataRefreshService::start()
 {
+    mStopped = false;
+    mPaused = false;
+
     // Fire immediate ticks so pages have data before first paint
     onFastTick();
     onMediumTick();
@@ -118,6 +121,7 @@ void DataRefreshService::stop()
     mProcessTimer->stop();
     mUpdateTimer->stop();
     mPaused = true;
+    mStopped = true;
 }
 
 void DataRefreshService::setPowerMode(PowerMode mode)
@@ -126,15 +130,19 @@ void DataRefreshService::setPowerMode(PowerMode mode)
         return;
 
     mPowerMode = mode;
+    applyIntervals();
+}
 
+void DataRefreshService::applyIntervals()
+{
     // Cadence intervals, in ms. Values are first-pass guesses intended to be
-    // tuned empirically. Kiosk and minimized paths are intentionally excluded
-    // — kiosk overrides pause(), minimized fully pauses via pause().
+    // tuned empirically. While paused only background subscriptions sample,
+    // always at the Unfocused cadence.
     int fastMs = 1000;
     int mediumMs = 5000;
     int slowMs = 30000;
 
-    switch (mode) {
+    switch (mPaused ? PowerMode::Unfocused : mPowerMode) {
     case PowerMode::Normal:
         fastMs = 1000;  mediumMs = 5000;   slowMs = 30000;  break;
     case PowerMode::Battery:
@@ -143,11 +151,16 @@ void DataRefreshService::setPowerMode(PowerMode mode)
         fastMs = 5000;  mediumMs = 30000;  slowMs = 60000;  break;
     }
 
-    // setInterval also applies to stopped timers, so resume() picks up the
-    // current tier. The process and update timers have their own cadence.
-    mFastTimer->setInterval(fastMs);
-    mMediumTimer->setInterval(mediumMs);
-    mSlowTimer->setInterval(slowMs);
+    // setInterval restarts a running timer, so only touch the ones that change.
+    // It also applies to stopped timers, so resume() picks up the current tier.
+    // The process and update timers have their own cadence.
+    const auto apply = [](QTimer *timer, int ms) {
+        if (timer->interval() != ms)
+            timer->setInterval(ms);
+    };
+    apply(mFastTimer, fastMs);
+    apply(mMediumTimer, mediumMs);
+    apply(mSlowTimer, slowMs);
 }
 
 bool DataRefreshService::isCpuPayloadEmittable(const QList<int> &percents)
@@ -169,18 +182,32 @@ void DataRefreshService::recomputePowerMode()
     setPowerMode(target);
 }
 
-void DataRefreshService::subscribe(Signal s)
+void DataRefreshService::subscribe(Signal s, bool background)
 {
     const int idx = static_cast<int>(s);
-    if (idx >= 0 && idx < static_cast<int>(Signal::_Count))
-        ++mSubscriberCounts[idx];
+    if (idx < 0 || idx >= static_cast<int>(Signal::_Count))
+        return;
+    ++mSubscriberCounts[idx];
+    if (background) {
+        ++mBackgroundCounts[idx];
+        syncPausedTimers();
+    }
 }
 
-void DataRefreshService::unsubscribe(Signal s)
+void DataRefreshService::unsubscribe(Signal s, bool background)
 {
     const int idx = static_cast<int>(s);
-    if (idx >= 0 && idx < static_cast<int>(Signal::_Count) && mSubscriberCounts[idx] > 0)
+    if (idx < 0 || idx >= static_cast<int>(Signal::_Count))
+        return;
+    if (background) {
+        if (mBackgroundCounts[idx] == 0)
+            return;
+        --mBackgroundCounts[idx];
+    }
+    if (mSubscriberCounts[idx] > 0)
         --mSubscriberCounts[idx];
+    if (background)
+        syncPausedTimers();
 }
 
 bool DataRefreshService::hasSubscribers(Signal s) const
@@ -188,7 +215,24 @@ bool DataRefreshService::hasSubscribers(Signal s) const
     const int idx = static_cast<int>(s);
     if (idx < 0 || idx >= static_cast<int>(Signal::_Count))
         return false;
-    return mSubscriberCounts[idx] > 0;
+    return (mPaused ? mBackgroundCounts[idx] : mSubscriberCounts[idx]) > 0;
+}
+
+void DataRefreshService::syncPausedTimers()
+{
+    if (!mPaused || mStopped)
+        return;
+
+    bool wanted = false;
+    for (int count : mBackgroundCounts)
+        wanted = wanted || count > 0;
+
+    for (QTimer *timer : {mFastTimer, mMediumTimer}) {
+        if (!wanted)
+            timer->stop();
+        else if (!timer->isActive())
+            timer->start();
+    }
 }
 
 void DataRefreshService::pause()
@@ -201,20 +245,21 @@ void DataRefreshService::pause()
         return;
 
     mPaused = true;
-    mFastTimer->stop();
-    mMediumTimer->stop();
+    applyIntervals();
     mSlowTimer->stop();
     mProcessTimer->stop();
     mUpdateTimer->stop();
+    syncPausedTimers();
     emit pausedChanged(true);
 }
 
 void DataRefreshService::resume()
 {
-    if (!mPaused)
+    if (!mPaused || mStopped)
         return;
 
     mPaused = false;
+    applyIntervals();
     emit pausedChanged(false);
 
     // Immediate refresh to bring UI up to date

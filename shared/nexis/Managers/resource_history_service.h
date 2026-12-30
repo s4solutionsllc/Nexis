@@ -8,30 +8,15 @@
 #include <Info/memory_info.h>
 #include <Tools/resource_history_store.h>
 
-class InfoManager;
 class DataRefreshService;
 class SettingManager;
 
 // SSO-10930 / GH#220: persistent, cross-session CPU/load/memory history,
-// opt-in and off by default. Unlike every other DataRefreshService consumer
-// (TrayHealthMonitor, ResourcesPage, ...), this one must keep sampling while
-// the window is hidden/minimized — that's the whole point of the feature,
-// since GH#220 asks to diagnose issues "tied to specific games", which is
-// exactly when Nexis is minimized.
-//
-// To do that without reversing DataRefreshService's deliberate hidden-pause
-// behaviour (docs/ARCHITECTURE_REVIEW.md), this owns its own low-rate (10s)
-// QTimer that runs independently of window visibility:
-//  - While DataRefreshService is running (window visible), this subscribes
-//    to its cpuUpdated/memoryUpdated signals and aggregates (avg/max CPU%
-//    over the 10s window) rather than calling CpuInfo itself — Linux's
-//    CpuInfo keeps delta state in function-local statics, so a second
-//    direct caller would skew the Resources page's live CPU%.
-//  - While DataRefreshService::isPaused() (window hidden or in tray), this
-//    samples CpuInfo/MemoryInfo directly on its own 10s tick. Nothing else
-//    is reading those statics in that state, so it's safe.
-// Each row is tagged with its source so the data stays honest about which
-// path produced it.
+// opt-in and off by default. It holds background subscriptions to Cpu and
+// Memory, so it keeps recording while the window is hidden, and aggregates
+// (avg/max CPU% over its own 10s window). It never reads CpuInfo itself:
+// Linux's CpuInfo keeps delta state in function-local statics, so there must
+// be exactly one reader.
 class ResourceHistoryService : public QObject
 {
     Q_OBJECT
@@ -53,8 +38,6 @@ public:
     static ResourceHistoryStore::Sample makeLiveSample(
         qint64 ts, double cpuSum, double cpuMax, int cpuSampleCount,
         const QList<double> &loadAvgs, bool hasMemSnapshot, const MemorySnapshot &mem);
-    static ResourceHistoryStore::Sample makeBackgroundSample(
-        qint64 ts, double cpuPct, const QList<double> &loadAvgs, const MemorySnapshot &mem);
 
 signals:
     void historyChanged();
@@ -63,24 +46,20 @@ private slots:
     void onHistoryTick();
     void onFlushTick();
     void onPruneTick();
-    void onPausedChanged(bool paused);
     void onCpuUpdated(const QList<int> &percents, double clockGHz, const QList<double> &loadAvgs);
     void onMemoryUpdated(const MemorySnapshot &snap);
 
 private:
-    explicit ResourceHistoryService(InfoManager *infoManager = nullptr,
-                                     DataRefreshService *refreshService = nullptr,
+    explicit ResourceHistoryService(DataRefreshService *refreshService = nullptr,
                                      SettingManager *settingManager = nullptr,
                                      QObject *parent = nullptr);
 
     static ResourceHistoryService *instance;
 
-    void updateLiveSubscription();
     void flush();
     void resetLiveAccumulators();
     QString dbPath() const;
 
-    InfoManager *im;
     DataRefreshService *mRefresh;
     SettingManager *mSettings;
 
@@ -91,7 +70,6 @@ private:
     QTimer *mPruneTimer;
 
     bool mEnabled = false;
-    bool mSubscribedLive = false;
 
     QList<ResourceHistoryStore::Sample> mPendingBuffer;
 

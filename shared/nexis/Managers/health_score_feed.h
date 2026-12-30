@@ -24,7 +24,8 @@ class HealthScoreFeed : public QObject
     Q_OBJECT
 
 public:
-    explicit HealthScoreFeed(QObject *parent = nullptr);
+    // background: keep sampling while the main window is hidden.
+    explicit HealthScoreFeed(QObject *parent = nullptr, bool background = false);
     ~HealthScoreFeed() override;
 
     void setEnabled(bool enabled);
@@ -46,6 +47,7 @@ public slots:
     void onDiskHealthUpdated(const QList<DriveHealth> &drives);
 
 private:
+    const bool mBackground;
     bool mEnabled = false;
     bool mHasTemp = false;
     bool mHasBattery = false;

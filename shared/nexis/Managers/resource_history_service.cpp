@@ -1,7 +1,6 @@
 #include "resource_history_service.h"
 
 #include "Managers/data_refresh_service.h"
-#include "Managers/info_manager.h"
 #include "Managers/setting_manager.h"
 
 #include <QCoreApplication>
@@ -9,12 +8,10 @@
 
 ResourceHistoryService *ResourceHistoryService::instance = nullptr;
 
-ResourceHistoryService::ResourceHistoryService(InfoManager *infoManager,
-                                                 DataRefreshService *refreshService,
+ResourceHistoryService::ResourceHistoryService(DataRefreshService *refreshService,
                                                  SettingManager *settingManager,
                                                  QObject *parent)
     : QObject(parent),
-      im(infoManager ? infoManager : InfoManager::ins()),
       mRefresh(refreshService ? refreshService : DataRefreshService::ins()),
       mSettings(settingManager ? settingManager : SettingManager::ins()),
       mHistoryTimer(new QTimer(this)),
@@ -24,9 +21,6 @@ ResourceHistoryService::ResourceHistoryService(InfoManager *infoManager,
     connect(mHistoryTimer, &QTimer::timeout, this, &ResourceHistoryService::onHistoryTick);
     connect(mFlushTimer, &QTimer::timeout, this, &ResourceHistoryService::onFlushTick);
     connect(mPruneTimer, &QTimer::timeout, this, &ResourceHistoryService::onPruneTick);
-
-    connect(mRefresh, &DataRefreshService::pausedChanged,
-            this, &ResourceHistoryService::onPausedChanged);
 
     connect(qApp, &QCoreApplication::aboutToQuit, this, &ResourceHistoryService::flush);
 }
@@ -52,7 +46,13 @@ void ResourceHistoryService::setEnabled(bool enabled)
     if (mEnabled) {
         if (!mStore.isOpen())
             mStore.open(dbPath());
-        updateLiveSubscription();
+        mRefresh->subscribe(DataRefreshService::Signal::Cpu, true);
+        mRefresh->subscribe(DataRefreshService::Signal::Memory, true);
+        connect(mRefresh, &DataRefreshService::cpuUpdated,
+                this, &ResourceHistoryService::onCpuUpdated);
+        connect(mRefresh, &DataRefreshService::memoryUpdated,
+                this, &ResourceHistoryService::onMemoryUpdated);
+        resetLiveAccumulators();
         onPruneTick(); // B3: prune once at start, then hourly
         mHistoryTimer->start(10000);
         mFlushTimer->start(60000);
@@ -63,49 +63,16 @@ void ResourceHistoryService::setEnabled(bool enabled)
         mPruneTimer->stop();
         flush();
 
-        if (mSubscribedLive) {
-            disconnect(mRefresh, &DataRefreshService::cpuUpdated, this, &ResourceHistoryService::onCpuUpdated);
-            disconnect(mRefresh, &DataRefreshService::memoryUpdated, this, &ResourceHistoryService::onMemoryUpdated);
-            mRefresh->unsubscribe(DataRefreshService::Signal::Cpu);
-            mRefresh->unsubscribe(DataRefreshService::Signal::Memory);
-            mSubscribedLive = false;
-        }
+        disconnect(mRefresh, &DataRefreshService::cpuUpdated, this, &ResourceHistoryService::onCpuUpdated);
+        disconnect(mRefresh, &DataRefreshService::memoryUpdated, this, &ResourceHistoryService::onMemoryUpdated);
+        mRefresh->unsubscribe(DataRefreshService::Signal::Cpu, true);
+        mRefresh->unsubscribe(DataRefreshService::Signal::Memory, true);
 
         // B1: OFF means no timer, no subscriptions, no DB open.
         mStore.close();
         resetLiveAccumulators();
         mHasMemSnapshot = false;
     }
-}
-
-void ResourceHistoryService::updateLiveSubscription()
-{
-    const bool shouldSubscribe = mEnabled && !mRefresh->isPaused();
-    if (shouldSubscribe == mSubscribedLive)
-        return;
-
-    if (shouldSubscribe) {
-        mRefresh->subscribe(DataRefreshService::Signal::Cpu);
-        mRefresh->subscribe(DataRefreshService::Signal::Memory);
-        connect(mRefresh, &DataRefreshService::cpuUpdated,
-                this, &ResourceHistoryService::onCpuUpdated);
-        connect(mRefresh, &DataRefreshService::memoryUpdated,
-                this, &ResourceHistoryService::onMemoryUpdated);
-        resetLiveAccumulators();
-    } else {
-        disconnect(mRefresh, &DataRefreshService::cpuUpdated, this, &ResourceHistoryService::onCpuUpdated);
-        disconnect(mRefresh, &DataRefreshService::memoryUpdated, this, &ResourceHistoryService::onMemoryUpdated);
-        mRefresh->unsubscribe(DataRefreshService::Signal::Cpu);
-        mRefresh->unsubscribe(DataRefreshService::Signal::Memory);
-    }
-    mSubscribedLive = shouldSubscribe;
-}
-
-void ResourceHistoryService::onPausedChanged(bool paused)
-{
-    Q_UNUSED(paused)
-    if (mEnabled)
-        updateLiveSubscription();
 }
 
 void ResourceHistoryService::onCpuUpdated(const QList<int> &percents, double clockGHz, const QList<double> &loadAvgs)
@@ -145,29 +112,9 @@ void ResourceHistoryService::onHistoryTick()
 
     const qint64 ts = QDateTime::currentSecsSinceEpoch();
 
-    if (mRefresh->isPaused()) {
-        // Window hidden/minimized: DataRefreshService isn't running, so
-        // nothing else is reading CpuInfo/MemoryInfo right now — safe to
-        // sample them directly.
-        const QList<int> percents = im->getCpuPercents();
-        if (!DataRefreshService::isCpuPayloadEmittable(percents))
-            return; // transient read failure; skip this tick, same as DataRefreshService
-
-        const QList<double> loadAvgs = im->getCpuLoadAvgs();
-
-        im->updateMemoryInfo();
-        MemorySnapshot snap;
-        snap.used = im->getMemUsed();
-        snap.total = im->getMemTotal();
-        snap.swapUsed = im->getSwapUsed();
-        snap.swapTotal = im->getSwapTotal();
-
-        mPendingBuffer.append(makeBackgroundSample(ts, percents.at(0), loadAvgs, snap));
-    } else {
-        mPendingBuffer.append(makeLiveSample(ts, mLiveCpuSum, mLiveCpuMax, mLiveCpuCount,
-                                              mLastLoadAvgs, mHasMemSnapshot, mLastMemSnapshot));
-        resetLiveAccumulators();
-    }
+    mPendingBuffer.append(makeLiveSample(ts, mLiveCpuSum, mLiveCpuMax, mLiveCpuCount,
+                                          mLastLoadAvgs, mHasMemSnapshot, mLastMemSnapshot));
+    resetLiveAccumulators();
 }
 
 void ResourceHistoryService::onFlushTick()
@@ -271,30 +218,6 @@ ResourceHistoryStore::Sample ResourceHistoryService::makeLiveSample(
         s.swapUsedBytes = mem.swapUsed;
         s.swapTotalBytes = mem.swapTotal;
     }
-
-    return s;
-}
-
-ResourceHistoryStore::Sample ResourceHistoryService::makeBackgroundSample(
-    qint64 ts, double cpuPct, const QList<double> &loadAvgs, const MemorySnapshot &mem)
-{
-    ResourceHistoryStore::Sample s;
-    s.ts = ts;
-    s.source = ResourceHistoryStore::SampleSource::BackgroundDirect;
-    s.cpuPct = cpuPct;
-    // cpu_max_pct intentionally left NULL — a single direct sample has no
-    // "max over the window" to report (spec Decision 1).
-
-    if (loadAvgs.size() >= 3) {
-        s.load1 = loadAvgs.at(0);
-        s.load5 = loadAvgs.at(1);
-        s.load15 = loadAvgs.at(2);
-    }
-
-    s.memUsedBytes = mem.used;
-    s.memTotalBytes = mem.total;
-    s.swapUsedBytes = mem.swapUsed;
-    s.swapTotalBytes = mem.swapTotal;
 
     return s;
 }

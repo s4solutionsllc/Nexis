@@ -49,7 +49,8 @@ private:
     bool mEnabled = false;
     bool mCleaning = false;
     // SSO-29038: shared feed — same inputs as the Dashboard tile.
-    HealthScoreFeed mHealthFeed;
+    HealthScoreFeed mHealthFeed{nullptr, true};
+    QString mLastScoreText;
     QFuture<void> mCleanFuture;
 };
 
