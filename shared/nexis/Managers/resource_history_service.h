@@ -63,7 +63,7 @@ private slots:
     void onHistoryTick();
     void onFlushTick();
     void onPruneTick();
-    void onVisibilityChanged(bool visible);
+    void onPausedChanged(bool paused);
     void onCpuUpdated(const QList<int> &percents, double clockGHz, const QList<double> &loadAvgs);
     void onMemoryUpdated(const MemorySnapshot &snap);
 
