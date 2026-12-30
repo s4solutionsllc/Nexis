@@ -21,8 +21,24 @@ class TestApplication : public NexisApplication
 {
 public:
     using NexisApplication::NexisApplication;
-    void forgetQuit() { mQuitting = false; }
+    void forgetQuit()
+    {
+        mQuitting = false;
+        quitAccepted = false;
+    }
+
+    bool event(QEvent *event) override
+    {
+        const bool handled = NexisApplication::event(event);
+        if (event->type() == QEvent::Quit)
+            quitAccepted = event->isAccepted();
+        return handled;
+    }
+
+    bool quitAccepted = false;
 };
+
+TestApplication *testApp() { return static_cast<TestApplication *>(qApp); }
 
 class RefusingDialog : public QDialog
 {
@@ -33,15 +49,18 @@ protected:
     void closeEvent(QCloseEvent *event) override { event->ignore(); }
 };
 
-// True when the trigger ended the event loop, false when the quit was refused.
+// Runs the trigger inside a real event loop. The watchdog only ends the loop for
+// a refused quit; the answer comes from the event, not from how long it took.
 bool quits(const std::function<void()> &trigger)
 {
     QTimer watchdog;
     watchdog.setSingleShot(true);
-    QObject::connect(&watchdog, &QTimer::timeout, qApp, [] { qApp->exit(1); });
+    QObject::connect(&watchdog, &QTimer::timeout, qApp, [] { qApp->exit(); });
     watchdog.start(1000);
+    testApp()->quitAccepted = false;
     QTimer::singleShot(0, qApp, trigger);
-    return qApp->exec() == 0;
+    qApp->exec();
+    return testApp()->quitAccepted;
 }
 
 struct Windows
@@ -51,7 +70,7 @@ struct Windows
 
     Windows()
     {
-        static_cast<TestApplication *>(qApp)->forgetQuit();
+        testApp()->forgetQuit();
         SettingManager::ins()->setMiniMonitorVisible(false);
         main = std::make_unique<App>();
         monitor = main->findChild<MiniMonitorWindow *>();
