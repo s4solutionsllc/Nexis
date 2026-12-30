@@ -3,6 +3,7 @@
 #include "Managers/setting_manager.h"
 #include "Managers/tool_manager.h"
 #include "signal_mapper.h"
+#include <Utils/command_util.h>
 
 #include <QtConcurrent>
 
@@ -489,10 +490,14 @@ void DataRefreshService::onUpdateTick()
         return;
 
     mUpdateCheckRunning = true;
-    QtConcurrent::run([this]() {
+    QtConcurrent::run([this, token = CommandUtil::cancelToken()]() {
+        const CommandUtil::CancellableScope scope(token);
         UpdateCheckResult result = im->checkForSystemUpdates();
-        QMetaObject::invokeMethod(this, [this, result]() {
+        const bool cancelled = CommandUtil::isCancelled();
+        QMetaObject::invokeMethod(this, [this, result, cancelled]() {
             mUpdateCheckRunning = false;
+            if (cancelled)
+                return;
             mLastUpdateCheckResult = result;
             mHasLastUpdateCheckResult = true;
             emit systemUpdatesChecked(result);

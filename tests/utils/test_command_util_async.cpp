@@ -1,9 +1,11 @@
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFuture>
 #include <QFutureWatcher>
 #include <QSignalSpy>
 #include <QTest>
 #include <QThread>
+#include <QtConcurrent>
 
 #include "command_util.h"
 
@@ -16,6 +18,10 @@ private slots:
     void execAsync_runsOffCallerThread();
     void execAsync_failureExitCode();
     void execAsync_invalidCommand();
+    void scope_commandStillSucceeds();
+    void scope_cancelKillsRunningCommand();
+    void scope_cancelledBeforeStartRunsNothing();
+    void scope_cancelLeavesOtherCommandsAlone();
 };
 
 void TestCommandUtilAsync::execAsync_echoReturnsOutput()
@@ -66,6 +72,47 @@ void TestCommandUtilAsync::execAsync_invalidCommand()
     watcher.setFuture(future);
     QVERIFY(spy.wait(5000));
     QVERIFY(future.result().exitCode != 0);
+}
+
+// Outlasting one wait slice leaves QProcess::Timedout set on a successful run.
+void TestCommandUtilAsync::scope_commandStillSucceeds()
+{
+    const CommandUtil::CancellableScope scope(CommandUtil::cancelToken());
+    const ExecResult result = CommandUtil::execWithStatus("sh", {"-c", "sleep 0.3; echo done"});
+    QCOMPARE(result.exitCode, 0);
+    QCOMPARE(result.output, QString("done"));
+}
+
+void TestCommandUtilAsync::scope_cancelKillsRunningCommand()
+{
+    QElapsedTimer timer;
+    timer.start();
+    QFuture<ExecResult> future = QtConcurrent::run([token = CommandUtil::cancelToken()] {
+        const CommandUtil::CancellableScope scope(token);
+        return CommandUtil::execWithStatus("sleep", {"30"});
+    });
+    QTest::qWait(300);
+    CommandUtil::cancelChecks();
+
+    QVERIFY(!future.result().ok());
+    QVERIFY2(timer.elapsed() < 10000, qPrintable(QString::number(timer.elapsed())));
+}
+
+void TestCommandUtilAsync::scope_cancelledBeforeStartRunsNothing()
+{
+    const quint64 token = CommandUtil::cancelToken();
+    CommandUtil::cancelChecks();
+
+    const CommandUtil::CancellableScope scope(token);
+    QVERIFY(CommandUtil::isCancelled());
+    QCOMPARE(CommandUtil::execWithStatus("echo", {"nope"}).output, QString());
+}
+
+void TestCommandUtilAsync::scope_cancelLeavesOtherCommandsAlone()
+{
+    CommandUtil::cancelChecks();
+    QVERIFY(!CommandUtil::isCancelled());
+    QCOMPARE(CommandUtil::execWithStatus("echo", {"ran"}).output, QString("ran"));
 }
 
 QTEST_MAIN(TestCommandUtilAsync)

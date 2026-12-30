@@ -446,6 +446,7 @@ set(GUI_PLAT_DIR   "${PLATFORM_DIR}/nexis")
 
 set(GUI_SHARED_SRCS
   "${GUI_SHARED_DIR}/app.cpp"
+  "${GUI_SHARED_DIR}/nexis_application.cpp"
   "${GUI_SHARED_DIR}/feedback.cpp"
   "${GUI_SHARED_DIR}/signal_mapper.cpp"
   "${GUI_SHARED_DIR}/sliding_stacked_widget.cpp"
@@ -594,6 +595,7 @@ set(GUI_SHARED_SRCS
 
 set(GUI_SHARED_HDRS
   "${GUI_SHARED_DIR}/app.h"
+  "${GUI_SHARED_DIR}/nexis_application.h"
   "${GUI_SHARED_DIR}/dpi.h"
   "${GUI_SHARED_DIR}/feedback.h"
   "${GUI_SHARED_DIR}/nexis_page.h"

@@ -1,6 +1,7 @@
 #include "command_util.h"
 
 #include <QCoreApplication>
+#include <QDeadlineTimer>
 #include <QStringList>
 #include <QDebug>
 #include <QHash>
@@ -12,9 +13,26 @@
 #include <QThread>
 #include <QtConcurrent>
 
+#include <atomic>
 #include <memory>
+#include <optional>
 
 namespace {
+
+std::atomic<quint64> cancelGeneration{0};
+thread_local std::optional<quint64> scopeToken;
+
+// Waits in slices so that a cancel from another thread ends the wait.
+bool waitUnlessCancelled(QProcess &process, int timeoutMs)
+{
+    const QDeadlineTimer deadline(timeoutMs);
+    while (process.state() != QProcess::NotRunning) {
+        if (CommandUtil::isCancelled() || deadline.hasExpired())
+            return false;
+        process.waitForFinished(100);
+    }
+    return true;
+}
 
 // UI-thread audit: in debug builds, warn (and assert) when a synchronous exec
 // runs on the GUI thread. Gated on NEXIS_ASSERT_ASYNC_EXEC so it stays silent
@@ -43,6 +61,11 @@ ExecResult runProcess(const QString &cmd, const QStringList &args, const QByteAr
 
     ExecResult result;
 
+    if (CommandUtil::isCancelled()) {
+        result.error = QStringLiteral("cancelled");
+        return result;
+    }
+
     std::unique_ptr<QProcess> process(new QProcess());
     process->start(cmd, args);
 
@@ -57,7 +80,15 @@ ExecResult runProcess(const QString &cmd, const QStringList &args, const QByteAr
         process->closeWriteChannel();
     }
 
-    process->waitForFinished(timeoutMs);
+    // A sliced wait leaves QProcess::Timedout set even when the child then
+    // finished, so a cancellable command is judged by the whole wait instead.
+    bool failed = false;
+    if (scopeToken) {
+        failed = !waitUnlessCancelled(*process, timeoutMs);
+    } else {
+        process->waitForFinished(timeoutMs);
+        failed = process->error() != QProcess::UnknownError;
+    }
 
     result.output = QString::fromUtf8(process->readAllStandardOutput()).trimmed();
     result.error = QString::fromUtf8(process->readAllStandardError()).trimmed();
@@ -65,7 +96,7 @@ ExecResult runProcess(const QString &cmd, const QStringList &args, const QByteAr
     // QProcess::error() is UnknownError when nothing went wrong. Treat any
     // start/run/timeout error as a failure: surface errorString() in
     // result.error and force a non-zero exit code so ok() == false.
-    if (process->error() != QProcess::UnknownError) {
+    if (failed) {
         if (result.error.isEmpty()) {
             result.error = process->errorString();
         }
@@ -83,6 +114,31 @@ ExecResult runProcess(const QString &cmd, const QStringList &args, const QByteAr
 }
 
 } // namespace
+
+CommandUtil::CancellableScope::CancellableScope(quint64 token)
+{
+    scopeToken = token;
+}
+
+CommandUtil::CancellableScope::~CancellableScope()
+{
+    scopeToken.reset();
+}
+
+quint64 CommandUtil::cancelToken()
+{
+    return cancelGeneration.load();
+}
+
+void CommandUtil::cancelChecks()
+{
+    ++cancelGeneration;
+}
+
+bool CommandUtil::isCancelled()
+{
+    return scopeToken && *scopeToken != cancelGeneration.load();
+}
 
 ExecResult CommandUtil::execWithStatus(const QString &cmd, QStringList args, int timeoutMs)
 {

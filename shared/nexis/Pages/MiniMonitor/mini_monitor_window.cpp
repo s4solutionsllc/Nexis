@@ -10,6 +10,7 @@
 #include <Info/gpu_info.h>
 #include <Utils/mini_monitor_format_util.h>
 #include "signal_mapper.h"
+#include "nexis_application.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -277,7 +278,9 @@ void MiniMonitorWindow::hideEvent(QHideEvent *event)
     QWidget::hideEvent(event);
     setSubscribed(false);
     persistGeometry();
-    SettingManager::ins()->setMiniMonitorVisible(false);
+    // Quitting is not closing the monitor: it comes back at next launch.
+    if (!NexisApplication::isQuitting())
+        SettingManager::ins()->setMiniMonitorVisible(false);
     emit visibilityToggled(false);
 }
 
@@ -291,6 +294,10 @@ void MiniMonitorWindow::closeEvent(QCloseEvent *event)
 {
     // Closing via the native title-bar control hides rather than destroys —
     // "closed/reopened without restarting the app" (SSO-23855 AC).
+    if (NexisApplication::isQuitting()) {
+        event->accept();
+        return;
+    }
     event->ignore();
     hide();
 }

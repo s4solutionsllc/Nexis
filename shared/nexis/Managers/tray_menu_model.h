@@ -34,4 +34,8 @@ QString trayMenuGroupTitle(const QString &sectionName);
 // middle-click shows the menu only.
 bool trayActivationOpensWindow(QSystemTrayIcon::ActivationReason reason, bool isMacPlatform);
 
+// Whether closing the main window hides it to the tray instead of exiting.
+// Never while quitting, and never without a tray to bring the window back.
+bool closeHidesToTray(bool minimizeToTray, bool trayAvailable, bool quitting);
+
 #endif // TRAY_MENU_MODEL_H
