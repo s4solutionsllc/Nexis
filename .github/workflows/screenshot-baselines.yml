@@ -20,8 +20,6 @@ on:
         description: 'Which platforms to regenerate (comma-separated: linux-x64,macos)'
         default: 'linux-x64,macos'
         required: false
-  push:  # TEMPORARY (SSO-30456), removed before merge
-    branches: ['SSO-30456-nexis-macos-screenshottests-always-fail-on-macos-15-window-captured-at-1024x653-baselines-1024x768']
 
 jobs:
   # SSO-4093 / SSO-7306: split linux/macos into separate jobs so the Linux leg
@@ -40,7 +38,7 @@ jobs:
       - name: Skip if not requested
         id: skip-check
         run: |
-          if ! echo "${{ inputs.platforms || 'macos' }}" | tr ',' '\n' | grep -qx "linux-x64"; then
+          if ! echo "${{ inputs.platforms }}" | tr ',' '\n' | grep -qx "linux-x64"; then
             echo "skipped=true" >> "$GITHUB_OUTPUT"
             echo "Platform linux-x64 not in requested list; skipping."
           else
@@ -128,7 +126,7 @@ jobs:
       - name: Skip if not requested
         id: skip-check
         run: |
-          if ! echo "${{ inputs.platforms || 'macos' }}" | tr ',' '\n' | grep -qx "macos"; then
+          if ! echo "${{ inputs.platforms }}" | tr ',' '\n' | grep -qx "macos"; then
             echo "skipped=true" >> "$GITHUB_OUTPUT"
             echo "Platform macos not in requested list; skipping."
           else
