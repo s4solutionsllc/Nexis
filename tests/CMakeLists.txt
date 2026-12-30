@@ -1443,7 +1443,11 @@ add_nexis_test(NAME QuitBehaviorTests
   LIBS
     nexis-gui Qt6::Widgets
 )
-set_tests_properties(QuitBehaviorTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+# Not offscreen on macOS: App hands each window's native handle to AppKit, and
+# the offscreen platform has no NSView behind it (segfault).
+if(NOT APPLE)
+  set_tests_properties(QuitBehaviorTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+endif()
 
 # ── Theme validation tests ─────────────────────────────────────────────────────
 add_nexis_test(NAME ThemeTokenTests   SOURCES theme/test_theme_tokens.cpp)
