@@ -1,5 +1,6 @@
 #include "disk_health_info.h"
 
+#include <QDateTime>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -136,17 +137,34 @@ bool DiskHealthInfo::hasDrives() const
     return !mDrives.isEmpty();
 }
 
+namespace {
+// Whether a background reading with data replaces the one kept for this drive.
+// A reading is taken or left as a whole, so fields from two are never mixed.
+bool supersedes(const DriveHealth &incoming, const DriveHealth &kept)
+{
+    if (!incoming.fromUDisks)
+        return !kept.fromUDisks; // smartctl replaces an Unlock reading, as before
+    if (kept.fromUDisks || kept.readTime < 0)
+        return true;
+    // Against an Unlock reading the newer wins; a time in the future never does.
+    return incoming.readTime > kept.readTime
+        && incoming.readTime <= QDateTime::currentSecsSinceEpoch();
+}
+} // namespace
+
 void DiskHealthInfo::setDrives(QList<DriveHealth> newDrives)
 {
     QMutexLocker locker(&mDrivesMutex);
     QHash<QString, DriveHealth> stillAttached;
     for (DriveHealth &drive : newDrives) {
         const auto it = mRetained.constFind(drive.devicePath);
-        if (it == mRetained.constEnd() || it->instanceId != drive.instanceId)
-            continue;
-        if (!drive.hasSmartData())
-            drive = *it;
-        stillAttached.insert(drive.devicePath, drive);
+        if (it != mRetained.constEnd() && it->instanceId == drive.instanceId) {
+            if (!drive.hasSmartData() || !supersedes(drive, *it))
+                drive = *it;
+            stillAttached.insert(drive.devicePath, drive);
+        } else if (drive.fromUDisks && drive.hasSmartData()) {
+            stillAttached.insert(drive.devicePath, drive);
+        }
     }
     mRetained = std::move(stillAttached);
     mDrives = std::move(newDrives);

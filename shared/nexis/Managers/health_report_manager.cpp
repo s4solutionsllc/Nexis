@@ -143,12 +143,15 @@ QString HealthReportManager::buildDriveHealthSection() const
 
     s << "## Drive Health (SMART)\n\n";
 
-    if (!im->hasSmartctl()) {
+    const QList<DriveHealth> drives = im->getDriveHealth();
+    // UDisks2 can supply drive health on a machine without smartctl (GH#649).
+    const bool anyData = std::any_of(drives.cbegin(), drives.cend(),
+                                     [](const DriveHealth &d) { return d.hasSmartData(); });
+    if (!im->hasSmartctl() && !anyData) {
         s << "_smartctl not available — install smartmontools for SMART data._\n\n";
         return out;
     }
 
-    QList<DriveHealth> drives = im->getDriveHealth();
     if (drives.isEmpty()) {
         s << "_No SMART data collected yet._\n\n";
         return out;

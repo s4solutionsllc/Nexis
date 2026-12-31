@@ -86,6 +86,7 @@ One row per detected drive, with SMART health data.
 | Size | Total capacity |
 | Model | Drive model string |
 | Health | SMART health verdict with color coding |
+| Checked At | When the SMART data was read (Linux, and after Unlock) |
 
 #### Health Color Coding
 
@@ -95,9 +96,11 @@ The health verdict uses a simple traffic-light system:
 - **Caution** (yellow) -- Some SMART attributes are degrading. Consider backing up and monitoring closely.
 - **Critical** (red) -- The drive is reporting failures. Back up your data immediately and plan a replacement.
 
-> **Tip:** Storage health is determined by reading SMART attributes via `smartctl`. On macOS, Nexis also uses `diskutil` for additional metadata. If `smartctl` is not installed, health data may be unavailable.
+> **Tip:** Storage health comes from the drive's SMART data. On Linux, Nexis reads it from UDisks2 and falls back to `smartctl`. On macOS, Nexis uses `smartctl` with `diskutil` for additional metadata.
 
-> **Linux — limited permissions:** If Nexis is running as a normal user and `smartctl` requires root access to query a drive, that drive will show **"Limited data"** and an **Unlock** button inline. If more than one drive needs elevation, an **Unlock All Drives** button appears at the top of the Storage section.
+> **Linux — no password needed:** UDisks2 2.10 or later, a background service most desktop distributions already run, collects SMART data at startup and every 10 minutes. Nexis reads those results as your normal user, so they are there on every launch with no password. UDisks2 does not wake a sleeping SATA disk, so check **Checked At** to see how old a reading is.
+
+> **Linux — limited permissions:** If UDisks2 has no reading for a drive and `smartctl` requires root access to query it, that drive will show **"Limited data"** and an **Unlock** button inline. If more than one drive needs elevation, an **Unlock All Drives** button appears at the top of the Storage section.
 >
 > Clicking either button asks for your password (polkit / `pkexec`). Once you approve, the locked drives are read in a single operation.
 >

@@ -41,6 +41,10 @@ struct DriveHealth {
     bool    needsElevation = false;
     bool    smartctlMissing = false; // no smartctl binary, so nothing was asked of the drive
 
+    // Unix seconds the data was read: set for UDisks2 and Unlock readings, else -1.
+    qint64  readTime = -1;
+    bool    fromUDisks = false;
+
     // Common metrics
     double  temperatureCelsius = -1.0;
     int     powerOnHours       = -1;
@@ -111,8 +115,9 @@ public:
     static QList<QByteArray> splitSmartctlOutput(const QString &output);
 
 protected:
-    // GH#649: keeps an elevated reading for the session, so that setDrives()
-    // can restore it over an empty background read. Caller holds mDrivesMutex.
+    // GH#649: keeps an elevated or UDisks2 reading for the session, so that
+    // setDrives() can restore it over an empty or older background read.
+    // Caller holds mDrivesMutex.
     void retainReading(const DriveHealth &drive);
 
     QList<DriveHealth> mDrives;

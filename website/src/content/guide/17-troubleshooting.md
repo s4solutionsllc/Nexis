@@ -47,7 +47,9 @@ sensors                        # display current readings
 
 The disk health badge on the Dashboard and the Storage section of Hardware Info use SMART data to assess drive health. If a drive shows "Unknown," it means Nexis could not read its SMART attributes.
 
-**Is smartctl installed?** Nexis uses `smartctl` (from the smartmontools package) to query SMART data. Install it if missing:
+**Is UDisks2 available? (Linux)** Nexis first reads the SMART data that UDisks2 has already collected, which needs no password. NVMe drives need UDisks2 2.10 or later. Check your version with `udisksctl status` and your package manager, and install the `udisks2` package if it is missing (on Debian and Ubuntu, NVMe support also needs `libblockdev-nvme3`, which the package normally pulls in). UDisks2 reads drives at startup and every 10 minutes, so a newly attached drive can take a few minutes to appear.
+
+**Is smartctl installed?** Where UDisks2 has no reading, and on macOS, Nexis uses `smartctl` (from the smartmontools package). Install it if missing:
 
 ```bash
 # Debian/Ubuntu
