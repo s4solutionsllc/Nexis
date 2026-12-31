@@ -256,17 +256,20 @@ bool UDisks2Reader::applyAta(const QVariantMap &properties, const QList<AtaAttri
     if (!take(properties, "SmartFailing", failing) || !take(properties, "SmartTemperature", kelvin)
         || !take(properties, "SmartPowerOnSeconds", seconds) || attributes.isEmpty())
         return false;
-    qlonglong badSectors = -1; // -1: unknown
-    take(properties, "SmartNumBadSectors", badSectors);
 
+    const bool hardDisk = drive.driveType == DriveHealth::SATA_HDD;
     for (const AtaAttribute &attribute : attributes) {
         const bool isCount = attribute.prettyUnit == 1 || attribute.prettyUnit == 3;
         if (attribute.value < -1 || attribute.value > 255 || (isCount && attribute.pretty < 0))
             return false;
         const int count = isCount ? capped(static_cast<quint64>(attribute.pretty)) : -1;
 
-        // Without the reallocated or pending count, bad sectors could pass as Good.
-        if ((attribute.id == 5 || attribute.id == 197) && !isCount && badSectors != 0)
+        // A value the verdict uses but cannot read could pass as Good. UDisks2's
+        // bad-sector total skips attributes it cannot name, so 0 proves nothing.
+        const bool verdictCount = attribute.id == 5
+            || (hardDisk && (attribute.id == 197 || attribute.id == 198));
+        if ((verdictCount && !isCount)
+            || (!hardDisk && attribute.id == 177 && attribute.value < 0))
             return false;
 
         switch (attribute.id) {

@@ -142,9 +142,8 @@ namespace {
 // A reading is taken or left as a whole, so fields from two are never mixed.
 bool supersedes(const DriveHealth &incoming, const DriveHealth &kept)
 {
-    if (!incoming.fromUDisks)
-        return !kept.fromUDisks; // smartctl replaces an Unlock reading, as before
-    if (kept.fromUDisks || kept.readTime < 0)
+    // smartctl data always replaces, so a failure it reports is never hidden.
+    if (!incoming.fromUDisks || kept.fromUDisks || kept.readTime < 0)
         return true;
     // Against an Unlock reading the newer wins; a time in the future never does.
     return incoming.readTime > kept.readTime

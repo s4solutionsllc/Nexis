@@ -405,29 +405,56 @@ private slots:
         QCOMPARE(d.healthVerdict, "Critical");
     }
 
-    void unknownUnitWithBadSectorsIsNoReading_data()
+    void unreadableVerdictValueIsNoReading_data()
     {
+        QTest::addColumn<bool>("hardDisk");
+        QTest::addColumn<int>("id");
+        QTest::addColumn<qlonglong>("pretty");
+        QTest::addColumn<int>("unit");
+        QTest::addColumn<int>("value");
         QTest::addColumn<qlonglong>("badSectors");
-        QTest::newRow("some") << qlonglong(8);
-        QTest::newRow("count unknown") << qlonglong(-1);
+        const auto row = [](const char *name, bool hardDisk, int id, qlonglong pretty, int unit,
+                            int value, qlonglong badSectors) {
+            QTest::newRow(name) << hardDisk << id << pretty << unit << value << badSectors;
+        };
+        row("5, bad sectors", false, 5, 8, 0, 100, 8);
+        row("5, count unknown", false, 5, 8, 0, 100, -1);
+        // UDisks2 leaves an attribute it cannot name out of its own total too.
+        row("5, no bad sectors", false, 5, 120, 0, 100, 0);
+        row("5 on a hard disk", true, 5, 120, 0, 100, 0);
+        row("197 on a hard disk", true, 197, 8, 0, 100, 0);
+        row("198 on a hard disk", true, 198, 8, 0, 100, 0);
+        row("177 without a normalized value", false, 177, 40, 1, -1, 0);
     }
 
-    void unknownUnitWithBadSectorsIsNoReading()
+    void unreadableVerdictValueIsNoReading()
     {
+        QFETCH(bool, hardDisk);
+        QFETCH(int, id);
+        QFETCH(qlonglong, pretty);
+        QFETCH(int, unit);
+        QFETCH(int, value);
         QFETCH(qlonglong, badSectors);
-        addDisk("sda", kAta, ataProperties(false, badSectors), ataAttributes(0, 8));
-        const DriveHealth d = read(ssd());
-        QVERIFY(!d.fromUDisks);
+        addDisk("sda", kAta, ataProperties(false, badSectors),
+                QVariant::fromValue(WireAttributes{attribute(id, pretty, unit, value)}));
+        const DriveHealth d =
+            read(drive("sda", hardDisk ? DriveHealth::SATA_HDD : DriveHealth::SATA_SSD));
+        QVERIFY(!d.hasSmartData());
         QCOMPARE(d.healthVerdict, "Unknown");
     }
 
-    void unknownUnitWithoutBadSectorsLeavesTheFieldUnknown()
+    void unreadableValueTheVerdictIgnoresKeepsTheReading()
     {
-        addDisk("sda", kAta, ataProperties(false, 0), ataAttributes(0, 123456));
-        const DriveHealth d = read(ssd());
-        QVERIFY(d.fromUDisks);
-        QCOMPARE(d.reallocatedSectors, -1);
-        QCOMPARE(d.healthVerdict, "Good");
+        addDisk("sda", kAta, ataProperties(),
+                QVariant::fromValue(WireAttributes{attribute(197, 8, 0), attribute(198, 8, 0)}));
+        const DriveHealth onSsd = read(ssd());
+        QVERIFY(onSsd.fromUDisks);
+        QCOMPARE(onSsd.pendingSectors, -1);
+        QCOMPARE(onSsd.uncorrectableSectors, -1);
+
+        addDisk("sdb", kAta, ataProperties(),
+                QVariant::fromValue(WireAttributes{attribute(177, 40, 1, -1)}));
+        QVERIFY(read(drive("sdb", DriveHealth::SATA_HDD)).fromUDisks);
     }
 
     void neverReadMakesNoAttributeCall()
@@ -638,6 +665,25 @@ private slots:
         replaced.instanceId = "another drive";
         info.setDrives({replaced});
         QCOMPARE(info.getDrives().constFirst().healthVerdict, "Unknown");
+    }
+
+    void smartctlDataReplacesAnEarlierUDisks2Reading()
+    {
+        addDisk("nvme0n1", kNvme, nvmeProperties(), nvmeAttributes());
+        DiskHealthInfoLinux info;
+        info.setDrives({read(nvme())});
+
+        mFake->managed = FakeUDisks2::Error;
+        writeTool("smartctl", "echo '{\"device\":{\"type\":\"nvme\"},"
+                              "\"smart_status\":{\"passed\":false}}'\n");
+        UDisks2Reader reader(bus());
+        DriveHealth failed = nvme();
+        DiskHealthInfoLinux::readDriveHealth(failed, reader, mBin.filePath("smartctl"));
+        info.setDrives({failed});
+        QCOMPARE(info.getDrives().constFirst().healthVerdict, "Critical");
+
+        info.setDrives({noData()});
+        QCOMPARE(info.getDrives().constFirst().healthVerdict, "Critical");
     }
 };
 
