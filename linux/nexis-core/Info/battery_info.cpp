@@ -2,8 +2,6 @@
 #include <QDir>
 #include <QFile>
 
-static constexpr const char *POWER_SUPPLY_BASE = "/sys/class/power_supply";
-
 // Helper: read an integer from a sysfs file, return -1 if unavailable
 static int readSysfsInt(const QString &path)
 {
@@ -25,10 +23,18 @@ static QString readSysfsString(const QString &path)
     return FileUtil::readStringFromFile(path).trimmed();
 }
 
+// scope=Device marks a peripheral's battery (mouse, keyboard), not one powering this computer
+static bool isSystemBattery(const QString &path)
+{
+    return readSysfsString(path + "/type").compare("Battery", Qt::CaseInsensitive) == 0
+        && readSysfsString(path + "/scope").compare("Device", Qt::CaseInsensitive) != 0;
+}
+
 // deriveCondition and deriveHealthPercent are now static methods on BatteryInfo
 // (see battery_info_shared.cpp)
 
-BatteryInfoLinux::BatteryInfoLinux()
+BatteryInfoLinux::BatteryInfoLinux(const QString &powerSupplyBase)
+    : mPowerSupplyBase(powerSupplyBase)
 {
     discoverBattery();
     if (mData.hasBattery)
@@ -41,15 +47,15 @@ void BatteryInfoLinux::discoverBattery()
     mBatteryPaths.clear();
     mBatteries.clear();
 
-    QDir psDir(POWER_SUPPLY_BASE);
+    QDir psDir(mPowerSupplyBase);
     if (!psDir.exists())
         return;
 
     // Collect all BAT* entries first (sorted so BAT0 < BAT1 < ...)
     const QStringList batEntries = psDir.entryList({"BAT*"}, QDir::Dirs, QDir::Name);
     for (const QString &entry : batEntries) {
-        QString path = QString("%1/%2").arg(POWER_SUPPLY_BASE, entry);
-        if (readSysfsString(path + "/type").compare("Battery", Qt::CaseInsensitive) == 0)
+        QString path = QString("%1/%2").arg(mPowerSupplyBase, entry);
+        if (isSystemBattery(path))
             mBatteryPaths << path;
     }
 
@@ -58,8 +64,8 @@ void BatteryInfoLinux::discoverBattery()
     for (const QString &entry : allEntries) {
         if (entry.startsWith("BAT", Qt::CaseInsensitive))
             continue;
-        QString path = QString("%1/%2").arg(POWER_SUPPLY_BASE, entry);
-        if (readSysfsString(path + "/type").compare("Battery", Qt::CaseInsensitive) == 0)
+        QString path = QString("%1/%2").arg(mPowerSupplyBase, entry);
+        if (isSystemBattery(path))
             mBatteryPaths << path;
     }
 

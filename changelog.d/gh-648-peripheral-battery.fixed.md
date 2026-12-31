@@ -1,0 +1,1 @@
+**A wireless mouse or keyboard is no longer shown as the computer's battery on Linux.** Peripheral batteries were picked up as system batteries, so a desktop could show a battery tile and page that belonged to its mouse. (GH#648)

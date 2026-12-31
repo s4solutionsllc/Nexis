@@ -7,7 +7,7 @@
 class BatteryInfoLinux : public BatteryInfo
 {
 public:
-    BatteryInfoLinux();
+    explicit BatteryInfoLinux(const QString &powerSupplyBase = QStringLiteral("/sys/class/power_supply"));
 
     void updateBatteryInfo() override;
     int batteryCount() const override;
@@ -17,6 +17,7 @@ protected:
     void discoverBattery() override;
 
 private:
+    const QString mPowerSupplyBase;
     QStringList mBatteryPaths;
     QList<BatteryData> mBatteries;
 

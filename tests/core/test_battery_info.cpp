@@ -1,5 +1,11 @@
 #include <QTest>
 #include "Info/battery_info.h"
+#ifdef Q_OS_LINUX
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+#include "Info/battery_info_linux.h"
+#endif
 
 class TestBatteryInfo : public QObject
 {
@@ -21,6 +27,9 @@ private slots:
     void health_zeroMax();
     void health_negativeValues();
     void health_overCapacity();
+
+    // discovery
+    void discovery_skipsPeripheralBatteries();
 };
 
 void TestBatteryInfo::condition_good()
@@ -90,6 +99,37 @@ void TestBatteryInfo::health_overCapacity()
 {
     // Some batteries report max > design (calibration artifact), should clamp to 100
     QCOMPARE(BatteryInfo::deriveHealthPercent(5200.0, 5000.0), 100);
+}
+
+void TestBatteryInfo::discovery_skipsPeripheralBatteries()
+{
+#ifndef Q_OS_LINUX
+    QSKIP("sysfs battery discovery is Linux-only");
+#else
+    QTemporaryDir root;
+    auto addSupply = [&root](const QString &name, const QByteArray &scope) {
+        const QString dir = root.filePath(name);
+        QVERIFY(QDir().mkpath(dir));
+        QFile type(dir + "/type");
+        QVERIFY(type.open(QIODevice::WriteOnly));
+        type.write("Battery\n");
+        if (scope.isEmpty())
+            return;
+        QFile scopeFile(dir + "/scope");
+        QVERIFY(scopeFile.open(QIODevice::WriteOnly));
+        scopeFile.write(scope + "\n");
+    };
+
+    addSupply("hidpp_battery_0", "Device");
+    QVERIFY(!BatteryInfoLinux(root.path()).hasBattery());
+
+    addSupply("BAT0", "");
+    addSupply("CMB1", "System");
+    BatteryInfoLinux info(root.path());
+    QCOMPARE(info.batteryCount(), 2);
+    QCOMPARE(info.getBatteryData(0).batteryName, QString("BAT0"));
+    QCOMPARE(info.getBatteryData(1).batteryName, QString("CMB1"));
+#endif
 }
 
 QTEST_MAIN(TestBatteryInfo)
