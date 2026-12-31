@@ -52,8 +52,7 @@ public:
         }
     }
 
-    void refreshHealthElevatedBatch(const QStringList &devices,
-                                     bool, const QString &) override
+    void refreshHealthElevatedBatch(const QStringList &devices) override
     {
         QMutexLocker locker(&mDrivesMutex);
         for (const QString &dev : devices) {

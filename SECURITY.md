@@ -13,8 +13,8 @@ maintenance branch.
 
 | Version  | Supported          |
 | -------- | ------------------ |
-| 2.3.x    | :white_check_mark: |
-| < 2.3    | :x:                |
+| 2.17.x   | :white_check_mark: |
+| < 2.17   | :x:                |
 
 Older versions do not receive patches. Upgrade to the current release line.
 

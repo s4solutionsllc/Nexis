@@ -59,13 +59,13 @@ brew install smartmontools
 
 **Does it need sudo?** Some drives require root access for SMART queries. If `smartctl` cannot access a drive as a normal user, Nexis shows "Limited data" next to that drive in the Hardware Info Storage section and displays an **Unlock** button. If multiple drives need elevation, an **Unlock All Drives** button appears at the top of the Storage section.
 
-Clicking either button opens a single polkit authentication dialog (`pkexec`). The dialog includes a **Make Permanent** checkbox — when checked, Nexis applies `setcap cap_sys_rawio+ep` to the `smartctl` binary in the same elevated session, so all future launches read SMART data silently without prompting again. All locked drives are re-read in one operation after you approve.
+Clicking either button asks for your password through polkit (`pkexec`). All locked drives are read in one operation after you approve.
 
-> **Manual permanent fix:** You can also apply the capability grant yourself at any time:
-> ```bash
-> sudo setcap cap_sys_rawio+ep $(which smartctl)
-> ```
-> After this, Nexis reads SMART data on every drive without elevation.
+**Turning off permanent access from an earlier version.** Earlier versions offered to make this access permanent. The option gave every local user low-level access to drives. If you turned it on, or ran a `setcap` command on `smartctl` yourself for Nexis, undo it:
+
+```bash
+sudo setcap -r "$(sudo which smartctl)"
+```
 
 **Does the drive support SMART?** USB-attached external drives and some NVMe enclosures do not pass through SMART commands. In these cases, health data is genuinely unavailable.
 

@@ -1,6 +1,7 @@
 #ifndef DISK_HEALTH_INFO_H
 #define DISK_HEALTH_INFO_H
 
+#include <QHash>
 #include <QList>
 #include <QMutex>
 #include <QString>
@@ -24,6 +25,7 @@ struct DriveHealth {
     QString model;
     QString serial;
     QString firmware;
+    QString instanceId;          // tells apart drives that reuse devicePath (Linux)
     quint64 sizeBytes = 0;
 
     // Drive type
@@ -84,7 +86,9 @@ public:
     QList<DriveHealth> getDrives() const;
     bool hasDrives() const;
     bool hasSmartctl() const;
-    QString smartctlPath() const { return mSmartctlPath; }
+    // Real path of a smartctl still carrying the permanent-access grant that
+    // Nexis used to offer (GH#649), else empty. Linux only.
+    virtual QString permanentAccessPath() const { return QString(); }
 
     // WI-03: thread-safe publish pair, mirrors DiskInfo::collectDiskInfo() /
     // setDisks(). collectDriveHealth() runs the smartctl fork into a local
@@ -99,9 +103,7 @@ public:
     // on the Hardware Info page (UI thread); implementations must take
     // mDrivesMutex around any mDrives access to coordinate with setDrives().
     virtual void refreshHealthElevated(const QString &device) = 0;
-    virtual void refreshHealthElevatedBatch(const QStringList &devices,
-                                             bool applySetcap,
-                                             const QString &smartctlPath) = 0;
+    virtual void refreshHealthElevatedBatch(const QStringList &devices) = 0;
 
     // Public for testability (FR-36). Operates purely on the DriveHealth struct.
     static void parseSmartctlJsonInto(const QByteArray &json, DriveHealth &drive);
@@ -109,6 +111,10 @@ public:
     static QList<QByteArray> splitSmartctlOutput(const QString &output);
 
 protected:
+    // GH#649: keeps an elevated reading for the session, so that setDrives()
+    // can restore it over an empty background read. Caller holds mDrivesMutex.
+    void retainReading(const DriveHealth &drive);
+
     QList<DriveHealth> mDrives;
     // WI-03 (audit H3): guards every read/write of mDrives. The worker-thread
     // race (concurrent discoverDrives() clear+append vs UI-thread getDrives()
@@ -116,6 +122,9 @@ protected:
     mutable QMutex mDrivesMutex;
     bool mHasSmartctl = false;
     QString mSmartctlPath;   // set once in the Linux constructor
+
+private:
+    QHash<QString, DriveHealth> mRetained; // by devicePath
 };
 
 #endif // DISK_HEALTH_INFO_H

@@ -2,6 +2,7 @@
 #include "nexis_page.h"
 #include "ui_hardware_info_page.h"
 
+#include <Utils/command_util.h>
 #include <Utils/format_util.h>
 
 #include <QHeaderView>
@@ -18,7 +19,6 @@
 #include <QClipboard>
 #include <QApplication>
 #include <QToolTip>
-#include <QCheckBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QHBoxLayout>
@@ -51,11 +51,6 @@ public:
         desc->setWordWrap(true);
         layout->addWidget(desc);
 
-        mChkPermanent = new QCheckBox(
-            tr("Also grant permanent access — no password needed on future launches\n"
-               "(runs: setcap cap_sys_rawio,cap_dac_override+ep)"));
-        layout->addWidget(mChkPermanent);
-
         layout->addSpacing(4);
 
         QDialogButtonBox *btns = new QDialogButtonBox(
@@ -65,11 +60,6 @@ public:
         connect(btns, &QDialogButtonBox::rejected, this, &QDialog::reject);
         layout->addWidget(btns);
     }
-
-    bool makePermanent() const { return mChkPermanent->isChecked(); }
-
-private:
-    QCheckBox *mChkPermanent = nullptr;
 };
 #endif
 
@@ -578,6 +568,8 @@ void HardwareInfoPage::populateStorage()
     // Remove any previous unlock bar (handles repopulate calls)
     if (QWidget *old = ui->grpStorage->findChild<QWidget*>("storageUnlockBar"))
         old->deleteLater();
+    if (QWidget *old = ui->grpStorage->findChild<QWidget*>("storagePermanentAccessNotice"))
+        old->deleteLater();
 
 #ifdef Q_OS_LINUX
     {
@@ -601,6 +593,20 @@ void HardwareInfoPage::populateStorage()
 
             barLayout->addStretch();
             ui->grpStorageLayout->insertWidget(0, bar);
+        }
+
+        // Nexis no longer grants this, but an earlier grant stays until removed.
+        const QString granted = im->permanentSmartAccessPath();
+        if (!granted.isEmpty()) {
+            QLabel *notice = new QLabel(
+                tr("smartctl has permanent access to drives, which gives every local user "
+                   "low-level access to them. To undo it, run this in a terminal:")
+                + QStringLiteral("\nsudo setcap -r ") + CommandUtil::shellQuoteSingle(granted));
+            notice->setObjectName("storagePermanentAccessNotice");
+            notice->setTextFormat(Qt::PlainText);
+            notice->setWordWrap(true);
+            notice->setTextInteractionFlags(Qt::TextSelectableByMouse);
+            ui->grpStorageLayout->insertWidget(0, notice);
         }
     }
 #endif
@@ -825,12 +831,10 @@ void HardwareInfoPage::onUnlockAllDrives()
     if (devices.isEmpty())
         return;
 
-    bool applyPermanent = false;
 #ifdef Q_OS_LINUX
     SmartPermissionDialog dlg(devices.size(), this);
     if (dlg.exec() != QDialog::Accepted)
         return;
-    applyPermanent = dlg.makePermanent();
 #endif
 
     // WI-21 (SSO-3383, audit M2): batch unlock shells out to pkexec/osascript
@@ -844,8 +848,8 @@ void HardwareInfoPage::onUnlockAllDrives()
         repopulateStorage();
     });
 
-    watcher->setFuture(QtConcurrent::run([this, devices, applyPermanent]() {
-        im->refreshDiskHealthElevatedBatch(devices, applyPermanent);
+    watcher->setFuture(QtConcurrent::run([this, devices]() {
+        im->refreshDiskHealthElevatedBatch(devices);
     }));
 }
 

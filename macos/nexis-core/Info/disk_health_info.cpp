@@ -155,12 +155,8 @@ QList<DriveHealth> DiskHealthInfoMacOS::collectDriveHealth()
     return drives;
 }
 
-void DiskHealthInfoMacOS::refreshHealthElevatedBatch(const QStringList &devices,
-                                                      bool applySetcap,
-                                                      const QString &smartctlPath)
+void DiskHealthInfoMacOS::refreshHealthElevatedBatch(const QStringList &devices)
 {
-    Q_UNUSED(applySetcap)
-    Q_UNUSED(smartctlPath)
     for (const QString &device : devices)
         refreshHealthElevated(device);
 }

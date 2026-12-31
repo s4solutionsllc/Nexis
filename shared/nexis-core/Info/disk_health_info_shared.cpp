@@ -139,7 +139,23 @@ bool DiskHealthInfo::hasDrives() const
 void DiskHealthInfo::setDrives(QList<DriveHealth> newDrives)
 {
     QMutexLocker locker(&mDrivesMutex);
+    QHash<QString, DriveHealth> stillAttached;
+    for (DriveHealth &drive : newDrives) {
+        const auto it = mRetained.constFind(drive.devicePath);
+        if (it == mRetained.constEnd() || it->instanceId != drive.instanceId)
+            continue;
+        if (!drive.hasSmartData())
+            drive = *it;
+        stillAttached.insert(drive.devicePath, drive);
+    }
+    mRetained = std::move(stillAttached);
     mDrives = std::move(newDrives);
+}
+
+void DiskHealthInfo::retainReading(const DriveHealth &drive)
+{
+    if (drive.hasSmartData())
+        mRetained.insert(drive.devicePath, drive);
 }
 
 bool DiskHealthInfo::hasSmartctl() const

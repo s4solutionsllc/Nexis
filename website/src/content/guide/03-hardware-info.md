@@ -99,7 +99,9 @@ The health verdict uses a simple traffic-light system:
 
 > **Linux — limited permissions:** If Nexis is running as a normal user and `smartctl` requires root access to query a drive, that drive will show **"Limited data"** and an **Unlock** button inline. If more than one drive needs elevation, an **Unlock All Drives** button appears at the top of the Storage section.
 >
-> Clicking either button opens a single authentication dialog (polkit / `pkexec`). The dialog includes a **Make Permanent** checkbox — when checked, Nexis runs `setcap cap_sys_rawio+ep` on the `smartctl` binary in the same elevated session, so future launches no longer require a password prompt. Once you approve, all locked drives are re-read in a single operation.
+> Clicking either button asks for your password (polkit / `pkexec`). Once you approve, the locked drives are read in a single operation.
+>
+> **If you turned on permanent access in an earlier version:** the option gave every local user low-level access to drives. Turn it off with `sudo setcap -r "$(sudo which smartctl)"`.
 >
 > For more detail, see the [Troubleshooting](./17-troubleshooting) page.
 

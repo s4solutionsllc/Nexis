@@ -502,7 +502,7 @@ void DataRefreshService::onSlowTick()
         QMetaObject::invokeMethod(this, [this, drives]() {
             im->setDriveHealth(drives);
             mDiskHealthRunning = false;
-            emit diskHealthUpdated(drives);
+            emit diskHealthUpdated(im->getDriveHealth()); // includes unlocked readings
         }, Qt::QueuedConnection);
     });
 }
