@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Health score: the disk input no longer penalises normal fullness. Each filesystem scores 100 up to 80% used and falls linearly to 0 at 98% used, and the worst filesystem (not a capacity-weighted average) sets the disk score, so a nearly full root volume is no longer hidden by large, roomy data arrays. The Dashboard tile, System Checkup, tray and mini-monitor now all use the one `HealthScoreInputs::diskScore` formula (SSO-29039).
 - The Mini Monitor window now has only a Close button: Minimize and Maximize are gone. Some Linux desktops, notably KDE Plasma on Wayland, decide which buttons to draw themselves and may still show them (SSO-30429).
+- Screenshot-baseline waiver (RELEASE.md §0.5): the non-blocking macOS `ScreenshotTests` step reports a mismatch on every page because the macOS 15 CI runner captures the window at 1024×653 and the baselines are 1024×768. All 36 captures were compared with their baselines by eye and show no regression: apart from the window height, they differ only in a keyboard-focus ring, live readings and controls added in 2.15.0. The test fix is tracked in SSO-30456.
 
 ### Fixed
 - Drives whose SMART data can't be read (notably NVMe on Linux without elevated access, or SATA SSDs with no attribute table) now show "Unknown — SMART data unavailable" instead of "Good", and are left out of the Health score's SMART component (SSO-29040).
