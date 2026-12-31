@@ -92,6 +92,8 @@ void HealthScoreCalculator::applyTemp(double tempC)
 
 void HealthScoreCalculator::applyBattery(const BatteryData &bat)
 {
+    // GH#648: health is -1 when unreadable; an unknown battery doesn't contribute.
+    setComponentAvailable("battery", bat.healthPercent >= 0);
     setBatteryScore(HealthScoreInputs::batteryScore(bat.healthPercent));
 }
 
