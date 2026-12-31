@@ -43,6 +43,15 @@ QString DiskHealthInfoLinux::findSmartctl(const QStringList &fallbackDirs)
     return QStandardPaths::findExecutable(QStringLiteral("smartctl"), fallbackDirs);
 }
 
+QString DiskHealthInfoLinux::driveIdentity(const QString &blockPath)
+{
+    // diskseq (kernel 5.15+) changes on every attach; the rest covers older kernels.
+    QStringList parts;
+    for (const char *attribute : {"diskseq", "wwid", "device/wwid", "device/serial", "device/model", "size"})
+        parts << FileUtil::readStringFromFile(blockPath + '/' + attribute).trimmed();
+    return parts.join(QLatin1Char('|'));
+}
+
 void DiskHealthInfoLinux::readSmartData(DriveHealth &drive, const QString &smartctlPath)
 {
     if (smartctlPath.isEmpty()) {
@@ -86,6 +95,7 @@ QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
         DriveHealth drive;
         drive.deviceName = name;
         drive.devicePath = "/dev/" + name;
+        drive.instanceId = driveIdentity(basePath);
 
         // Model from sysfs
         drive.model = FileUtil::readStringFromFile(basePath + "/device/model").trimmed();
@@ -188,6 +198,7 @@ void DiskHealthInfoLinux::refreshHealthElevatedBatch(const QStringList &devices,
                 DiskHealthInfo::parseSmartctlJsonInto(blocks[i], mDrives[j]);
                 mDrives[j].needsElevation = false;
                 deriveHealthVerdict(mDrives[j]);
+                retainReading(mDrives[j]);
                 break;
             }
         }
@@ -216,6 +227,7 @@ void DiskHealthInfoLinux::refreshHealthElevated(const QString &device)
             DiskHealthInfo::parseSmartctlJsonInto(result.output.toUtf8(), mDrives[i]);
             mDrives[i].needsElevation = false;
             deriveHealthVerdict(mDrives[i]);
+            retainReading(mDrives[i]);
             break;
         }
     }

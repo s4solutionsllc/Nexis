@@ -1,6 +1,7 @@
 #ifndef DISK_HEALTH_INFO_H
 #define DISK_HEALTH_INFO_H
 
+#include <QHash>
 #include <QList>
 #include <QMutex>
 #include <QString>
@@ -24,6 +25,7 @@ struct DriveHealth {
     QString model;
     QString serial;
     QString firmware;
+    QString instanceId;          // tells apart drives that reuse devicePath (Linux)
     quint64 sizeBytes = 0;
 
     // Drive type
@@ -109,6 +111,10 @@ public:
     static QList<QByteArray> splitSmartctlOutput(const QString &output);
 
 protected:
+    // GH#649: keeps an elevated reading for the session, so that setDrives()
+    // can restore it over an empty background read. Caller holds mDrivesMutex.
+    void retainReading(const DriveHealth &drive);
+
     QList<DriveHealth> mDrives;
     // WI-03 (audit H3): guards every read/write of mDrives. The worker-thread
     // race (concurrent discoverDrives() clear+append vs UI-thread getDrives()
@@ -116,6 +122,9 @@ protected:
     mutable QMutex mDrivesMutex;
     bool mHasSmartctl = false;
     QString mSmartctlPath;   // set once in the Linux constructor
+
+private:
+    QHash<QString, DriveHealth> mRetained; // by devicePath
 };
 
 #endif // DISK_HEALTH_INFO_H

@@ -17,6 +17,8 @@ public:
     // Searches PATH, then the sbin directories a normal user's PATH may omit.
     static QString findSmartctl(const QStringList &fallbackDirs = {
         QStringLiteral("/usr/local/sbin"), QStringLiteral("/usr/sbin"), QStringLiteral("/sbin")});
+    // Unprivileged sysfs identity of the drive at /sys/block/<name>.
+    static QString driveIdentity(const QString &blockPath);
     // An empty smartctlPath marks the drive as smartctlMissing.
     static void readSmartData(DriveHealth &drive, const QString &smartctlPath);
 };
