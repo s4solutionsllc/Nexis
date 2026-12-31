@@ -41,7 +41,9 @@ int HealthScoreInputs::diskScore(const QList<Disk> &disks)
     // averaged away by large, roomy data volumes).
     int worst = 100;
     for (const Disk &d : disks) {
-        if (d.size == 0) continue;
+        // GH#648: read-only images (disc, DMG, AppImage mount) are always 100% full.
+        // "/" always counts: macOS mounts it read-only.
+        if (d.size == 0 || (d.readOnly && d.rootPath != QLatin1String("/"))) continue;
         worst = qMin(worst, filesystemScore(d.size, d.used));
     }
     return worst;

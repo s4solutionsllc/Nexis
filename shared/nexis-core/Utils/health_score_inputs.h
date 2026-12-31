@@ -26,8 +26,8 @@ public:
     static constexpr double kDiskFullnessCriticalPercent = 98.0;
     static int filesystemScore(quint64 size, quint64 used);
 
-    // Worst-of aggregation across mounted filesystems (zero-size entries skipped;
-    // 100 when there are none).
+    // Worst-of aggregation across writable mounted filesystems (zero-size and
+    // read-only non-root entries skipped; 100 when there are none).
     static int diskScore(const QList<Disk> &disks);
     // SSO-29038: temp/battery/SMART formulas moved here from DashboardPage and
     // MaintenanceWizardDialog so every surface scores them identically.

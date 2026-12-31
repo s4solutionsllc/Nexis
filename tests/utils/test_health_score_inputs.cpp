@@ -27,6 +27,7 @@ private slots:
     void diskScore_normalFullnessIsHealthy();
     void diskScore_worstOfNotCapacityWeighted();
     void diskScore_nearlyFullRootBeatsRoomyData();
+    void diskScore_skipsReadOnlyFilesystems();
 
     void tempScore_coolIsFull();
     void tempScore_ramp();
@@ -123,6 +124,20 @@ static Disk makeDisk(quint64 size, quint64 used)
     d.size = size;
     d.used = used;
     return d;
+}
+
+void TestHealthScoreInputs::diskScore_skipsReadOnlyFilesystems()
+{
+    Disk image = makeDisk(1000, 1000);
+    image.readOnly = true;
+    QCOMPARE(HealthScoreInputs::diskScore({makeDisk(1000, 500), image}), 100);
+    QCOMPARE(HealthScoreInputs::diskScore({makeDisk(1000, 890), image}), 50);
+    QCOMPARE(HealthScoreInputs::diskScore({image}), 100);
+
+    Disk macRoot = makeDisk(1000, 890);
+    macRoot.readOnly = true;
+    macRoot.rootPath = "/";
+    QCOMPARE(HealthScoreInputs::diskScore({macRoot}), 50);
 }
 
 void TestHealthScoreInputs::filesystemScore_edges()
