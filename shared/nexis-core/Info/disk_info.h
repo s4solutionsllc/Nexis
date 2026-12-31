@@ -16,6 +16,10 @@ struct Disk {
     quint64 free = 0;
     quint64 used = 0;
     bool readOnly = false;
+
+    // GH#648: read-only images (disc, DMG, AppImage mount) are always 100% full.
+    // "/" always counts: macOS mounts it read-only.
+    bool canFillUp() const { return size > 0 && (!readOnly || rootPath == QLatin1String("/")); }
 };
 
 class NEXISCORESHARED_EXPORT DiskInfo

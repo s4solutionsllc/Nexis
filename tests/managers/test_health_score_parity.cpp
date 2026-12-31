@@ -78,6 +78,7 @@ private slots:
     void expectedCompositeValue();
     void memoryIsScoredNotDefaulted();
     void smartUnavailableWithoutDrives();
+    void batteryWithUnknownHealthIsExcluded();
     void labelBands();
 };
 
@@ -133,6 +134,22 @@ void TestHealthScoreParity::smartUnavailableWithoutDrives()
     for (const HealthComponent &comp : c.components())
         found = found || comp.id == QLatin1String("smart");
     QVERIFY(found);
+}
+
+void TestHealthScoreParity::batteryWithUnknownHealthIsExcluded()
+{
+    // GH#648: a power_supply "battery" with no capacity data reports -1.
+    Snapshot s;
+    s.battery.healthPercent = -1;
+    HealthScoreCalculator live, checkup;
+    feedLive(live, s, true);
+    feedOneShot(checkup, s);
+    for (const HealthScoreCalculator *c : {&live, &checkup}) {
+        QCOMPARE(c->components().size(), 5);
+        for (const HealthComponent &comp : c->components())
+            QVERIFY(comp.id != QLatin1String("battery"));
+    }
+    QCOMPARE(live.compositeScore(), checkup.compositeScore());
 }
 
 void TestHealthScoreParity::labelBands()

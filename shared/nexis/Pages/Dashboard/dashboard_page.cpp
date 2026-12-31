@@ -620,7 +620,7 @@ void DashboardPage::onDiskUsageUpdated(const QList<Disk> &disks)
     if (diskAlertPercent > 0) {
         int worst = 0;
         for (const Disk &d : disks)
-            if (d.size > 0)
+            if (d.canFillUp())
                 worst = qMax(worst, static_cast<int>((double)d.used / (double)d.size * 100.0));
         static bool isShow = true;
         if (worst > diskAlertPercent && isShow) {
