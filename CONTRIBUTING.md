@@ -15,6 +15,7 @@ We aim to review external pull requests within **7 days** of submission and to a
 5. [Issue triage labels](#5-issue-triage-labels)
 6. [Where to ask questions](#6-where-to-ask-questions)
 7. [Contacting AI vendors about Nexis](#7-contacting-ai-vendors-about-nexis)
+8. [How we use AI agents](#8-how-we-use-ai-agents)
 
 ---
 
@@ -159,3 +160,9 @@ If you file a support ticket, bug report, feedback submission, or "rate this res
 - **If real user or client content may already have been sent, do not delete or edit the ticket.** Contact your S4 point of contact immediately instead.
 
 Full policy (S4-internal): standing protocol "AI-Vendor Submission Content Rule" (SSO-17818, SSO-17821, SSO-17824, SSO-17825). If you don't have access and need the details, ask your S4 contact.
+
+---
+
+## 8. How we use AI agents
+
+S4 Solutions uses AI agents for both the development and the support of Nexis. We make every effort to clearly identify where they are being used.
