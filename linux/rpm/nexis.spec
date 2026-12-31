@@ -23,6 +23,7 @@ Requires:       qt6-qt5compat
 Recommends:     systemd
 Recommends:     curl
 Recommends:     adwaita-icon-theme
+Recommends:     smartmontools
 
 %description
 Nexis is an open-source system optimizer and application monitor

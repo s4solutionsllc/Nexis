@@ -714,8 +714,9 @@ void HardwareInfoPage::populateStorage()
         // SSO-29040: explain why there is no data when nothing could be read
         // and no elevated retry is on offer.
         if (!d.needsElevation && !d.hasSmartData()) {
-            addDriveDetailRow(t, tr("  Note"),
-                              tr("SMART data unavailable \u2014 this drive did not report health data"));
+            addDriveDetailRow(t, tr("  Note"), d.smartctlMissing
+                ? tr("SMART data unavailable \u2014 smartctl not found. Install the smartmontools package, then restart Nexis")
+                : tr("SMART data unavailable \u2014 this drive did not report health data"));
         }
 
         if (d.needsElevation) {
