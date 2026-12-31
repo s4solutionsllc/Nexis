@@ -74,6 +74,11 @@
   </screenshots>
 
   <releases>
+    <release version="2.17.1" date="2026-12-31">
+      <description>
+        <p>Removes the Linux permanent SMART access option and fixes drive-health and health score problems.</p>
+      </description>
+    </release>
     <release version="2.17.0" date="2026-12-30">
       <description>
         <p>Manage temperature sensors, a consistent health score across the app, and fixes for the tray and Mini Monitor while Nexis is hidden.</p>

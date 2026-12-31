@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.17.1] - 2026-12-31
+
+### Fixed
+- **A wireless mouse or keyboard is no longer shown as the computer's battery on Linux.** Peripheral batteries were picked up as system batteries, so a desktop could show a battery tile and page that belonged to its mouse. (GH#648)
+- The High Disk Usage notification no longer fires for read-only images, such as the mount the Nexis AppImage creates for itself while running (GH#648).
+- Health score: a mounted read-only image (optical disc, DMG, AppImage mount) is always 100% full and could drag the disk input to 0, including the mount the Nexis AppImage creates for itself while running. Read-only filesystems other than `/` no longer count toward the score (GH#648).
+- Health score: a battery whose health can't be read was scored as 0. It is now left out of the score, like a drive with unreadable SMART data (GH#648).
+- Linux: drive health no longer blames the drive when `smartctl` is not installed. Hardware Info now says to install `smartmontools`, the deb and RPM packages recommend it (AUR lists it as optional), and a `smartctl` in `/usr/sbin` is found even when that directory is not on your PATH (GH#649, SSO-30491).
+- On Linux, drive health read with Unlock now stays until Nexis quits instead of reverting to "Unknown" at the next background refresh (GH#649).
+
+### Security
+- Linux: removed the "Also grant permanent access" option for SMART data. The option gave every local user low-level access to drives. If you turned it on, undo it with `sudo setcap -r "$(sudo which smartctl)"`; Hardware Info also shows the command while the access is still in place. Unlock with your password works as before.
+
 ## [2.17.0] - 2026-12-30
 
 ### Added

@@ -1,1 +1,0 @@
-Linux: removed the "Also grant permanent access" option for SMART data. The option gave every local user low-level access to drives. If you turned it on, undo it with `sudo setcap -r "$(sudo which smartctl)"`; Hardware Info also shows the command while the access is still in place. Unlock with your password works as before.
