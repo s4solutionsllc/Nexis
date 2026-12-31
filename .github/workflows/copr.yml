@@ -112,22 +112,20 @@ jobs:
         with:
           name: srpm
           path: ~/rpmbuild/SRPMS/*.src.rpm
-          # A tag-push publish waits on the `copr-publish` environment for up
-          # to 30 days; the artifact must outlive that wait or the publish job
-          # fails with "Artifact not found" once approved (SSO-27419).
-          # Validation runs are never approved, so they keep the 1-day cap.
+          # Re-running a failed publish job needs the SRPM artifact from the
+          # original run, so tag pushes keep it for 30 days (SSO-27419).
+          # Validation runs never publish, so they keep the 1-day cap.
           retention-days: ${{ github.event_name == 'push' && 30 || 1 }}
 
   publish-copr:
     name: Publish to COPR
     runs-on: ubuntu-latest
     needs: build-srpm
-    # SSO-99: publishing the live COPR project is a public third-party
-    # submission and requires prior board approval. Restrict this job to
-    # real tag pushes so a workflow_dispatch validation run (used to smoke-
-    # test the SRPM build) can never reach the live publish step. The
-    # `copr-publish` environment additionally requires DevOps to configure
-    # required reviewers in repo settings before this job can execute at all.
+    # Restricted to real tag pushes so a workflow_dispatch or PR validation
+    # run can never publish to the live public COPR project (SSO-99).
+    # A `v*` tag publishes with no approval step: by Luke's decision of
+    # 2026-12-31 (SSO-30487) the `copr-publish` environment has no required
+    # reviewer. Do not add one back.
     if: github.event_name == 'push'
     environment: copr-publish
 

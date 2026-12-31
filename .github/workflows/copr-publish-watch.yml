@@ -1,11 +1,13 @@
 # Makes a stalled or failed COPR publish visible (SSO-27419).
 #
-# The `copr-publish` environment holds every tag-push publish for a required
-# reviewer. GitHub fails a job that waits 30 days for that approval, with no
+# The `copr-publish` environment used to hold every tag-push publish for a
+# required reviewer. GitHub failed a job that waited 30 days, with no
 # notification: 2.10.0-2.12.0 all expired that way and 2.13.1-2.14.1 sat
-# `waiting` for weeks before anyone looked. This job checks the newest tag-push
-# run of copr.yml once a day and keeps ONE standing issue current, never one
-# issue per run. The environment gate itself is deliberate and stays.
+# `waiting` for weeks before anyone looked. The reviewer was removed on
+# 2026-12-31 (SSO-30487). The watcher stays because a publish can still fail,
+# and a `waiting` run now means someone put a reviewer back. This job checks the
+# newest tag-push run of copr.yml once a day and keeps ONE standing issue
+# current, never one issue per run.
 name: COPR publish watch
 
 on:
@@ -55,7 +57,7 @@ jobs:
           problem=""
           if [ "$status" = "waiting" ] && [ "$age_h" -ge "$STALE_HOURS" ]; then
             expires=$(date -u -d "$created + 30 days" +%F)
-            problem="Publish for **$tag** has been waiting on the \`copr-publish\` environment approval for ${age_h}h. GitHub fails it automatically on **$expires** (30-day limit)."
+            problem="Publish for **$tag** has been waiting for ${age_h}h because a required reviewer is back on \`copr-publish\`, which should have none. GitHub fails it automatically on **$expires** (30-day limit)."
           elif [ "$status" = "completed" ] && [ "$conclusion" != "success" ]; then
             problem="Publish for **$tag** finished as \`$conclusion\`."
           fi
@@ -75,7 +77,7 @@ jobs:
 
           - Run: $url
           - Checked: $(date -u +%FT%TZ) by the \`COPR publish watch\` workflow; this issue is edited in place, one per stall.
-          - Fix: approve or reject the pending \`copr-publish\` deployment on that run; if it failed, read the job log, fix, and re-run. Closes itself when the newest tag-push run succeeds."
+          - Fix: if it is waiting, tell the CTO, who gets the reviewer removed; do not just approve the run. If it failed, read the job log, fix, and re-run. Closes itself when the newest tag-push run succeeds."
 
           if [ -n "$existing" ]; then
             gh issue edit "$existing" --body "$body"
