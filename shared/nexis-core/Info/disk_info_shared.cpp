@@ -76,6 +76,7 @@ QList<Disk> DiskInfo::collectDiskInfo() const
             disk.used = info.bytesTotal() - info.bytesFree();
             disk.free = info.bytesFree();
             disk.fileSystemType = info.fileSystemType();
+            disk.readOnly = info.isReadOnly();
 
             result << disk;
         }

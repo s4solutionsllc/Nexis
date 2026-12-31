@@ -15,6 +15,7 @@ struct Disk {
     quint64 size = 0;
     quint64 free = 0;
     quint64 used = 0;
+    bool readOnly = false;
 };
 
 class NEXISCORESHARED_EXPORT DiskInfo
