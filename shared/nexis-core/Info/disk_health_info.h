@@ -86,7 +86,9 @@ public:
     QList<DriveHealth> getDrives() const;
     bool hasDrives() const;
     bool hasSmartctl() const;
-    QString smartctlPath() const { return mSmartctlPath; }
+    // Real path of a smartctl still carrying the permanent-access grant that
+    // Nexis used to offer (GH#649), else empty. Linux only.
+    virtual QString permanentAccessPath() const { return QString(); }
 
     // WI-03: thread-safe publish pair, mirrors DiskInfo::collectDiskInfo() /
     // setDisks(). collectDriveHealth() runs the smartctl fork into a local
@@ -101,9 +103,7 @@ public:
     // on the Hardware Info page (UI thread); implementations must take
     // mDrivesMutex around any mDrives access to coordinate with setDrives().
     virtual void refreshHealthElevated(const QString &device) = 0;
-    virtual void refreshHealthElevatedBatch(const QStringList &devices,
-                                             bool applySetcap,
-                                             const QString &smartctlPath) = 0;
+    virtual void refreshHealthElevatedBatch(const QStringList &devices) = 0;
 
     // Public for testability (FR-36). Operates purely on the DriveHealth struct.
     static void parseSmartctlJsonInto(const QByteArray &json, DriveHealth &drive);

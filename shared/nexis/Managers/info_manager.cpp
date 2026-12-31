@@ -666,9 +666,14 @@ void InfoManager::refreshDiskHealthElevated(const QString &device)
     dhi->refreshHealthElevated(device);
 }
 
-void InfoManager::refreshDiskHealthElevatedBatch(const QStringList &devices, bool applySetcap)
+void InfoManager::refreshDiskHealthElevatedBatch(const QStringList &devices)
 {
-    dhi->refreshHealthElevatedBatch(devices, applySetcap, dhi->smartctlPath());
+    dhi->refreshHealthElevatedBatch(devices);
+}
+
+QString InfoManager::permanentSmartAccessPath() const
+{
+    return dhi->permanentAccessPath();
 }
 
 bool InfoManager::hasDiskHealth() const

@@ -8,6 +8,10 @@
 #include <QMutexLocker>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QtEndian>
+
+#include <linux/capability.h>
+#include <sys/xattr.h>
 
 namespace {
 // WI-21 (SSO-3383, audit M2): pkexec opens a polkit password prompt that
@@ -41,6 +45,28 @@ QString DiskHealthInfoLinux::findSmartctl(const QStringList &fallbackDirs)
     if (!onPath.isEmpty() || fallbackDirs.isEmpty())
         return onPath;
     return QStandardPaths::findExecutable(QStringLiteral("smartctl"), fallbackDirs);
+}
+
+QByteArray DiskHealthInfoLinux::readFileCapability(const QString &path)
+{
+    QByteArray value(64, '\0');
+    const ssize_t size = getxattr(QFile::encodeName(path).constData(), "security.capability",
+                                  value.data(), value.size());
+    value.truncate(size > 0 ? static_cast<int>(size) : 0);
+    return value;
+}
+
+QString DiskHealthInfoLinux::grantedSmartctlPath(const QString &smartctlPath, const CapabilityReader &read)
+{
+    const QString realPath = QFileInfo(smartctlPath).canonicalFilePath();
+    if (realPath.isEmpty())
+        return QString();
+
+    // struct vfs_cap_data: magic_etc, then the permitted mask, both little-endian.
+    const QByteArray value = read(realPath);
+    if (value.size() < 8 || !(qFromLittleEndian<quint32>(value.constData() + 4) & (1u << CAP_DAC_OVERRIDE)))
+        return QString();
+    return realPath;
 }
 
 QString DiskHealthInfoLinux::driveIdentity(const QString &blockPath)
@@ -141,9 +167,7 @@ QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
     return drives;
 }
 
-void DiskHealthInfoLinux::refreshHealthElevatedBatch(const QStringList &devices,
-                                                      bool applySetcap,
-                                                      const QString &smartctlPath)
+void DiskHealthInfoLinux::refreshHealthElevatedBatch(const QStringList &devices)
 {
     if (!mHasSmartctl || devices.isEmpty())
         return;
@@ -164,16 +188,6 @@ void DiskHealthInfoLinux::refreshHealthElevatedBatch(const QStringList &devices,
         return;
 
     QString cmd;
-    if (applySetcap) {
-        // Use the provided path, or discover it inside the root shell
-        // (smartctl is often in /usr/sbin which may not be in the user's PATH)
-        if (!smartctlPath.isEmpty())
-            cmd += QString("setcap cap_sys_rawio,cap_dac_override+ep %1; ")
-                       .arg(CommandUtil::shellQuoteSingle(smartctlPath));
-        else
-            cmd += "SMPATH=$(which smartctl 2>/dev/null) && setcap cap_sys_rawio,cap_dac_override+ep \"$SMPATH\"; ";
-    }
-
     for (int i = 0; i < safeDevices.size(); ++i) {
         if (i > 0) cmd += "; ";
         cmd += QString("smartctl -j -a %1").arg(safeDevices[i]);

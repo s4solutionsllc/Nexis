@@ -163,7 +163,8 @@ public:
     QList<DriveHealth> collectDriveHealth();
     void setDriveHealth(QList<DriveHealth> drives);
     void refreshDiskHealthElevated(const QString &device);
-    void refreshDiskHealthElevatedBatch(const QStringList &devices, bool applySetcap);
+    void refreshDiskHealthElevatedBatch(const QStringList &devices);
+    QString permanentSmartAccessPath() const;
     bool hasDiskHealth() const;
     bool hasSmartctl() const;
 

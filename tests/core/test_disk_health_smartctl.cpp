@@ -1,6 +1,7 @@
 #include <QTest>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include "disk_health_info_linux.h"
 
@@ -54,7 +55,7 @@ private:
             "\"nvme_smart_health_information_log\":{\"percentage_used\":2}}'\n");
         info.setDrives({backgroundRead()});
         if (batch)
-            info.refreshHealthElevatedBatch({"/dev/nvme0n1"}, false, info.smartctlPath());
+            info.refreshHealthElevatedBatch({"/dev/nvme0n1"});
         else
             info.refreshHealthElevated("/dev/nvme0n1");
     }
@@ -186,6 +187,40 @@ private slots:
         info.setDrives({});
         info.setDrives({backgroundRead()});
         QVERIFY(!info.getDrives().constFirst().hasSmartData());
+    }
+
+    void permanentAccessGrant_data()
+    {
+        // struct vfs_cap_data, revision 2: magic_etc, then the permitted mask.
+        const QByteArray rawIoAndDacOverride = QByteArray::fromHex("0100000202000200") + QByteArray(12, '\0');
+        const QByteArray rawIoOnly = QByteArray::fromHex("0100000200000200") + QByteArray(12, '\0');
+        QTest::addColumn<QByteArray>("capability");
+        QTest::addColumn<bool>("granted");
+        QTest::newRow("granted by Nexis") << rawIoAndDacOverride << true;
+        QTest::newRow("no file capability") << QByteArray() << false;
+        QTest::newRow("without cap_dac_override") << rawIoOnly << false;
+    }
+
+    void permanentAccessGrant()
+    {
+        QFETCH(QByteArray, capability);
+        QFETCH(bool, granted);
+        const QString real = writeFakeSmartctl("exit 0\n");
+        QTemporaryDir linkDir;
+        const QString link = linkDir.filePath("smartctl");
+        QVERIFY(QFile::link(real, link));
+
+        const auto read = [&](const QString &path) {
+            return path == QFileInfo(real).canonicalFilePath() ? capability : QByteArray();
+        };
+        QCOMPARE(DiskHealthInfoLinux::grantedSmartctlPath(link, read),
+                 granted ? QFileInfo(real).canonicalFilePath() : QString());
+    }
+
+    void fileWithoutCapabilityIsNotReported()
+    {
+        QVERIFY(DiskHealthInfoLinux::grantedSmartctlPath(writeFakeSmartctl("exit 0\n")).isEmpty());
+        QVERIFY(DiskHealthInfoLinux::grantedSmartctlPath(QString()).isEmpty());
     }
 
     void identityChangesWhenTheNameIsReused()
