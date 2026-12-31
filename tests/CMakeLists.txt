@@ -51,6 +51,11 @@ add_nexis_test(NAME BrowserProfileLocatorTests SOURCES utils/test_browser_profil
 
 # ── Core library tests ─────────────────────────────────────────────────────────
 add_nexis_test(NAME DiskHealthTests   SOURCES core/test_disk_health_info.cpp)
+if(UNIX AND NOT APPLE)
+  add_nexis_test(NAME DiskHealthSmartctlTests
+    SOURCES core/test_disk_health_smartctl.cpp
+    INCLUDES "${CMAKE_SOURCE_DIR}/linux/nexis-core/Info")
+endif()
 add_nexis_test(NAME MemoryInfoTests   SOURCES core/test_memory_info.cpp)
 add_nexis_test(NAME CpuInfoTests      SOURCES core/test_cpu_info.cpp)
 add_nexis_test(NAME GpuInfoTests      SOURCES core/test_gpu_info.cpp)

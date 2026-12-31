@@ -37,6 +37,7 @@ struct DriveHealth {
     bool    smartPassed    = true;   // only meaningful when smartStatusKnown (or other SMART data present)
     bool    smartStatusKnown = false; // true once an overall pass/fail result was actually read
     bool    needsElevation = false;
+    bool    smartctlMissing = false; // no smartctl binary, so nothing was asked of the drive
 
     // Common metrics
     double  temperatureCelsius = -1.0;
@@ -83,6 +84,7 @@ public:
     QList<DriveHealth> getDrives() const;
     bool hasDrives() const;
     bool hasSmartctl() const;
+    QString smartctlPath() const { return mSmartctlPath; }
 
     // WI-03: thread-safe publish pair, mirrors DiskInfo::collectDiskInfo() /
     // setDisks(). collectDriveHealth() runs the smartctl fork into a local
@@ -113,6 +115,7 @@ protected:
     // copy) was UB before this mutex was introduced.
     mutable QMutex mDrivesMutex;
     bool mHasSmartctl = false;
+    QString mSmartctlPath;   // set once in the Linux constructor
 };
 
 #endif // DISK_HEALTH_INFO_H

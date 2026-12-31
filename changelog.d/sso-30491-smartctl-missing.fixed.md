@@ -1,0 +1,1 @@
+Linux: drive health no longer blames the drive when `smartctl` is not installed. Hardware Info now says to install `smartmontools`, the deb and RPM packages recommend it (AUR lists it as optional), and a `smartctl` in `/usr/sbin` is found even when that directory is not on your PATH (GH#649, SSO-30491).
