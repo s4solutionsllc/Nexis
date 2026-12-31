@@ -7,6 +7,7 @@
 #include <QFileInfo>
 #include <QMutexLocker>
 #include <QRegularExpression>
+#include <QStandardPaths>
 
 namespace {
 // WI-21 (SSO-3383, audit M2): pkexec opens a polkit password prompt that
@@ -27,9 +28,35 @@ bool isSafeDevicePath(const QString &device)
 } // namespace
 DiskHealthInfoLinux::DiskHealthInfoLinux()
 {
-    mHasSmartctl = CommandUtil::isExecutable("smartctl");
+    mSmartctlPath = findSmartctl();
+    mHasSmartctl = !mSmartctlPath.isEmpty();
     // FR-96: discovery is deferred off-thread and triggered after the main
     // window paints (via DataRefreshService::onSlowTick on first start).
+}
+
+QString DiskHealthInfoLinux::findSmartctl(const QStringList &fallbackDirs)
+{
+    const QString onPath = QStandardPaths::findExecutable(QStringLiteral("smartctl"));
+    // findExecutable() treats an empty directory list as "search PATH".
+    if (!onPath.isEmpty() || fallbackDirs.isEmpty())
+        return onPath;
+    return QStandardPaths::findExecutable(QStringLiteral("smartctl"), fallbackDirs);
+}
+
+void DiskHealthInfoLinux::readSmartData(DriveHealth &drive, const QString &smartctlPath)
+{
+    if (smartctlPath.isEmpty()) {
+        drive.smartctlMissing = true;
+        return;
+    }
+
+    const ExecResult result = CommandUtil::execWithStatus(smartctlPath, {"-j", "-a", drive.devicePath});
+    // Bit 1 set: permission denied
+    if (result.exitCode != 0 && (result.exitCode & 2))
+        drive.needsElevation = true;
+    // Partial data is still worth parsing after a non-zero exit
+    if (result.exitCode == 0 || !result.output.isEmpty())
+        DiskHealthInfo::parseSmartctlJsonInto(result.output.toUtf8(), drive);
 }
 
 QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
@@ -88,24 +115,7 @@ QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
             drive.protocol = QStringLiteral("SATA");
         }
 
-        // Try smartctl for SMART data
-        if (mHasSmartctl) {
-            ExecResult result = CommandUtil::execWithStatus("smartctl", {"-j", "-a", drive.devicePath});
-            if (result.exitCode == 0) {
-                DiskHealthInfo::parseSmartctlJsonInto(result.output.toUtf8(), drive);
-            }
-            else if (result.exitCode & 2) {
-                // Bit 1 set: permission denied
-                drive.needsElevation = true;
-                // Try to parse partial data anyway
-                if (!result.output.isEmpty())
-                    DiskHealthInfo::parseSmartctlJsonInto(result.output.toUtf8(), drive);
-            }
-            else if (!result.output.isEmpty()) {
-                // Other error but output was produced — try to parse
-                DiskHealthInfo::parseSmartctlJsonInto(result.output.toUtf8(), drive);
-            }
-        }
+        readSmartData(drive, mSmartctlPath);
 
         // SSO-29040: smartctl can run yet return nothing usable (NVMe admin
         // passthrough needs more than cap_sys_rawio/cap_dac_override, and some
@@ -148,7 +158,8 @@ void DiskHealthInfoLinux::refreshHealthElevatedBatch(const QStringList &devices,
         // Use the provided path, or discover it inside the root shell
         // (smartctl is often in /usr/sbin which may not be in the user's PATH)
         if (!smartctlPath.isEmpty())
-            cmd += QString("setcap cap_sys_rawio,cap_dac_override+ep %1; ").arg(smartctlPath);
+            cmd += QString("setcap cap_sys_rawio,cap_dac_override+ep %1; ")
+                       .arg(CommandUtil::shellQuoteSingle(smartctlPath));
         else
             cmd += "SMPATH=$(which smartctl 2>/dev/null) && setcap cap_sys_rawio,cap_dac_override+ep \"$SMPATH\"; ";
     }

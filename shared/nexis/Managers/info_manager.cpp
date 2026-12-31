@@ -1,7 +1,6 @@
 #include "info_manager.h"
 #include "Common/doc_capture_mode.h"
 #include <QDateTime>
-#include <QStandardPaths>
 #include "Managers/setting_manager.h"
 #include <QNetworkInterface>
 #include <QHostAddress>
@@ -669,10 +668,7 @@ void InfoManager::refreshDiskHealthElevated(const QString &device)
 
 void InfoManager::refreshDiskHealthElevatedBatch(const QStringList &devices, bool applySetcap)
 {
-    QString smartctlPath;
-    if (applySetcap)
-        smartctlPath = QStandardPaths::findExecutable("smartctl");
-    dhi->refreshHealthElevatedBatch(devices, applySetcap, smartctlPath);
+    dhi->refreshHealthElevatedBatch(devices, applySetcap, dhi->smartctlPath());
 }
 
 bool InfoManager::hasDiskHealth() const
