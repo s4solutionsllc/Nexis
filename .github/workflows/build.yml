@@ -160,7 +160,8 @@ jobs:
         id: screenshot_tests
         continue-on-error: true
         timeout-minutes: 8   # a hang fails this non-blocking step fast instead of stalling the job
-        run: ctest --test-dir build --output-on-failure -R ScreenshotTests
+        # -V so the QTest "Totals:" line reaches the log on a pass too (RELEASE.md §0.5).
+        run: ctest --test-dir build -V -R ScreenshotTests
 
       # SSO-23450: continue-on-error above means the job never registers as
       # `failure()` from this step alone — check the step's own outcome
