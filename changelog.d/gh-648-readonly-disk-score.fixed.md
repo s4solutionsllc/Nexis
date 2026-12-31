@@ -1,1 +1,0 @@
-Health score: a mounted read-only image (optical disc, DMG, AppImage mount) is always 100% full and could drag the disk input to 0, including the mount the Nexis AppImage creates for itself while running. Read-only filesystems other than `/` no longer count toward the score (GH#648).
