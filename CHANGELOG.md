@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.18.0] - 2027-01-01
+
+### Added
+- Linux: drive health (SMART) now shows as soon as Nexis opens, on every launch, without a password. Nexis reads the results UDisks2 (2.10 or later) has already collected, and Hardware Info shows when they were read. Unlock stays for drives UDisks2 has no reading for ([GH#649](https://github.com/s4solutionsllc/Nexis/issues/649), SSO-30524).
+
+### Changed
+- `CONTRIBUTING.md` now says that S4 Solutions uses AI agents for both the development and the support of Nexis (SSO-30504).
+
 ## [2.17.1] - 2026-12-31
 
 ### Fixed
