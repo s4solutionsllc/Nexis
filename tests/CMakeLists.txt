@@ -58,6 +58,9 @@ if(UNIX AND NOT APPLE)
   add_nexis_test(NAME SmartUnlockElevationTests
     SOURCES core/test_smart_unlock_elevation.cpp
     LIBS nexis-gui)
+  add_nexis_test(NAME UDisks2ReaderTests
+    SOURCES core/test_udisks2_reader.cpp
+    INCLUDES "${CMAKE_SOURCE_DIR}/linux/nexis-core/Info")
 endif()
 add_nexis_test(NAME MemoryInfoTests   SOURCES core/test_memory_info.cpp)
 add_nexis_test(NAME CpuInfoTests      SOURCES core/test_cpu_info.cpp)

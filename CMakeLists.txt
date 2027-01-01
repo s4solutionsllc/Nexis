@@ -37,6 +37,10 @@ set(CMAKE_AUTOMOC ON)
 #    24.04 (Noble) from the supported PPA series; Plucky (25.04) and
 #    Questing (26.04) cover the gap.
 find_package(Qt6 6.8 COMPONENTS Core Gui Widgets Charts Svg Concurrent Network Sql Test REQUIRED)
+# GH#649: Linux reads drive health from UDisks2 over D-Bus. macOS does not need it.
+if(NOT APPLE)
+  find_package(Qt6 6.8 COMPONENTS DBus REQUIRED)
+endif()
 
 # Setting the minimum C++ standard
 set(CMAKE_CXX_STANDARD           17)
@@ -342,6 +346,7 @@ else()
     "${CORE_PLAT_DIR}/Info/startup_info.cpp"
     "${CORE_PLAT_DIR}/Info/system_info.cpp"
     "${CORE_PLAT_DIR}/Info/thermal_info.cpp"
+    "${CORE_PLAT_DIR}/Info/udisks2_reader.cpp"
     "${CORE_PLAT_DIR}/Info/fan_info.cpp"
     "${CORE_PLAT_DIR}/Info/update_info.cpp"
     "${CORE_PLAT_DIR}/Tools/apt_source_tool.cpp"
@@ -379,6 +384,7 @@ else()
     "${CORE_PLAT_DIR}/Info/startup_info_linux.h"
     "${CORE_PLAT_DIR}/Info/system_info_linux.h"
     "${CORE_PLAT_DIR}/Info/thermal_info_linux.h"
+    "${CORE_PLAT_DIR}/Info/udisks2_reader.h"
     "${CORE_PLAT_DIR}/Info/fan_info_linux.h"
     "${CORE_PLAT_DIR}/Info/update_info_linux.h"
     "${CORE_PLAT_DIR}/Tools/apt_source_tool_linux.h"
@@ -417,6 +423,9 @@ target_compile_definitions(nexis-core PRIVATE NEXISCORE_LIBRARY QT_DEPRECATED_WA
 # linked into nexis-gui (see nexis-gui's target_link_libraries below) for
 # BrowserSqliteCleaner / CleanerActionInterpreter.
 target_link_libraries(nexis-core Qt6::Core Qt6::Network Qt6::Concurrent Qt6::Sql)
+if(NOT APPLE)
+  target_link_libraries(nexis-core Qt6::DBus)
+endif()
 
 # SSO-15374: NvmlLibraryBackend dlopen's libnvidia-ml.so.1 at runtime instead
 # of linking it — no CUDA toolkit build dependency — but still needs libdl

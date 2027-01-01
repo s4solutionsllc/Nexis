@@ -4,6 +4,8 @@
 #include <Info/disk_health_info.h>
 #include <functional>
 
+class UDisks2Reader;
+
 class DiskHealthInfoLinux : public DiskHealthInfo
 {
 public:
@@ -27,6 +29,13 @@ public:
     static QString driveIdentity(const QString &blockPath);
     // An empty smartctlPath marks the drive as smartctlMissing.
     static void readSmartData(DriveHealth &drive, const QString &smartctlPath);
+    // UDisks2's reading if it has one, else the unelevated smartctl one.
+    static void readDriveHealth(DriveHealth &drive, UDisks2Reader &udisks,
+                                const QString &smartctlPath);
+
+private:
+    // Merges one drive's Unlock output into mDrives. Caller holds mDrivesMutex.
+    void applyElevatedReading(DriveHealth &drive, const QByteArray &json);
 };
 
 #endif // DISK_HEALTH_INFO_LINUX_H

@@ -1,0 +1,1 @@
+Linux: drive health (SMART) now shows as soon as Nexis opens, on every launch, without a password. Nexis reads the results UDisks2 (2.10 or later) has already collected, and Hardware Info shows when they were read. Unlock stays for drives UDisks2 has no reading for ([GH#649](https://github.com/s4solutionsllc/Nexis/issues/649), SSO-30524).

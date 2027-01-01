@@ -31,6 +31,7 @@ private slots:
     void onCopyGpuDiagnostics();
     void onUnlockSmartDrive(const QString &devicePath);
     void onUnlockAllDrives();
+    void onDiskHealthUpdated(const QList<DriveHealth> &drives);
 
 private:
     void populateSystem();

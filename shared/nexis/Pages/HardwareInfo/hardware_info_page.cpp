@@ -28,6 +28,7 @@
 #include <QtConcurrent>
 #include "dpi.h"
 #include "Managers/app_manager.h"
+#include "Managers/data_refresh_service.h"
 #include "signal_mapper.h"
 #include "Pages/Settings/sensor_manager_dialog.h"
 #include "utilities.h"
@@ -115,6 +116,10 @@ HardwareInfoPage::HardwareInfoPage(QWidget *parent, InfoManager *infoManager) :
         if (mPopulated)
             populateFans();
     });
+    // GH#649: drive data can arrive, or change, after the page was first shown.
+    connect(DataRefreshService::ins(), &DataRefreshService::diskHealthUpdated,
+            this, &HardwareInfoPage::onDiskHealthUpdated);
+
     // FR-98: defer populate*() work to first showEvent so sysctl, SMART,
     // battery, and fan I/O only run when the user actually visits this page.
 }
@@ -126,6 +131,22 @@ void HardwareInfoPage::showEvent(QShowEvent *event)
         mPopulated = true;
         init();
     }
+}
+
+void HardwareInfoPage::onDiskHealthUpdated(const QList<DriveHealth> &drives)
+{
+    if (!mPopulated)
+        return;
+
+    const auto summary = [](const QList<DriveHealth> &list) {
+        QStringList rows;
+        for (const DriveHealth &d : list)
+            rows << QStringLiteral("%1|%2|%3|%4|%5").arg(d.devicePath, d.instanceId, d.healthVerdict)
+                        .arg(d.readTime).arg(d.needsElevation);
+        return rows;
+    };
+    if (summary(drives) != summary(mStorageDrives))
+        repopulateStorage();
 }
 
 void HardwareInfoPage::init()
@@ -564,6 +585,8 @@ void HardwareInfoPage::populateStorage()
     }
 
     mStorageDrives = drives;
+    ui->sectionHeaderRow->show();
+    ui->grpStorage->show();
 
     // Remove any previous unlock bar (handles repopulate calls)
     if (QWidget *old = ui->grpStorage->findChild<QWidget*>("storageUnlockBar"))
@@ -713,6 +736,11 @@ void HardwareInfoPage::populateStorage()
         }
         if (d.powerCycles >= 0)
             addDriveDetailRow(t, tr("  Power Cycles"), QString::number(d.powerCycles));
+
+        // A sleeping disk can hold an old reading, so say when it was taken.
+        if (d.readTime > 0)
+            addDriveDetailRow(t, tr("  Checked At"), QLocale().toString(
+                QDateTime::fromSecsSinceEpoch(d.readTime), QLocale::ShortFormat));
 
         if (d.hasSmartData() && !d.smartPassed)
             addDriveDetailRow(t, tr("  SMART Status"), tr("FAILING"));

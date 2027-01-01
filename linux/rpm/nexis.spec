@@ -24,6 +24,7 @@ Recommends:     systemd
 Recommends:     curl
 Recommends:     adwaita-icon-theme
 Recommends:     smartmontools
+Recommends:     udisks2
 
 %description
 Nexis is an open-source system optimizer and application monitor

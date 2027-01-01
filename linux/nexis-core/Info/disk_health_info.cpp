@@ -1,7 +1,9 @@
 #include "disk_health_info_linux.h"
+#include "udisks2_reader.h"
 #include "Utils/command_util.h"
 #include "Utils/file_util.h"
 
+#include <QDateTime>
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
@@ -94,6 +96,23 @@ void DiskHealthInfoLinux::readSmartData(DriveHealth &drive, const QString &smart
         DiskHealthInfo::parseSmartctlJsonInto(result.output.toUtf8(), drive);
 }
 
+void DiskHealthInfoLinux::readDriveHealth(DriveHealth &drive, UDisks2Reader &udisks,
+                                          const QString &smartctlPath)
+{
+    if (!udisks.read(drive)) {
+        readSmartData(drive, smartctlPath);
+
+        // SSO-29040: smartctl can run yet return nothing usable (NVMe admin
+        // passthrough needs more than cap_sys_rawio/cap_dac_override, and some
+        // SATA SSDs expose no attribute table). Offer the existing elevated
+        // read, and let deriveHealthVerdict() report Unknown rather than Good.
+        if (!smartctlPath.isEmpty() && !drive.hasSmartData()
+            && drive.driveType == DriveHealth::NVMe)
+            drive.needsElevation = true;
+    }
+    deriveHealthVerdict(drive);
+}
+
 QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
 {
     // WI-03: builds into a local list; the UI thread publishes via setDrives().
@@ -106,6 +125,7 @@ QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
         return drives;
 
     QStringList entries = blocks.entryList(QDir::AllEntries | QDir::NoDotAndDotDot);
+    UDisks2Reader udisks(QDBusConnection::systemBus());
 
     for (const QString &name : entries) {
         QString basePath = QString("/sys/block/%1").arg(name);
@@ -151,20 +171,35 @@ QList<DriveHealth> DiskHealthInfoLinux::collectDriveHealth()
             drive.protocol = QStringLiteral("SATA");
         }
 
-        readSmartData(drive, mSmartctlPath);
-
-        // SSO-29040: smartctl can run yet return nothing usable (NVMe admin
-        // passthrough needs more than cap_sys_rawio/cap_dac_override, and some
-        // SATA SSDs expose no attribute table). Offer the existing elevated
-        // read, and let deriveHealthVerdict() report Unknown rather than Good.
-        if (mHasSmartctl && !drive.hasSmartData() && drive.driveType == DriveHealth::NVMe)
-            drive.needsElevation = true;
-
-        deriveHealthVerdict(drive);
+        readDriveHealth(drive, udisks, mSmartctlPath);
         drives.append(drive);
     }
 
     return drives;
+}
+
+void DiskHealthInfoLinux::applyElevatedReading(DriveHealth &drive, const QByteArray &json)
+{
+    DriveHealth reading = drive;
+    if (drive.fromUDisks) {
+        // Start from the identity alone, so no UDisks2 field survives the merge.
+        reading = DriveHealth();
+        reading.devicePath = drive.devicePath;
+        reading.deviceName = drive.deviceName;
+        reading.model = drive.model;
+        reading.instanceId = drive.instanceId;
+        reading.sizeBytes = drive.sizeBytes;
+        reading.driveType = drive.driveType;
+        reading.protocol = drive.protocol;
+    }
+    parseSmartctlJsonInto(json, reading);
+    if (drive.fromUDisks && !reading.hasSmartData())
+        return;
+    reading.needsElevation = false;
+    reading.readTime = QDateTime::currentSecsSinceEpoch();
+    deriveHealthVerdict(reading);
+    drive = reading;
+    retainReading(drive);
 }
 
 void DiskHealthInfoLinux::refreshHealthElevatedBatch(const QStringList &devices)
@@ -209,10 +244,7 @@ void DiskHealthInfoLinux::refreshHealthElevatedBatch(const QStringList &devices)
     for (int i = 0; i < blocks.size() && i < safeDevices.size(); ++i) {
         for (int j = 0; j < mDrives.size(); ++j) {
             if (mDrives[j].devicePath == safeDevices[i]) {
-                DiskHealthInfo::parseSmartctlJsonInto(blocks[i], mDrives[j]);
-                mDrives[j].needsElevation = false;
-                deriveHealthVerdict(mDrives[j]);
-                retainReading(mDrives[j]);
+                applyElevatedReading(mDrives[j], blocks[i]);
                 break;
             }
         }
@@ -238,10 +270,7 @@ void DiskHealthInfoLinux::refreshHealthElevated(const QString &device)
     QMutexLocker locker(&mDrivesMutex);
     for (int i = 0; i < mDrives.size(); ++i) {
         if (mDrives[i].devicePath == device) {
-            DiskHealthInfo::parseSmartctlJsonInto(result.output.toUtf8(), mDrives[i]);
-            mDrives[i].needsElevation = false;
-            deriveHealthVerdict(mDrives[i]);
-            retainReading(mDrives[i]);
+            applyElevatedReading(mDrives[i], result.output.toUtf8());
             break;
         }
     }
