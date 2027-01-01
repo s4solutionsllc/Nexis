@@ -74,6 +74,11 @@
   </screenshots>
 
   <releases>
+    <release version="2.18.0" date="2027-01-01">
+      <description>
+        <p>Linux drive health now shows without a password, read from UDisks2.</p>
+      </description>
+    </release>
     <release version="2.17.1" date="2026-12-31">
       <description>
         <p>Removes the Linux permanent SMART access option and fixes drive-health and health score problems.</p>
